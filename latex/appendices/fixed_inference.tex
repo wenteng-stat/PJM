@@ -1,6 +1,6 @@
 \section{Inference with a prespecified spline basis}\label{app:fixed}
 
-A patient who dies at time \(t\) contributes an event at \(t\) and any tumor measurements taken up to \(t\). Even the last scan can change the posterior distribution of the trajectory and hence our estimate of the patient's relative risk at an earlier event time. This dependence enters both the score expansion and the inverse of the information matrix. We prove Theorem~\ref{thm:fixed} by relating the two calculations to the same population information. For Corollary~\ref{cor:fixed-targets} we also need derivatives of survival with respect to the whole baseline measure.
+Consider a patient who dies at time \(t\) after several tumor assessments. The last measurement may change our estimate of the patient's rate of tumor growth and hence the estimated relative risk at an earlier event time. This dependence on the full record enters both the expansion of the observed score and the inverse information calculation. To prove Theorem~\ref{thm:fixed}, we relate both calculations to the same population information. For Corollary~\ref{cor:fixed-targets}, we additionally differentiate the survival probabilities with respect to the entire baseline measure.
 
 \newcommand{\jtf}{\vartheta_f}
 \newcommand{\jtz}{\vartheta_{f0}}
@@ -31,7 +31,7 @@ Write \(V=(G_1,G_2,X,Y)\) for the baseline variables, with \(X=0,1\), and \(O\) 
 \end{align}
 As in \eqref{eq:complete-factors}, \(b\mid V\sim N_p(u,\Sigma)\) and the conditional hazard is \(h(t)r_t(b)\), with \(dH=h\,dt\) under the sampling law. Subscript 0 denotes truth, in particular \(\tau_{0,0},\tau_{1,0}\) for the two affine coefficients. Write \(P_0\) for expectation under the true law, \(\Pn\) for the sample average and \(\jG=\sqrt n(\Pn-P_0)\).
 
-The following assumptions apply to this appendix. Full rank of a random row means positive definiteness of its population second moment in the indicated arm.
+We use the following assumptions throughout this appendix. For a random design row, full rank means that its population second moment in the specified arm is positive definite.
 
 \begin{enumerate}[label=\textbf{J\arabic*.},ref=J\arabic*,leftmargin=2.8em]
 \item\label{fix:design} Patients are i.i.d., the covariates are bounded, both arms have positive probability and all dimensions except the number of jumps are fixed. In arm 0 the rows
@@ -58,7 +58,7 @@ must have full rank, where \(U_{\alpha_0}\) spans the true tangent space. A one-
 \item\label{fix:fit} Fix all transformations, supports, association terms, bases and knots in advance. Set both directional weights to zero. Use exact integration and any measurable global maximizer of the jump criterion with deterministic \(s_n=\kappa_{\lambda,n}\ge0\). Take \(s_n=o(n)\) for consistency and curvature. For a distributional limit take \(s_n/\sqrt n\to\kappa<\infty\), with \(\kappa=0\) in the main text.
 \end{enumerate}
 
-Compact coefficient sets here replace the function balls of Appendix~\ref{app:consistency}. For full rank of the treated spline design we need at least as many distinct scores among treated patients as basis functions. Even then, some basis functions may vanish at every observed score. A penalty can make a coefficient block invertible even when the data do not identify all its entries.
+Here the coefficients range over compact sets in place of the function balls in Appendix~\ref{app:consistency}. Full rank of the treated spline design requires at least as many distinct scores among treated patients as basis functions. This count alone is insufficient, since a basis function may vanish at every observed score. Similarly, invertibility of a penalized coefficient block need not imply that the data identify all its coefficients.
 
 \paragraph{Coordinates and penalty.}
 Group the intercepts and slopes in \(C\) separately and move \(\zeta\) past both direction tangents in \eqref{eq:main-coordinates}. The resulting order is \((\jtf,\zeta)\), with
@@ -101,7 +101,7 @@ Suppress \(w\) at truth. With \(r(t)=P_0r_O(t)\), conditional failure probabilit
  r(t)=\E_0[\ind\{T\ge t\}r_t(b)].
  \label{eq:fix-event}
 \end{equation}
-The posterior risk at \(t\) uses the patient's full record, including observations made later. Identity~\eqref{eq:fix-event} requires no predictability of this risk.
+In calculating the posterior risk at \(t\), we use the patient's entire observed record, including later measurements. Identity~\eqref{eq:fix-event} therefore matters here because it does not require this risk to be predictable.
 
 For bounded continuous \(a\), perturb \(dH_0\) to \((1+\epsilon a)dH_0\). The joint score is
 \begin{equation}
@@ -131,7 +131,7 @@ For smooth finite paths and bounded continuous baseline paths, the complete dens
 
 \subsection{Identification and injectivity of the score}\label{fix:id}
 
-To identify the parameters we show that two different parameter values cannot give the same observed law. For the information bound we also have to exclude a nonzero perturbation that leaves the law unchanged to first order. We establish the two properties separately, allowing the arm-specific rank conditions in \ref{fix:design}.
+We first establish that equality of the observed laws implies equality of the parameters. For the information bound we also need a local result. A perturbation that leaves the observed law unchanged to first order must itself vanish. We prove these statements separately under the arm-specific rank conditions in \ref{fix:design}.
 
 \paragraph{What the observed history determines.}
 On \(T=L\) the entire potential schedule is observed. This event has positive probability given almost every \(V\) and schedule. Project the measurements onto the orthogonal complement of the columns of \(\design\). If its dimension is \(j>0\), the squared residual norm has law \(\sigma^2\chi_j^2\) even after survival selection. Its Laplace transform at one is \((1+2\sigma^2)^{-j/2}\). Thus the residual condition in \ref{fix:visits} identifies an unknown \(\sigma^2\).
@@ -148,7 +148,7 @@ on any full-rank early pattern, with \(\varphi\) the normal density. Let \(Q_V^e
              \int e^{\mathrm i\omega^\top b}g_t(b)\,db .
  \label{eq:fix-history}
 \end{equation}
-We retain the probability of observing these histories in the transform. The factorization follows from independence in \ref{fix:visits}. One can test the transform against arbitrary bounded functions of \(V,\mathcal R_e\). A countable dense set of frequencies and times including \(L\) gives a common full-measure set. Continuity and Fourier uniqueness then recover \(g_t(b)\) for every \(b\) and \(t\ge t_e\) at almost every \(V\). This uses positive conditional probability of full early rank and needs no moment of \(W_e\).
+We include the probability of observing the histories in the transform. Independence in \ref{fix:visits} gives the factorization. By integrating against arbitrary bounded functions of \(V,\mathcal R_e\) and using a countable dense set of frequencies and times including \(L\), we obtain a common set of full measure. Continuity extends the equalities to all frequencies and times under consideration. Fourier uniqueness then identifies \(g_t(b)\) for every \(b\) and \(t\ge t_e\) at almost every \(V\). We use the positive conditional probability of a full-rank early design but require no moment condition on \(W_e\).
 
 \paragraph{Equality of observed laws.}
 Keep the observation mechanisms fixed and compare a positive continuous candidate hazard with the truth. Since \(-\partial_t\log g_t(b)=h(t)r_t(b)\), equality on the late interval gives
@@ -194,7 +194,7 @@ Indeed, the previous recovery of \(u\) used only the survival ranks. In arm \(x\
 
 \subsection{Consistency in the fixed spline space}\label{fix:consistent}
 
-Define \(r_n(t;w)=\Pn r_O(t;w)\), \(\bar r(t;w)=P_0 r_O(t;w)\) and \(dN_n=\Pn\{\Delta\delta_T\}\). Throughout this subsection \(s_n=o(n)\). The mass and comparison arguments of Appendix~\ref{app:consistency} apply with the true spline in every fitting space. We give the details that allow different feature sets and the arm-specific design conditions.
+Define \(r_n(t;w)=\Pn r_O(t;w)\), \(\bar r(t;w)=P_0 r_O(t;w)\) and \(dN_n=\Pn\{\Delta\delta_T\}\). Throughout this subsection \(s_n=o(n)\). Since the true spline belongs to every fitting space, the comparison in Appendix~\ref{app:consistency} requires no spline approximation here. We give the baseline mass and comparison arguments allowing the feature sets to differ between submodels and the design conditions to differ between arms.
 
 \paragraph{Existence and baseline mass.}
 At a death the factor \(a_j r_{t_j}e^{-a_jr_{t_j}}\) is bounded by \(e^{-1}\) and tends to zero as \(a_j\) tends to zero or infinity, uniformly over compact finite parameters at each fixed \(b\). The remaining survival factors are bounded by one. Gaussian domination thus confines the jumps in a nonempty likelihood superlevel set to a compact subinterval of \((0,\infty)\) for the given sample. Continuity yields existence. At a maximum the jump equations for the integrated criterion are
@@ -347,7 +347,7 @@ Use a superscript \(0\) on empirical averages evaluated at truth, for example \(
  +\sup_t\left|\int(\jK_n^0-\jK)(t,s)\,de(s)\right|=o_p(n^{-1/2}).
  \label{eq:fix-cross}
 \end{equation}
-By \eqref{eq:fix-process}, with arbitrarily high limiting probability the integrands multiplied by \(\sqrt n\) lie within any specified uniform distance of a deterministic finite set of continuous functions. To see this, cover a compact set of large limit probability by finitely many open balls. All sections in \(s\) of the finitely many two-variable centers form a compact family. Weak convergence and finite nets give vanishing integrals against \(de\) uniformly on this family. Bounded total variation in probability controls the approximation error. This argument allows the empirical coefficients and event measure to use exactly the same patients.
+The empirical coefficients and the measure of observed events are calculated from the same patients. We therefore establish the bound without assuming independence. By \eqref{eq:fix-process}, for any prescribed uniform accuracy we can approximate the integrands multiplied by \(\sqrt n\) by a deterministic finite set of continuous functions with arbitrarily high limiting probability. Indeed, cover a compact set of large limiting probability by finitely many open balls. The sections in \(s\) of the finitely many two-variable centers form a compact family. Weak convergence and a finite approximation to this family imply that the integrals against \(de\) vanish uniformly over the sections. Boundedness in probability of the total variation controls the remaining approximation error.
 
 \paragraph{Remainders in the two estimating equations.}
 Put
@@ -454,7 +454,7 @@ The limiting mean is \(-\kappa\jEff^{-1}\jpf\jtz\). For \(\kappa=0\) this proves
 
 \subsection{Inverse information on the observed event grid}\label{fix:inverse}
 
-We prove the curvature assertions using only consistency and the population bound \eqref{eq:fix-lower}, with \(s_n=o(n)\). The argument also applies to a consistent evaluation point with positive jumps. All matrices below use the coordinate order of Section~\ref{fix:assumptions}. We differentiate the criterion at the recorded times without conditioning the sampling law on the realized grid.
+To study the curvature of the criterion, we use consistency and the population lower bound \eqref{eq:fix-lower}, with \(s_n=o(n)\). The argument also applies at a consistent evaluation point with positive increments. We use the coordinate order in Section~\ref{fix:assumptions}. Although we differentiate at the recorded event times, the sampling distribution still allows these times to vary.
 
 \paragraph{Three information blocks.}
 Let \(\widehat{\jB},\widehat{\jc},\widehat{\jK},\widehat r\) be the empirical means of the coefficients in \eqref{eq:fix-coefs} and \(r_O\) at the evaluation point, adding \(s_n\jpf/n\) to \(\widehat{\jB}\). In matrix products evaluate time arguments at the grid, with \(\widehat{\jc}(t_j)\) as columns. Put \(D_a=\diag(\widehat a_j)\). In the notation of Appendix~\ref{app:information}, \(q_{ij}=\zeta_j+q_i(t_j,b_i)\). The complete log-jump score for patient \(i\) at \(t_j\) is \(\Delta_i\ind(T_i=t_j)-\widehat a_j R_{i,t_j}\). Its covariance with \(U_i\) is \(-\widehat a_j\Cov_*(U_i,R_{i,t_j})\). Subtracting this missing information gives the plus sign in \(\jc_O\). By \eqref{est:eq:louis}, the total log-jump score \(U_\zeta\) and the blocks of \(A_n\) satisfy
@@ -506,7 +506,7 @@ maps \(\jE_n\) onto the finite coordinates and functions constant on each quanti
  \widehat r\circ\pi_n,\quad
  \omega_n\widehat{\jK}\{\pi_n(\cdot),\pi_n(\cdot)\}.
 \]
-Substitution gives \(\overline{\jI}_n U_n=U_n\jI_n\). Each integration with two factors \(\sqrt{\omega_n}\) uses the pushforward identity above. On the orthogonal complement the finite coordinates and every cell mean vanish. The extension therefore acts there by multiplication by \(\widehat r\circ\pi_n\). Setting the extension to zero on this complement would discard the risk multiplier.
+Substitution gives \(\overline{\jI}_n U_n=U_n\jI_n\). In the integral terms the two factors of \(\sqrt{\omega_n}\) combine to give the change of measure above. On the orthogonal complement, the finite coordinates and all cell means vanish. Only multiplication by \(\widehat r\circ\pi_n\) remains. Extending the operator by zero would omit this contribution.
 
 By \eqref{eq:fix-unif}, uniform continuity and \(\omega_n\pto1\), the maximum uniform error \(e_n\) of the four extended coefficients is \(o_p(1)\). Cauchy--Schwarz in the cross blocks and the integral kernel gives
 \[
@@ -521,7 +521,7 @@ For the inverse, on the event that the first error is below \(c_0/2\) use \eqref
  \overline{\jI}_n^{-1}U_n=U_n\jI_n^{-1}.
  \label{eq:fix-gridlower}
 \end{equation}
-In particular \(A_n\succ0\). The uniform lower bound concerns the weighted matrix in \eqref{eq:fix-weight}. Ordinary eigenvalues of \(A_n/n\) may tend to zero as the jumps shrink.
+In particular, \(A_n\succ0\). The uniform lower bound applies to the weighted matrix in \eqref{eq:fix-weight}. As the individual increments decrease, ordinary eigenvalues of \(A_n/n\) may still approach zero.
 
 \paragraph{Inverse forms and profiling.}
 For a row \(g\) as in \eqref{eq:fix-row}, define \(R_n g=(g_f,(g_H(t_j))_j)\) and \(g_n^\flat=W_nR_n g\). The latter is the log-jump gradient because \(da_j=a_j\,d\zeta_j\). By dominated convergence on almost surely converging subsequences, \(U_n R_ng\pto g\) in \(\jE\). This uses the specified representative and its continuity almost everywhere. Consequently
@@ -613,7 +613,7 @@ For the specified rows \(g_j\) at truth, \eqref{eq:fix-row} and \eqref{eq:fix-cr
  (\Gamma_D)_{jl}=\jpair{g_j}{\jI^{-1}g_l}.
  \label{eq:target-limit}
 \end{align}
-All arm, time and parameter cross terms are included. The covariance here is that of the limiting law. A nonzero drift leaves this covariance unchanged but shifts the centers of the intervals.
+This limiting covariance includes the cross terms between treatments, times and parameters. A nonzero drift shifts the interval centers without changing the covariance.
 
 \paragraph{Positive variances and the maximum quantile.}
 The full spline basis reproduces the constant one, including under polynomial continuation. Adding a constant to the survival interaction changes the log ratio at unit rate and changes \(\Delta_S(t)\) at rate
@@ -642,4 +642,4 @@ Indeed, with \(\widetilde r=r_n(\cdot;\widetilde w)\), the log-jump scores give
 \]
 Uniform risk consistency and \(r_*>0\) imply \(\norm{dE}_{\jTV}=o_p(n^{-1/2})\). This is a bound on the score residual measure only. Its contribution to each stopped integral is bounded by that order times \(C e^{A_*\norm b}\). The finite score residual divided by \(n\) is also negligible in \eqref{eq:fix-linear}. Thus the expansions in Sections~\ref{fix:expansion} and~\ref{fix:target} are unchanged. The second condition in \eqref{eq:fix-num} gives an \(o_p(1)\) perturbation of the weighted operator in \eqref{eq:fix-weight}. The lower bound and the inverse difference identity give the same order for its inverse perturbation. For curvature alone consistency and this second bound suffice with \(s_n=o(n)\). Replacing \(d_j-U_{\zeta,j}\) by \(d_j\) away from stationarity would require the additional bound \(\max_j |U_{\zeta,j}|/(n\widetilde a_j)=o_p(1)\) for this argument.
 
-A small change between successive iterates gives no bound on the difference between the quadrature score and the exact score. Likewise, the shared jump for tied deaths in \eqref{eq:main-jump-update} specifies how to evaluate the criterion. For rounded observations one would also need a law for the timing of death, censoring and visits within a recording interval. These issues limit the use of the continuous-time result for the working covariance described in Section~\ref{sec:main-information}.
+A small change between successive iterates does not bound the discrepancy between the quadrature score and the exact score. There is a separate issue when event times are rounded. The common increment for tied deaths in \eqref{eq:main-jump-update} specifies how we evaluate the criterion. Inference for rounded observations would additionally require a model for the timing of deaths, censoring and visits within each recording interval. These considerations limit the application of the continuous-time result to the working covariance in Section~\ref{sec:main-information}.

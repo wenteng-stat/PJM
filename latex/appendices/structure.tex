@@ -1,6 +1,6 @@
 \section{Structure of the treatment contrast}\label{app:structure}
 
-A genetic marker can help predict tumor growth and yet contribute nothing to the hazard comparison. We study which genetic directions remain in the contrast, what can be learned from its variation over time and how accurately it can be estimated when a direction is weakly identified.
+A genetic marker associated with tumor growth need not contribute to the comparison of the hazards under two treatments. We first determine which combinations of genetic variables are needed to describe the treatment difference. We then examine what variation in this difference over time tells us about the longitudinal index and how uncertainty in an estimated direction affects the comparison.
 
 As in Appendix~\ref{app:consistency}, \(g\) collects all coded genetic coordinates, and each direction has zeros in positions excluded from its submodel. Appendix~\ref{app:survival-targets} uses the same convention.
 
@@ -75,7 +75,7 @@ The time dependence enters through the two coefficients of the affine term in \(
 \subsection{The effective genetic dimension of the treatment contrast}
 \label{str:sec:geometry}
 
-The longitudinal interaction may involve several trajectory coefficients. Only their projection onto \(k(t)\) contributes to the hazard contrast at a given time. To study this projection as a function of the longitudinal score, write
+Treatment may influence several coefficients of the tumor trajectory. At a given time, only the component of their difference along \(k(t)\) enters the log hazard ratio. To express this contribution as a function of the longitudinal score, write
 \[
  k(t)=\D(t)\gamma\in\mathbb R^p,
  \qquad \psi_t(w)=k(t)^\top\tau(w)^\top.
@@ -113,7 +113,7 @@ $S\subseteq V$ with $\dim S=r$ and a function $F$ such that
 \[
  \ell(t,g)=F\{t,P_S(g-g_*)\},\qquad t\in\mathcal I,\quad g\in K.
 \]
-The effective dimension is the smallest such $r$. The link \(F\) is unrestricted in this definition. A restriction to a specified spline space would pose a different representation problem.
+The smallest such $r$ gives the effective dimension. Here we allow any function \(F\). Requiring \(F\) to belong to a particular spline space would further restrict the contrasts that could be represented.
 For a single time point, take \(\mathcal I=\{t\}\).
 Dimension zero means that the contrast does not depend on $g$.
 
@@ -149,7 +149,7 @@ fiber, so defining $F$ by that common value proves the factorization.
 The two inclusions prove minimality and uniqueness.
 \end{proof}
 
-We use convexity to connect profiles with the same projection. For a specified subspace, connected projection fibers suffice if they have enough regularity to integrate the zero directional derivatives along them.
+Convexity ensures that the line segment joining two profiles with the same projection remains in the support. For a given subspace, it suffices that each set of profiles with a common projection be connected and sufficiently regular to integrate the zero directional derivatives along paths in that set.
 Without such a global condition the gradient criterion is only necessary.
 For example, take two horizontal open strips joined on their left ends.
 Let a smooth function be zero on the lower strip and equal to a smooth
@@ -435,7 +435,7 @@ $\trdiff(g)-\trdiff(g_*)=B^\top\chi^\top(g-g_*)$, which gives
 \end{proof}
 
 \paragraph{Population measure of temporal variation.}
-The rank bounds the number of independent patterns of change over time. After centering over both time and profiles, the singular values measure the size of these patterns. Let $\nu$ be a probability measure
+The rank gives an upper bound on the number of linearly independent patterns of change over time. To quantify their magnitudes, we center over both time and genetic profiles and examine the resulting singular values. Let $\nu$ be a probability measure
 on time and let $P$ be a probability law for $G$. Suppose the quantities
 below have finite second moments. Center with their respective means:
 $k_c=k-E_\nu k$, $\trdiff_c=\trdiff-E_P \trdiff$, and $H_c(t,g)=k_c(t)^\top \trdiff_c(g)$.
@@ -476,7 +476,7 @@ Only one genetic score is used in that example.
 
 \subsubsection{Identification from the contrast surface}
 
-Even with a finite set of profiles, temporal differences can reveal an affine genetic direction. The argument uses a change in slope over time to eliminate the static interaction. It makes no use of the longitudinal likelihood.
+Even on a finite genetic support, we can sometimes identify the direction in an affine interaction from the treatment contrasts alone. Differencing over time removes the static interaction and leaves information about the direction when the coefficient of the longitudinal score varies with time. This argument does not use the longitudinal likelihood.
 
 \begin{proposition}[An affine temporal contrast identifies a direction]
 \label{str:prop:TS-direction}
@@ -508,7 +508,7 @@ form
   \{G,\ell(t,G)-\ell(t_*,G)\}
    =\{b(t)-b(t_*)\}\chi.
 \]
-Although we can interpolate arbitrary contrasts on a finite support with one unrestricted link, the affine model still imposes this restriction on changes over time.
+Thus, although a single unrestricted function of a score can interpolate arbitrary values at finitely many profiles, an affine interaction still restricts how their contrasts can change over time.
 
 There is a nonlinear sufficient condition. Suppose the support contains
 an open set and the functions are continuously differentiable. For any
@@ -524,7 +524,7 @@ contrast must have the same direction line. This argument requires
 continuous local support and is not a claim about arbitrary discrete
 scores or categorical shifts.
 
-Temporal differences eliminate the static interaction. Even if they identify a direction, they cannot separate two contributions that are both constant in time. We can describe the remaining ambiguity without specifying a class of genetic functions. The next
+Differencing over time removes the entire static interaction. Consequently, even if we recover a direction from these differences, we cannot distinguish two contributions that are both constant over time. To describe the remaining ambiguity, we need no restriction on the class of genetic functions. The next
 result treats $k$ as known. If its scale is unknown, the replacement
 $k\mapsto s k$, $\trdiff\mapsto \trdiff/s$ for an admissible nonzero $s$ already
 leaves the contrast unchanged, although it changes the full longitudinal
@@ -692,7 +692,7 @@ time-varying treatment heterogeneity.
 
 \subsubsection{A perturbation bound for a rank-one matrix}
 
-An estimated direction may come from a fitted rank-one matrix or from a singular vector of an unrestricted matrix. The proof distinguishes these settings because the residual in the second case need not have rank one.
+We distinguish a direction estimated under a rank-one constraint from a singular vector obtained by fitting an unrestricted matrix. In the latter case the residual matrix need not have rank one, which affects the perturbation argument below.
 
 In the affine longitudinal mean, the identifiable genetic coefficient
 matrix can be written as $M=c\chi^\top$. In general \(c=(\phi^\top,\vecop(B)^\top)^\top\), with \(\vecop\) stacking columns. For binary treatment one may stack the main-effect and interaction coefficient blocks, so that
@@ -782,7 +782,7 @@ coefficients.
 
 \subsubsection{Bounds for treatment contrasts without direction recovery}
 
-To control the contrast directly, compare the two fitted interactions on the same genetic profiles, even when the estimated directions differ. Write \(f_0(g)=\lambda_0(\alpha_0^\top g)\) in the common coding and define \(\widehat f\) analogously. On bounded time and profile domains let the three errors be
+To assess the accuracy of the treatment comparison, we evaluate the estimated and true interactions at the same genetic profiles, allowing their directions to differ. Write \(f_0(g)=\lambda_0(\alpha_0^\top g)\) under the common coding and define \(\widehat f\) analogously. Over bounded time and profile domains, define the three errors by
 \[
  e_f=\sup_g|\widehat f(g)-f_0(g)|,\quad
  e_{\trdiff}=\sup_g\|\widehat{\trdiff}(g)-\trdiff_0(g)\|,\quad
@@ -835,7 +835,7 @@ link $\tau_0$ is Lipschitz with constant $L_\tau$, then
  \le\sup_w\|\widehat{\tau}(w)-\tau_0(w)\|_F
           +L_\tau R\|\widehat{\chi}-\chi_0\|.
 \]
-An analogous bound holds for $\lambda$. A small link derivative limits the contribution of a direction error to this bound. If two parameterizations represent the same composite function, however, the earlier bound on the composite functions can be much sharper.
+The same argument applies to $\lambda$. Where the function varies little with the score, an error in the direction makes a small contribution to this bound. If two parameterizations yield the same function of the original profile, the earlier bound involving the composite functions can be considerably sharper.
 
 \subsubsection{The support determines which coefficient errors matter}
 
@@ -856,7 +856,7 @@ Both identities follow by expanding the quadratic form and taking its
 trace. Replacing $k$ by its centered version gives the corresponding
 norm for changing treatment heterogeneity over time.
 
-A difference between coefficient vectors affects the treatment comparison only to the extent that it changes predictions on the genetic support and the association transmits that change to the hazard.
+Thus, errors in the longitudinal coefficients affect the hazard comparison only through changes in the fitted trajectories on the genetic support that enter the specified association.
 Errors in nearly collinear genetic directions can be large in
 Euclidean norm and small in prediction norm. Components of the
 longitudinal treatment vector in the kernel of the association do not

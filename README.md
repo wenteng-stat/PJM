@@ -20,7 +20,7 @@ In our primary analysis of the COMPASS data, the estimated differences in restri
 
 ## Guide to the manuscript
 
-The [PDF](PJM.pdf) contains the article and references on pages 1–49 and the supplementary material on pages 50–193. The appendix guide on page 50 links to each of the eleven appendices.
+The [PDF](PJM.pdf) contains the article and references on pages 1–49 and the supplementary material on pages 50–196. The appendix guide on page 50 links to each of the eleven appendices.
 
 | Topic | Section | Starts on page |
 | --- | --- | ---: |
@@ -36,14 +36,14 @@ The [PDF](PJM.pdf) contains the article and references on pages 1–49 and the s
 | Discussion | 7 | 45 |
 | References |  | 47 |
 | Supplementary material | A–K | 50 |
-| Additional analyses of COMPASS | I | 155 |
-| Simulation methods and additional results | K | 176 |
-| Screening in nested samples | K.6 | 181 |
-| Separate contributions of initialization and search | K.14 | 189 |
-| Screening candidates by the conditional gain | K.15 | 190 |
-| Sensitivity to equivalent coding of the genetic variables | K.16 | 191 |
-| Choosing a specification after screening | K.17 | 192 |
-| A single active survival marker | K.18 | 193 |
+| Additional analyses of COMPASS | I | 157 |
+| Simulation methods and additional results | K | 179 |
+| Screening in nested samples | K.6 | 184 |
+| Separate contributions of initialization and search | K.14 | 192 |
+| Screening candidates by the conditional gain | K.15 | 193 |
+| Sensitivity to equivalent coding of the genetic variables | K.16 | 194 |
+| Choosing a specification after screening | K.17 | 195 |
+| A single active survival marker | K.18 | 196 |
 
 The [LaTeX instructions](latex/README.md) describe how to compile the article and supplementary material together. The main file is [PJM_Integrated.tex](latex/PJM_Integrated.tex).
 

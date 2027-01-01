@@ -1,8 +1,8 @@
 \section{Detailed model and estimation calculations}\label{app:estimation}
 
-We derive the updates in Algorithm~\ref{alg:sweep} by factoring the complete likelihood at a given \(b_i\) and then taking expectations with respect to the posterior of \(b_i\).
+The choice of \(b_i\) as the missing data in Algorithm~\ref{alg:sweep} allows us to derive the longitudinal and survival updates separately. We first factor the likelihood conditional on the individual trajectory coefficients. We then average the log of each factor over the same posterior distribution of \(b_i\), given both the tumor measurements and the survival record.
 
-Within a sweep a hat denotes the parameter at the start of the E-step (\(\Omega^{\rm old}\) in Section~\ref{sec:main-gem}), and a check denotes a newly updated block (superscript \(+\) there). Expectations \(\E_i\) always use the distribution fixed at the start of that sweep. In expressions for a completed fit the hat denotes the fitted value.
+Within each GEM iteration, a hat denotes the value at the beginning of the E-step (\(\Omega^{\rm old}\) in Section~\ref{sec:main-gem}) and a check denotes an updated block (superscript \(+\) there). We evaluate all expectations \(\E_i\) using the posterior at the beginning of that iteration. When discussing a completed fit, we use a hat for the fitted value.
 
 \subsection{Measurement, association and likelihood factors}\label{est:sec:model}
 For subject $i=1,\ldots,n$, let $S_i$ denote the time to death and $C_i$
@@ -14,7 +14,7 @@ Let $G_i\in\R^d$, $X_i\in\R^q$, and $Y_i\in\R^{d_Y}$
 denote genetic factors, treatment indicators, and baseline covariates.
 Let $G_{1i}\in\R^{d_{G1}}$ and $G_{2i}\in\R^{d_{G2}}$ be the subvectors of $G_i$
 used for the longitudinal and survival scores, respectively. They may
-coincide. The union uses each coded feature once.
+coincide. We include each coded variable only once in the combined vector.
 The observed record is
 $D_i=(T_i,\Delta_i,Z_i,t_i,G_i,X_i,Y_i)$.
 Subjects are assumed to be independent.
@@ -47,7 +47,7 @@ and independent of the other model variables, conditional on the baseline
 covariates.
 
 \subsubsection{Association through fixed linear operators}\label{est:sec:association-framework}
-The measurement design evaluates the trajectory at a visit. The association design may instead evaluate its rate of change or its accumulated history. Both designs act on the same coefficient vector. Write $L_i=L(\cdot,b_i)$ for the whole error-free
+At a visit we measure tumor size, whereas the hazard may depend on the rate of tumor growth or the cumulative tumor burden. We can describe all three quantities using the same individual coefficients. Write $L_i=L(\cdot,b_i)$ for the underlying
 trajectory on the fixed follow-up interval $[0,L]$. Choose known operators
 $\mathcal T_1,\ldots,\mathcal T_m$, where $m$ is fixed. Each operator maps a scalar trajectory to a continuous function of time. Its domain must include the linear space spanned by $c_1,\ldots,c_p$.
 For example, the three principal choices are
@@ -118,16 +118,14 @@ operators,
  \left[c(t),\ c'(t),\ \int_0^tc(s)\,ds\right].
  \label{est:eq:value-slope-area-design}
 \end{equation}
-Changing the association changes the design matrix but leaves the number of latent coefficients and the two genetic spline blocks unchanged.
+Thus, changing the features of the trajectory associated with survival changes the design matrix while preserving the dimension of the latent vector and the two sets of genetic spline coefficients.
 
 \paragraph{Conditions and interpretation.}
 For the operator conditions in the consistency proof it suffices that each transformed basis function
 $\mathcal T_r c_k$ be continuous on $[0,L]$, and that the induced columns
 satisfy the nonredundancy condition in
 Section~\ref{est:sec:consistency-link}. The operators need not be invertible,
-positive, or nonzero at every time. In particular, differentiation
-annihilates a constant trajectory and cumulative value is zero at time
-zero. On the fixed finite-dimensional trajectory space, continuity of the basis images also gives a finite operator bound. The proof requires no bound for differentiation on the whole space of continuous functions.
+positive or nonzero at every time. For example, the derivative of a constant trajectory is zero, as is the cumulative value at time zero. Since the trajectory space is finite dimensional, continuity of the transformed basis functions gives the required operator bound on this space. We need no bound on differentiation over the entire space of continuous functions.
 
 A convenient, stronger specification on continuously differentiable
 trajectories is
@@ -236,12 +234,7 @@ For each fixed parameter value, the change of variables
 $b_i=u_i+v_i$ gives the same observed likelihood.
 
 \subsection{Derivation of the conditional updates}\label{est:sec:estimation}
-We fit the model by a penalized generalized expectation--maximization
-(GEM) algorithm. We use basis expansions for the interactions and estimate the baseline on the event-time jump scale. The refit removes the directional penalties used for screening and retains the applicable spline roughness penalties.
-
-The E-step fixes the posterior for all conditional updates in the sweep.
-Appendix~\ref{app:projection} gives the projection optimizer and its proof.
-Appendix~\ref{app:information} develops the variance and inference calculations.
+We approximate the treatment interactions using basis functions and estimate the increments of the cumulative baseline hazard at the observed event times. In the penalized generalized expectation--maximization (GEM) algorithm, all conditional updates within an iteration use the same E-step posterior. When refitting after screening, we remove the directional penalties and retain the specified roughness penalties. Appendix~\ref{app:projection} derives the constrained updates of the genetic directions, and Appendix~\ref{app:information} gives the corresponding information calculations.
 
 \subsubsection{Spline representation and penalized criterion}\label{est:sec:splines}
 Let $B_\tau(w)$ and $B_\lambda(w)$ be cubic B-spline basis vectors
@@ -299,7 +292,7 @@ For the survival block,
                      \tfrac12\xi^\top P_\lambda\xi.
  \label{est:eq:B-Plambda}
 \end{equation}
-The penalty vanishes for every affine function in the spline space. The estimating system can therefore remain singular after smoothing.
+Since an affine function has zero second derivative, smoothing cannot resolve a lack of information about its level or slope. The penalized system may therefore remain singular.
 
 Multiplying the entire longitudinal conditional objective by two gives
 the full squared-error and quadratic-penalty convention, with the same
@@ -386,7 +379,7 @@ Let $\design_i$ be the matrix with rows $c(t_{ij})^\top$.
 Multiplying the Gaussian latent and measurement factors and completing
 the square gives a Gaussian integration kernel with mean
 $m_i^G$ and covariance $V_i^G$.
-These moments incorporate the measurements. The event or censoring record supplies the remaining weight in the posterior. If $\varphi_i^G$ is this Gaussian kernel and $L_i^S$
+These are the moments conditional on the tumor measurements before we incorporate the patient's follow-up time and event status. If $\varphi_i^G$ is this Gaussian kernel and $L_i^S$
 is the survival factor at $\widehat{\Omega}$, then
 \begin{equation}
  \E_i[g(b_i)]
@@ -486,7 +479,7 @@ For the updates below, retain
  V_i=\E_i\{(b_i-\overline{b}_i)
                     (b_i-\overline{b}_i)^\top\}.
 \]
-These are the posterior moments in \eqref{eq:main-latent-moments}. In contrast, \(m_i^G,V_i^G\) specify the Gaussian integration rule before survival weighting.
+The moments in \eqref{eq:main-latent-moments} use both outcomes. The mean and covariance \(m_i^G,V_i^G\) determine the quadrature nodes before we weight them by the survival contribution.
 In addition to $\overline{b}_i$ and $V_i$, the retained second
 moment is
 \[
@@ -569,7 +562,7 @@ For fixed $\check{\Sigma}$, \eqref{est:eq:A-residual-moment} gives
 \end{aligned}
  \label{est:eq:B-WLS-reduction}
 \end{equation}
-The trace term is constant for the mean update because the posterior is fixed. This allows us to use the posterior means as responses in weighted least squares. Treating them as independently observed responses for inference would ignore how we estimated them.
+Since we hold the posterior fixed, the trace term does not depend on the candidate mean coefficients. We can therefore use the posterior means as responses in weighted least squares. In calculating standard errors, however, we must account for the uncertainty in estimating these responses.
 
 For fixed $\chi$ and $\tau$, let
 $U=[\mu,\phi,\rho^\top]$,
@@ -695,7 +688,7 @@ The final system can therefore be assembled as
                   =(q_1^\top,\ldots,q_p^\top)^\top.
  \label{est:eq:B-assembled-system}
 \end{equation}
-The same precision matrix applies to all subjects, but its off-diagonal entries couple the $p$ coefficient blocks. Separate univariate regressions would omit these terms.
+Although all patients share the same precision matrix, its off-diagonal entries link the $p$ sets of regression coefficients. Fitting a separate univariate regression for each coordinate would omit these terms.
 
 After solving this system, partition $\check{C}$ into its
 length-$K_\tau$ component vectors and reconstruct
@@ -770,7 +763,7 @@ to zero or infinity, so the stationary point is the full block maximum.
 The same statement follows in log-jump coordinates:
 $Q_H=\sum_\ell(n_\ell\zeta_\ell-D_\ell e^{\zeta_\ell})$ is strictly concave.
 
-During this maximization the E-step posterior is fixed. At an exact fixed point it equals the posterior under the updated parameters, and the jump update satisfies the observed score equation \eqref{eq:fix-jump}.
+This maximization holds the posterior fixed at its E-step value. At an exact fixed point the updated parameters give the same posterior, so the baseline increments also satisfy the observed score equation \eqref{eq:fix-jump}.
 
 \paragraph{Survival interaction function and linear coefficients}
 With $\alpha$, $\gamma$, and the jumps fixed, define the exposure
@@ -944,15 +937,15 @@ likelihood. The next E-step updates the posterior.
 For \(m=1\) and \(\D(t)=c(t)\), the exposure, its two derivatives and the Newton step are all scalar.
 
 \medskip
-The updates above optimize one criterion with fixed tuning parameters. Comparing fits requires the observed criterion after integrating out the latent coefficients. The conditional objectives from two different E-steps average over different distributions and therefore cannot serve as the common likelihood in these comparisons.
+Each update above uses a fixed set of tuning parameters. To compare fitted models, we integrate out the trajectory coefficients and evaluate the observed likelihood. The conditional objectives from different E-steps average over different posterior distributions and are therefore unsuitable for this comparison.
 
 \subsection{Screening paths and comparisons of joint models}\label{est:sec:selection}
 
-For one screening path, fix the data, candidate columns and coding, association structure, bases and knots, smoothing weights, numerical precision and starting-value strategy. Vary \((\lambda_\chi,\lambda_\alpha)\) on the specified grid. Fix a numerical tolerance for calling a coefficient active, as illustrated in Section~\ref{sec:compass}. We exclude nonconverged fits, nonfinite results and points with either support empty from the ranking. For each eligible point, subtract the smallest eligible value of \eqref{eq:psbic} on that path to obtain \(\Delta\mathrm{PS\text{-}BIC}\). A change in a smoothing weight starts a separate comparison.
+Within a screening path, we vary \((\lambda_\chi,\lambda_\alpha)\) over a specified grid. We keep the patients, candidate variables and coding, association structure, bases, knots, smoothing weights, numerical precision and initialization strategy fixed. We prespecify a tolerance for declaring a coefficient active, as illustrated in Section~\ref{sec:compass}. We exclude fits that fail to converge, yield nonfinite results or have either support empty. For each remaining fit, \(\Delta\mathrm{PS\text{-}BIC}\) is its value of \eqref{eq:psbic} less the minimum among eligible fits on the same path. A different smoothing weight requires a separate comparison.
 
-Sort the active column indices within each direction and identify a candidate by the ordered pair of longitudinal and survival supports. Different weights can give the same pair but different coefficients. Since the dimension penalty is then the same, we use the point with the largest \(\ell_o\) to represent the pair. Record its PS-BIC, path and weights, and retain the full grid with the original coefficients, column order and failed fits. Ties can be resolved in increasing order of \(\lambda_\chi\), then \(\lambda_\alpha\).
+We identify each candidate by the ordered pair of longitudinal and survival supports, sorting the active column indices within each support. Several penalty pairs may select the same variables but yield different coefficients. Since these fits have the same dimension penalty, we represent the pair of supports by the fit with the largest \(\ell_o\), recording its PS-BIC, path and weights. We retain the complete grid, including the original coefficients, column order and failed fits. Ties may be resolved in increasing order of \(\lambda_\chi\) and then \(\lambda_\alpha\).
 
-A solution on a smaller support can sometimes supply a feasible value for a larger support by padding its direction with zeros. This check requires identical patients, coding, basis, knots and association, and an embedding that preserves both predictors. We evaluate the embedded point with the \emph{target} penalties and integration rule. If a purported optimum is below that value, the discrepancy is numerical evidence against global maximization. The embedded point is not itself an eligible endpoint merely because its value is high.
+When two supports are nested, we can sometimes check the larger fit by extending the smaller direction with zeros. This requires the same patients, coding, basis, knots and association and must preserve both predictors. We evaluate the extended fit using the penalties and integration rule of the larger model. A higher value than that attained in fitting the larger model provides numerical evidence against global maximization. The extended fit must still meet the eligibility criteria before it can be retained.
 
 A path representative supplies the supports for a candidate refit. The estimate used in \eqref{eq:gic} allows every coefficient on those supports to change without a directional penalty. A valid fit already obtained under the same specification and numerical settings can be reused. On a given candidate set, GIC can compare smoothing weights within a specification or compare several specifications jointly. The choice of paths and the number of support pairs retained are separate design decisions. For sensitivity analysis, BGIC replaces the multiplier \(2\) of \(p_{\rm GIC}\) in \eqref{eq:gic} by \(\log n\).
 
@@ -972,7 +965,7 @@ For a feature with nonnegligible variance, the sample standardization is
  s_j^2=\frac1{n-1}\sum_i(H_{ij}-\overline H_j)^2.
  \label{est:eq:standardization}
 \end{equation}
-Constant or nearly constant features must be addressed before standardization. A fixed-column implementation stops if any \(s_j\) is nonfinite or at most \(10^{-8}\). Remove duplicate columns by a prespecified rule, retaining the original column identifiers for comparisons across fits.
+We check for constant or nearly constant variables before standardization. With a fixed set of columns, the procedure stops if any \(s_j\) is nonfinite or at most \(10^{-8}\). We remove duplicate columns according to a prespecified rule and retain the original identifiers for comparisons across fits.
 
 Within a fit, use the same coding and scaling in all fitting stages and
 retain the transformation for prediction. If a stored direction has entries
@@ -1155,7 +1148,7 @@ Applying the chain rule to the quadratic criterion gives
 \end{aligned}
  \label{est:eq:B-chi-Hessian}
 \end{equation}
-We use this expression to check the gradient. The two-step update requires only the gradient itself. The information in local coordinates also includes the curvature from normalizing the direction, as shown in Section~\ref{est:app:information}.
+The two-step update uses only the gradient. We use the second derivative as an algebraic check and account separately for the curvature due to normalization when calculating information in local coordinates (Section~\ref{est:app:information}).
 
 \subsection{Additional survival-projection derivatives}\label{est:app:survival}
 

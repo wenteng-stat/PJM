@@ -1,6 +1,6 @@
 \section{Joint strong consistency}\label{app:consistency}
 
-The proof addresses two obstacles to estimation from incomplete records. First, patients who live long enough to provide a full-rank series of measurements are selected by survival. We recover the joint density of those coefficients and survival to a given time before separating the longitudinal and survival parameters. Second, the fitted baseline puts mass at random event times, while the true baseline has a density. We compare the fitted jumps with a second baseline on the same grid. The ratio of their jumps has a limit that permits an ordinary likelihood comparison.
+Two features of the observed data complicate the proof of consistency. First, the distribution of the trajectory coefficients among patients who survive long enough to have a full-rank measurement design generally differs from their distribution at enrollment. We therefore recover the joint distribution of the coefficients and survival beyond a specified time before identifying the longitudinal and survival parameters separately. Second, the fitted cumulative baseline hazard increases only at the observed event times, whereas the true baseline hazard has a density. We construct a comparison measure on the same event grid as the fitted measure. The limiting ratio of their increments allows us to express the likelihood comparison in terms of the observed data densities.
 
 We work with a common, nonredundant genetic vector \(G\), padding either direction with zeros outside its feature set. For a generic subject, \(V=(X,G,Y)\) is the baseline record and \(v=(x,g,y)\) is a realization. In expressions such as \(u_\psi(v)\), \(v\) indexes that record. The latent deviation in Section~\ref{sec:model} is written \(b-u_\psi(v)\). The functions \(u_\psi\) and \(d_\psi\) correspond to \(u_i\) and \(d_i\) at the observed covariates.
 
@@ -51,7 +51,7 @@ operator. The baseline \(h\) on the right corresponds to \(\basehaz\) in Section
 $H(t)=\int_0^t h(s)\,ds$. The true baseline is $H_0$, with density $h_0$,
 and the true law belongs to the model at $\Omega_0$.
 
-The proof uses the operator only through its values on the \(p\) basis functions. The matrix and the corresponding features are
+Since every trajectory is a linear combination of the \(p\) basis functions, it suffices to specify how each operator acts on these functions. The resulting matrix and trajectory features are
 \begin{gather}
  \D_{kr}(t)=(\mathcal T_r c_k)(t),\qquad
  \D(t)\in\R^{p\times m},
@@ -99,7 +99,7 @@ The matrix \(\D(t)\) is fixed across records. We use \(P_\Omega\) for the distri
 
 \subsubsection{Sufficient assumptions}
 
-The design assumptions describe what the observed data can reveal. The parameter restrictions control the class of candidate distributions. In particular, a curvature penalty alone leaves affine functions unpenalized. The explicit function bounds below also control their levels and slopes.
+The design assumptions specify the information available from the observed records. We also restrict the parameter space to control the class of candidate distributions. In particular, the roughness penalty vanishes for every affine function, irrespective of its intercept or slope. The function bounds below control both quantities.
 
 \begin{enumerate}[label=\textbf{(A\arabic*)},ref=A\arabic*]
 \item\label{cons:ass:design}
@@ -219,7 +219,7 @@ The two sets of scores attained at truth are
  I_{2,0}=\{\alpha_0^\top g:g\in\mathcal G\}.
  \label{cons:eq:actual-score-supports}
 \end{equation}
-Each \(I_{r,0}\) is compact. It may, for example, consist of several disjoint intervals or finitely many points. We retain the set itself because replacing it by its convex hull would include unattained scores.
+Each \(I_{r,0}\) is compact but may consist of several disjoint intervals or finitely many points. We state the convergence result on this set since its convex hull may contain scores that no patient can attain.
 
 Apply one of the following alternatives separately to each index. For the
 longitudinal index use $(a_0,F_0,b_0)=(\chi_0,\operatorname{vec}\tau_0,\phi_0)$;
@@ -287,7 +287,7 @@ control the affine functions, for which $J_I$ is zero.
 
 \subsubsection{The integrated kernel and event-time criterion}
 
-We separate the event contribution from the integral over \(b\). The integral is meaningful for both continuous and atomic baselines, so we can study its continuity without treating the two types of event contribution as densities with respect to the same measure.
+We separate the baseline contribution at death from the integral over \(b\). The integral is defined for both continuous and discrete baseline measures. We can therefore study its continuity without requiring the two event contributions to have densities with respect to a common measure.
 
 For a finite nonnegative measure $\nu$ on $[0,L]$, write
 $H(t)=\nu([0,t])$, $dH=\nu$, and $H(0-)=0$. Set
@@ -383,7 +383,7 @@ $I_{2,0}$, including unsupported gaps between their components. For finite score
 
 \subsection{Identification from the observed data}
 
-Survival changes the shape of the latent density. At the end of follow-up its logarithm is a Gaussian log density minus a Laplace transform of a measure with compact support. If two such representations agree, their Gaussian log densities differ by a polynomial of degree at most two. The following lemma explains why the survival contribution cannot conceal a difference in Gaussian means or covariances.
+Among patients surviving through the end of follow-up, the log of the unnormalized density of the trajectory coefficients is the Gaussian log density less the Laplace transform of a compactly supported measure. If two such representations agree, the difference between the transforms must equal the difference between the Gaussian log densities, a polynomial of degree at most two. The following lemma shows why the two Gaussian means and covariance matrices must then agree.
 
 \begin{lemma}[Polynomial Laplace transforms of compactly supported measures]\label{cons:lem:laplace}
 Let $\nu$ be a finite signed measure with compact support in $\R^p$.
@@ -451,9 +451,7 @@ Conditional on $(r,V,T=L)$,
 \[
  U(r)^\top Z=U(r)^\top e\sim N_{d(r)}(0,\sigma^2 I).
 \]
-By exogeneity, such terminal records have positive probability under
-Assumption~\ref{cons:ass:visits}. Their residual distribution identifies
-the common variance even if their own design is rank deficient.
+The projection removes the entire trajectory contribution, leaving only measurement error. By exogeneity and Assumption~\ref{cons:ass:visits}, such terminal records occur with positive probability. They identify the common variance even when their own design is rank deficient.
 
 \proofstep{Step 2. Recover unnormalized latent survivor densities after
 $t_e$.}
@@ -491,7 +489,7 @@ the identified $S_v(t)$ recovers
 We first use a countable dense set of $t$ together
 with $t=L$. Continuity in $(t,b)$ then gives equality for all
 $t\in[t_e,L]$ and all $b$ whenever the two observed laws agree.
-The argument uses only measurements observed by the specified time. Gaussian deconvolution establishes uniqueness of the latent distribution. Fitting the model does not require numerical deconvolution.
+We have used only measurements available by the specified time. Gaussian deconvolution gives uniqueness of the latent distribution in this argument. We need not perform the deconvolution when fitting the model.
 
 \proofstep{Step 3. Separate the Gaussian parameters without a nonzero
 association condition.}
@@ -501,11 +499,7 @@ measure
  \nu_v(B)=e^{d_\psi(v)}\int_0^L
           \ind\{\D(s)\gamma\in B\}\,dH(s).
 \]
-Its support is compact because $\D$ is continuous on $[0,L]$ and
-$\gamma$ is finite. Equality of the subdensities at $L$ and
-Lemma~\ref{cons:lem:laplace} identify $u_\psi(v)$ and $\Sigma$.
-The lemma includes $\gamma=0$, in which case $\nu_v$ is supported
-at the origin. There is no division by an association coefficient.
+Continuity of $\D$ on $[0,L]$ and finiteness of $\gamma$ imply that the support of this measure is compact. Equality of the subdensities at $L$ therefore identifies $u_\psi(v)$ and $\Sigma$ by Lemma~\ref{cons:lem:laplace}. If $\gamma=0$, the measure is concentrated at the origin and the same argument applies without dividing by an association coefficient.
 
 \proofstep{Step 4. Identify the association vector, survival predictor,
 and late baseline.}
@@ -617,7 +611,7 @@ continuity. No extrapolation across a score gap is used.
 
 \subsection{Compactness, integration bounds, and uniform laws}
 
-We need a feasible sequence approaching the true interactions and a uniform law that remains valid as the spline spaces grow. Both follow by working in a fixed ambient class. We first obtain compactness in \(C^1\), then control the integrated likelihood and posterior risk uniformly over that class and bounded sets of baseline measures.
+As the sample size increases, we need both an approximation to the true interactions within each sieve and a uniform law valid over the resulting sequence of spaces. We obtain both by embedding the spline spaces in a common bounded function class. We first establish compactness in \(C^1\) and then bound the integrated likelihood and posterior risk uniformly over this class and over baseline measures of bounded mass.
 
 \begin{lemma}[Compact function space and feasible approximation]\label{cons:lem:compact}
 The space $\Psi$ is compact in the product of Euclidean norms and the
@@ -674,7 +668,7 @@ Define the posterior risk and its population and empirical averages by
  A_{n,\Omega}(t)=\Pn\{\ind(T\ge t)R_\Omega(t,D)\}.\label{cons:eq:risk-averages}
 \end{align}
 
-The denominator of \(R_\Omega\) can be small for an unusual measurement record. Controlling the ratio requires bounds under the normalized posterior. Bounding its numerator and denominator separately without accounting for their common Gaussian factor can give too large an envelope.
+For an unusual measurement record, the denominator of \(R_\Omega\) may be small. Separate bounds on the numerator and denominator can then give an unnecessarily large envelope since both integrals contain the same Gaussian factor. We instead bound the moments under the normalized posterior.
 
 \begin{lemma}[Uniform bounds for latent integration]\label{cons:lem:bounds}
 For every fixed $B<\infty$, uniformly over $\psi\in\Psi$, $dH\in\mathcal M_B$,
@@ -831,7 +825,7 @@ the last Glivenko--Cantelli assertion.
 
 \subsection{Existence, baseline tightness, and the jump equation}
 
-The uniform laws so far apply to each fixed upper bound on total baseline mass. To use them at the estimator, we must show that its mass eventually lies below such a bound. The proof compares the fitted baseline with a rescaled version and uses subjects observed through \(L\) to control the cost of large jumps.
+The preceding uniform laws hold under any fixed upper bound on the total baseline mass. To apply them to the fitted measure, we show that its mass eventually satisfies such a bound. We compare the fitted measure with a rescaled version. Patients observed through \(L\) contribute to the cumulative hazard over the entire interval and thus allow us to control large increments.
 
 \begin{lemma}[Existence and baseline control]\label{cons:lem:baseline}
 The maximizer in \eqref{cons:eq:estimator} exists almost surely. At any such
@@ -914,7 +908,7 @@ This bounds $s$ by a deterministic constant. The case $s\le1$ is immediate.
 
 \subsection{Proof of joint consistency}
 
-The proof proceeds on the event grid until the limit of the fitted measure has been identified as absolutely continuous. Only at that point can the criterion comparison be expressed in terms of the observed-data densities of \eqref{cons:eq:density}.
+We first compare the fitted and approximating measures on the observed event grid. After establishing absolute continuity of each subsequential limit of the fitted measure, we can express the limiting comparison in terms of the observed data densities in \eqref{cons:eq:density}.
 
 \begin{proof}[Proof of Theorem~\ref{cons:thm:main}]
 Existence was established in Lemma~\ref{cons:lem:baseline}. We prove convergence
@@ -1051,7 +1045,7 @@ The same argument proves \eqref{cons:eq:composition-lambda}.
 
 \subsection{Approximate maximization and consequences}
 
-The proof uses maximization twice. The jump equation and the bound on total mass require maximization over \(H\) at a given \(\psi\). The comparison with the feasible approximation to truth only requires a small gap in the joint objective. This distinction determines which optimization error the next result permits.
+The preceding proof uses maximization in two ways. For a given \(\psi\), exact maximization over \(H\) gives the jump equation and the bound on total mass. In comparing the joint criterion with its value at a feasible approximation to the truth, it suffices for the gap from the supremum to vanish. We retain the first requirement and relax the second in the following result.
 
 \begin{corollary}[An explicitly defined approximate maximizer]\label{cons:cor:approx}
 Suppose $\widehat\psi_n\in\Psi_n$, $\widehat H_n\in\mathcal H_n$ satisfy
@@ -1104,7 +1098,7 @@ function on $I_\tau$. Values outside the attainable scores are determined
 there by the imposed affine form. If $d_{L,0}=0$, $\chi$ drops out of
 the mean.
 \end{proof}
-The signal assumption enters when a predictor is decomposed into a direction and a link. If we stop the identification argument before this step, the remaining conclusions still apply to functions of the original profile.
+We used the signal assumption only to separate each predictor into a direction and a function of the corresponding score. The preceding identification steps still apply to the predictors evaluated at the original patient profiles, even when this decomposition is not unique.
 
 \begin{corollary}[Identified predictors when an index direction is not identified]
 \label{cons:cor:predictors}
@@ -1433,7 +1427,7 @@ The derivative is bounded from $C^1$ to $C$, but not from differentiable
 functions equipped only with the $C$ uniform norm to $C$, uniformly over
 all such functions. For example, $u_n(t)=\sin(nt)/n$ has
 $\|u_n\|_\infty\to0$ while $\|u_n'\|_\infty=1$.
-Lemma~\ref{cons:lem:operator-representation} concerns one fixed finite-dimensional trajectory space. The bound may depend on the basis and need not hold uniformly as the trajectory dimension increases.
+The bound in Lemma~\ref{cons:lem:operator-representation} applies to the specified finite-dimensional trajectory space. It may depend on the basis, so increasing the number of trajectory coefficients would require a separate uniform bound.
 
 An individual operator is not required to be injective. In particular,
 $\mathcal T_{\rm D}1=0$ is compatible with a slope coefficient identified
@@ -1571,10 +1565,7 @@ Assumption~\ref{cons:sig:mixed}:
  \end{gathered}
  \label{cons:eq:no-translation}
 \end{equation}
-The first condition ensures that for every direction compatible with the observed law, the score ranges overlap along a connected collection of category pairs. It prevents a free fitted link
-from placing each category on a disjoint score interval. Its dependence
-on the fixed Sobolev radius is explicit. Overlap of empirical score histograms alone cannot establish it. The second condition
-excludes exact repeated translated pieces of the true vector curve.
+The first condition ensures that, for every direction compatible with the observed law, overlapping score ranges connect the categories. Otherwise, a fitted function could describe each category independently on a separate interval. This condition depends on the fixed Sobolev radius and cannot be verified from overlapping empirical score histograms alone. The second condition excludes exact repetitions of a segment of the true vector function after translation.
 It does not impose monotonicity: a nonconstant polynomial component,
 including $w^2$, satisfies it. These conditions are on the true function,
 fixed support and existing radius; no unknown condition is checked or
@@ -1649,7 +1640,7 @@ whereas $\Delta_F\ge1/2$ and
 $20(0.01)<1/2$. The nonconstant polynomial has no translated identical
 piece on an open interval. Thus the lemma applies even with zero genetic
 main effect and a nonzero categorical projection coefficient.
-In an application we must assess the conditions with the coding fixed in advance. Changing the coding to satisfy the inequalities would change the problem. Identification through a main effect requires none of these inequalities.
+We assess these conditions under the prespecified coding. Changing the coding to satisfy the inequalities changes the identification problem. The argument based on a genetic main effect requires none of these inequalities.
 
 \subsubsection{Counterexamples on categorical and disconnected supports}
 The next two examples show why the gradient argument for continuous support may fail when a main effect is zero.
@@ -1709,13 +1700,7 @@ roughness penalty identifies the true curve on the gap. The supremum in
 Theorem~\ref{cons:thm:main} is taken over the attainable scores.
 
 \subsubsection{Categorical covariates in the application}
-A fixed finite encoding of a mutation category is permitted inside $G$;
-categorical clinical covariates are also permitted inside $Y$. Main-effect
-identification handles such variables directly, without a common score
-range or a population density for their labels. Reference coding, affine
-rank, treatment positivity, and the separate identification of both index
-directions must still be justified. Empirical significance of a fitted
-coefficient is not a proof of a population identification condition.
+We can include a mutation category with a fixed finite coding in $G$ and categorical clinical variables in $Y$. Identification through main effects requires neither overlapping score ranges nor a density for the category labels. We must still justify the reference coding, affine rank, treatment positivity and identification of each genetic direction. Statistical significance of a fitted coefficient alone cannot establish a population identification condition.
 
 Under the main-effect route, no lower bound on every individual genetic
 effect is needed, no candidate main coefficient is forbidden to equal

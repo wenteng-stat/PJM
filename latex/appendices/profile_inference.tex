@@ -1,6 +1,6 @@
 \section{Original-profile inference and finite-domain subgroups}\label{app:profile-inference}
 
-We compare treatments for a patient with baseline profile \(z=(g,y)\). The coded features \(g_L=G_1(g)\) and \(g_S=G_2(g)\) remain fixed as the directions vary. Evaluating both scores at the same profile lets us follow the effect of a change in either direction through to the estimated benefit.
+For a patient with baseline profile \(z=(g,y)\), we hold the coded features \(g_L=G_1(g)\) and \(g_S=G_2(g)\) fixed when calculating derivatives. The estimated indices, however, depend on the fitted directions. We derive the contribution of this variation to the uncertainty in the treatment comparison by evaluating both indices at the same original profile.
 
 \subsection{Treatment benefit targets}
 
@@ -289,7 +289,7 @@ Simulate $Z\sim N(0,C_D)$ and estimate the desired quantile of
 $\max_{j:s_j>0}|Z_j|/s_j$. The resulting intervals use the estimated dependence
 between targets. Equivalently, simulate $A_D L_V Z^*$, where
 $L_VL_V^\top=V_{\rm work}$ and $Z^*$ is standard Gaussian.
-This calculation simulates linearized target errors directly. It avoids drawing variance parameters outside the positive-definite cone or directions off the sphere. If a standard error is zero or nearly zero, we check for degeneracy before forming standardized errors. A zero estimate alone does not imply that the benefit is known.
+We simulate the linearized errors in the treatment comparisons directly. This avoids generating covariance matrices that are not positive definite or directions whose lengths differ from one. Before standardizing, we investigate any zero or nearly zero standard error for possible degeneracy. A zero estimated standard error alone does not establish that the benefit is known.
 
 The inference domain must be stated on the original covariate scale.
 Exactly repeated targets may be collapsed. For example, a slope-only association with a linear time basis gives a time-constant conditional contrast, and categorical genomic profiles may produce a small finite family. Clinical absolute-benefit
@@ -361,7 +361,7 @@ target can be treated separately. An apparent zero variance caused by
 failed information inversion should instead be reported as unavailable.
 Materially negative covariance eigenvalues require investigation.
 
-The same Gaussian draw contributes to every profile. Independent draws for different profiles would discard the correlations that can make joint calibration less conservative than Bonferroni adjustment.
+We use the same Gaussian draw for all profiles. Drawing independently for each patient would remove the correlations among the estimated differences that can make joint calibration less conservative than a Bonferroni adjustment.
 After the covariance is available, \(B\) draws cost approximately
 \(O(BMr)\). Include all horizons or contrasts intended for a joint
 claim in the same family. The stability of the critical quantile should be checked with the fitted covariance.
@@ -389,7 +389,7 @@ Unresolved & None of the preceding conditions\\
 \bottomrule
 \end{tabular}
 \end{center}
-At zero margin only a singleton interval at zero is entirely within the margin. Failure to establish a direction alone does not imply a small effect.
+When the margin is zero, only the interval consisting of zero alone lies entirely within the margin. An inconclusive comparison of the two treatments therefore provides insufficient evidence of a small difference.
 
 These are statements about the chosen profile-specific
 contrast, which for RMST is a difference in conditional expected
@@ -495,11 +495,11 @@ successful fits classified a profile as benefiting, report
 \[
  \left[\frac{k}{B},\,\frac{k+F}{B}\right].
 \]
-The endpoints assign all failed classifications to nonbenefit and to benefit, respectively. This gives a descriptive range with no confidence level attached. Stability addresses reproducibility of the fitted procedure. External validation and causal identification require separate evidence.
+The lower endpoint counts every failed classification as absence of benefit, whereas the upper endpoint counts each as benefit. This descriptive range carries no confidence level. Reproducibility across samples provides information about the stability of the fitting procedure. External validation and causal identification require separate evidence.
 
 \paragraph{Sensitivity to model specification.}
 Across candidate fits, evaluate the same benefit target at common original
 profiles and with the same standardization. The envelope
 $[\min_j L_{ij},\max_j U_{ij}]$ for profile $i$ summarizes the sensitivity
 of its working interval to the candidate specifications indexed by $j$.
-Changing the latent structure can change the target \(D_\ell(t)\) itself. A range of predictions then describes structural sensitivity. For a comparison of classification errors on a common target, Appendix~\ref{app:list} requires a valid simultaneous reference and takes the envelope only after the errors have been summed within each model.
+A change in the latent trajectory model may change the definition of \(D_\ell(t)\) itself. In this case, variation across fits describes sensitivity to the assumed structure. To compare classification errors for a common target, Appendix~\ref{app:list} requires a valid simultaneous reference and takes the envelope after summing the errors within each model.

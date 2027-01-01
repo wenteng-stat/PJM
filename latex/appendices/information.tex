@@ -1,6 +1,6 @@
 \section{Observed information and fixed-score inference}\label{app:information}
 
-In a conditional parameter update we keep the posterior distribution fixed. For observed information we must differentiate that distribution as well. This difference accounts for the missing-information term and, in particular, for dependence between estimates from different complete-data factors. We use the inverse of the full information matrix, with the penalty curvature included, for inference at fixed scores. Appendix~\ref{app:profile-inference} treats covariate profiles whose estimated scores can change.
+In updating one parameter block we hold the posterior distribution of the individual trajectory coefficients fixed. When differentiating the observed score, however, we must also account for changes in this distribution. The resulting covariance term explains why regression coefficients that enter separate factors of the complete likelihood can have nonzero cross information. We derive the full information matrix and use its inverse, after incorporating the penalty curvature, for inference at fixed genetic scores. Appendix~\ref{app:profile-inference} considers a patient whose baseline characteristics are fixed but whose estimated scores vary across samples.
 
 \subsection{Observed information in free coordinates}\label{est:sec:information}
 For the refit without directional penalties we treat the fitted specification as fixed. We re-estimate both directions on the retained supports and keep the applicable spline roughness penalties.
@@ -93,14 +93,14 @@ Thus the expected complete information and missing information are
        -\E_i(S_i^c)\E_i(S_i^c)^\top\right\}.
  \label{est:eq:E-Imissing}
 \end{align}
-Subtracting the second matrix from the first gives \eqref{est:eq:louis}. Centering the score within subject is essential. An individual's posterior mean score need not vanish, and penalization can also leave a nonzero sum of likelihood scores.
+Subtracting the second matrix from the first gives \eqref{est:eq:louis}. We center the score separately for each patient since an individual posterior mean score need not be zero. With penalization, even the sum of the observed likelihood scores may differ from zero.
 
 In the common coordinates we sum the contributions of the three complete-data factors,
 \[
  S_i^c=S_i^B+S_i^L+S_i^S,\qquad
  I_i^c=I_i^B+I_i^L+I_i^S.
 \]
-For example, the two projections enter different factors, so their complete-data cross information is zero. Their scores can nevertheless have nonzero posterior covariance, which enters the observed cross block through the missing information.
+For instance, the two directions enter different likelihood factors, giving zero complete-data cross information. Their posterior scores can nevertheless be correlated, in which case the missing-information term contributes to the observed cross information.
 
 The likelihood-based observed information is
 \begin{equation}
@@ -209,11 +209,10 @@ blocks and zeros elsewhere. The working covariance approximation is
 It is on the total log-likelihood scale, with no extra $1/n$ factor.
 Theorem~\ref{thm:fixed} gives conditions under which the finite block of this working covariance estimates the first-order sampling covariance.
 We require the penalized information to be numerically reliable and positive definite in the chosen free coordinates, as in Section~\ref{sec:main-information}.
-Covariance submatrices are extracted \emph{after} inverting the full
-matrix, not by inverting isolated parameter blocks.
+We invert the full matrix before extracting the covariance for a subset of parameters. Inverting only the corresponding block would treat the remaining parameters as known.
 
 \subsection{Derivatives for the complete-data information blocks}\label{est:app:information}
-We organize the calculations by factor of the complete likelihood. For each scalar pair of coordinates the first derivatives give the outer-product term. If a predictor is nonlinear in either coordinate, its mixed second derivative can also contribute through the residual. This is why it is useful to compute the projection derivatives before assembling the blocks.
+We derive the contributions of each complete likelihood factor separately. For a pair of coordinates, the first derivatives of the predictor yield an outer product. When the mixed second derivative is nonzero, an additional term involving the residual enters the information. We therefore calculate the derivatives of the genetic scores before assembling the information blocks.
 
 \subsubsection{Mean Jacobians and second derivatives}
 In this appendix $\mathbb H_i$ is the longitudinal matrix from
@@ -317,7 +316,7 @@ The projection--projection block is
 \end{aligned}
  \label{est:eq:E-chichi-info}
 \end{equation}
-The multiple of the identity matrix comes from normalizing the direction. It remains even when the derivative of the link is constant.
+The multiple of the identity matrix arises from the unit-length constraint and remains present even for an affine interaction.
 
 \subsubsection{Covariance and measurement-variance derivatives}
 For the $s$th free entry of $\vech(\Sigma)$, let
@@ -630,7 +629,7 @@ times its direct standard error. These are fixed-score, pointwise
 intervals, not simultaneous bands. Here $\varepsilon$ denotes a nominal
 error probability and is unrelated to the survival direction $\alpha$.
 
-At fixed scores, the directions affect uncertainty through the covariance of the fitted coefficients. At a fixed profile \(g\), there is an additional path through the arguments of the two interactions. Set \(g_1=G_1(g)\), \(g_2=G_2(g)\), \(w_1=\chi^\top g_1\) and \(w_2=\alpha^\top g_2\). The extra ambient derivatives of the composite log ratio \(\ell_z(t;x)\) are
+At fixed scores the covariance of the fitted coefficients incorporates uncertainty in the directions. At a fixed profile \(g\), changes in the directions also change where we evaluate the interaction functions. Let \(g_1=G_1(g)\), \(g_2=G_2(g)\), \(w_1=\chi^\top g_1\) and \(w_2=\alpha^\top g_2\). The additional derivatives of \(\ell_z(t;x)\) in the ambient coordinates are
 \begin{equation}
  \nabla_\chi\ell_z
  =g_1\,\gamma^\top\D(t)^\top
@@ -785,7 +784,7 @@ orientation of the full model.
 
 \subsection{Calculation of the generalized information criterion}\label{est:app:inference}
 
-Two covariance calculations enter \eqref{eq:gic}. Within patient \(i\), the posterior covariance of the complete score gives the missing information in \eqref{est:eq:E-Imissing}. Subtracting it as in \eqref{est:eq:louis} gives the patient's contribution to \(I_o\). Across patients, the rows used to form \(U_c^\top U_c\) are the centered posterior \emph{means} of the complete scores. Before centering we check that \(\sum_i S_{o,i}\) agrees numerically with the total observed likelihood score.
+Two distinct sources of variation enter \eqref{eq:gic}. Within patient \(i\), the posterior covariance of the complete score gives the missing information in \eqref{est:eq:E-Imissing}. Subtracting this covariance as in \eqref{est:eq:louis} gives the patient's contribution to \(I_o\). Across patients, we center the posterior means of the complete scores to form the rows of \(U_c\) in \(U_c^\top U_c\). Before centering, we verify numerically that \(\sum_i S_{o,i}\) equals the total observed likelihood score.
 
 Konishi and Kitagawa \cite[Section~3.3, equation~(21)]{KonishiKitagawa1996} use the inverse negative derivative of the estimating equation and the cross product of the estimating function with the likelihood score. For our refit let \(\mathcal P_s\) be the sum of the applicable roughness penalties and write
 \[
@@ -808,6 +807,6 @@ For PJM we use the full matrix \(A_n=I_o+P\) whose inverse appears in \eqref{eq:
 \end{equation}
 This calculation requires only a triangular solve and remains available when the score cross product is singular.
 
-A nonfinite criterion input or result, or a failed Cholesky factorization of \(A_n\), makes GIC unavailable. We do not add a ridge to the final information. We assess fit convergence, criterion availability, variance estimation and prediction separately. A failed variance or prediction calculation leaves an otherwise valid ranking intact.
+We regard GIC as unavailable if any input or the criterion itself is nonfinite, or if the Cholesky factorization of \(A_n\) fails. We do not add a ridge to the final information matrix. We assess convergence, availability of GIC, variance estimation and prediction separately, so a failed variance or prediction calculation does not invalidate an otherwise eligible ranking.
 
 Each distinct death time adds a log jump. The general estimating-equation argument and the inverse-information limits for fixed targets in Appendix~\ref{app:fixed} do not establish a risk correction for the entire growing trace in \eqref{eq:gic}.

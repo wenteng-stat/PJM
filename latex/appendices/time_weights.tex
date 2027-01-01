@@ -1,12 +1,14 @@
 \subsection{A time summary for comparing the two scales}\label{ti:weightproof}
 \begin{proof}[Proof of Proposition~\ref{ti:bridge}]
-For \(x,y>0\), \(x-y=M(x,y)(\log x-\log y)\), including equality by continuity. Applying this to the two conditional survivals and then the two hazard multipliers gives
+For \(x,y>0\), the identity \(x-y=M(x,y)(\log x-\log y)\) extends to \(x=y\) by continuity. We apply it twice, first to express the difference in conditional survival probabilities in terms of cumulative hazards and then to express the difference in hazard multipliers in terms of \(D_\ell\). This gives
 \[
  e^{-C_1(t,v)}-e^{-C_0(t,v)}
  =M(e^{-C_1(t,v)},e^{-C_0(t,v)})
     \int_{(0,t]} M(e^{q_1(s)},e^{q_0(s)})D_\ell(s\mid z)\,dH(s).
 \]
-The logarithmic mean of the two conditional survival probabilities is at most one. The remaining absolute integrand is bounded by \(C\exp(C\|v\|)\) on finite time and baseline measures. Fubini gives \eqref{ti:omega} and the asserted integral. Each increment strictly before \(T\) has a strictly positive multiplier. If \(W=0\), the restricted contrast is zero and \(t_{\rm w}\) is undefined. Otherwise averaging the affine predictor gives \eqref{ti:centroid}. The zero crossing criterion follows from linearity. For a nonlinear predictor the weighted integral still holds, although the predictor evaluated at the weighted mean time need not give its weighted average.
+The logarithmic mean of the conditional survival probabilities is at most one. The remaining absolute integrand is bounded by \(C\exp(C\|v\|)\), which is integrable under the Gaussian distribution of the deviations. Both the time and baseline measures are finite. We may therefore interchange the expectation and the two integrations by Fubini's theorem, obtaining \eqref{ti:omega} and the stated integral representation.
+
+Each baseline increment strictly before \(T\) has a positive multiplier. If \(W=0\), the RMST difference is zero and \(t_{\rm w}\) is undefined. For \(W>0\), averaging an affine predictor gives \eqref{ti:centroid}, from which the zero crossing criterion follows by linearity. The integral representation also applies to a nonlinear predictor, although its value at the weighted mean time need not equal its weighted average.
 \end{proof}
 
 On the fitted grid put \(h_{xl}=a_l e^{q_x(s_l,v)}\) at each jump, \(S_{xj,v}=e^{-C_x(s_j,v)}\), and \(\Delta_j=s_{j+1}-s_j\), appending a zero-width interval for a terminal jump. Then

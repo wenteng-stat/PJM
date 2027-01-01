@@ -1,6 +1,6 @@
 \section{Survival, restricted means, and decision bounds}\label{app:survival-targets}
 
-A comparison at a common latent deviation has a simple additive form on the log hazard scale. To obtain survival at a baseline profile, we must first integrate the hazard over time and then average the resulting survival over that deviation. An ordering of the hazards at one time need not agree with the ordering of the resulting survival probabilities.
+At a common individual deviation, we can add the static and trajectory components to obtain the conditional log hazard ratio. To compare survival probabilities at a baseline profile, we first integrate each conditional hazard over time and then average the conditional survival probabilities over the individual deviations. Consequently, the treatment with the lower hazard at a particular time need not have the higher survival probability at that time.
 
 The cumulative baseline \(H\) may have jumps. We use \(H_0\) for the true continuous baseline in the consistency argument. Throughout, \(T\le L\) denotes the restriction horizon and \(v\) the residual in the latent coefficient vector.
 
@@ -93,7 +93,7 @@ The value at a jump is the value immediately after it. A jump at \(T\) has no ef
 For integration up to a given horizon, let \(U\) span the vectors \(k(t_l^e)\) for the included jumps, with orthonormal columns. The conditional survival depends on the prior draw only through \(U^\top v\sim N(0,U^\top\Sigma U)\). The Gaussian integral can therefore be computed in this smaller space. A zero-dimensional span removes this integration. The same reasoning holds for continuous \(k\) using the span over the relevant time support of the baseline measure. The reduction is made at a fixed fit. If the association span itself varies with parameters, the full-coordinate derivatives in Appendix~\ref{app:profile-inference} account for that dependence.
 \subsection{Survival ordering, selection among survivors and treatment rankings}
 
-A sign restriction on the conditional log hazard ratio orders the cumulative hazards for every common \(v\). This is enough to order marginal survival probabilities, even though marginal hazards are calculated among different sets of survivors.
+If the conditional log hazard ratio has the same sign throughout follow-up, we can order the cumulative hazards at each common \(v\). Averaging then preserves the corresponding ordering of the survival probabilities, even though the marginal hazards refer to different groups of survivors.
 
 \begin{proposition}[Conditional ordering and survival ordering]
 Fix $(g,y)$ and a horizon $T$ with finite $H(T)$. If
@@ -242,7 +242,7 @@ Then
  \Delta_S(t\mid g,y)
  =E\left[e^{-C_0(t,v)}\{e^{-B(t,v)}-1\}\right].
 \end{equation}
-A zero of $\ell(t,g)$ concerns the hazards at one time. A crossing of the survival curves depends on the entire history of hazard differences, weighted by the reference risk. If
+The equality $\ell(t,g)=0$ compares the two hazards at time $t$ alone. Whether the survival curves cross depends on the preceding differences in the hazards and on the reference risk at each time. If
 $B(t,v)\le0$ almost surely, survival benefit is nonnegative even if
 the current conditional hazard ratio exceeds one. If $B(t,v)$ takes
 both signs, its unweighted expectation is insufficient to determine the
@@ -323,7 +323,7 @@ least as large survival and RMST benefit. This follows by ordering the treated h
 
 \subsection{Gaussian integration and the structure of marginal survival}
 
-To average over the latent deviation we need only the distribution of the random log relative hazard over time. Under the Gaussian model its mean and covariance determine this distribution.
+To integrate over the individual deviations, it suffices to know the distribution of the log relative hazard process. Under the Gaussian model, its mean function and covariance kernel determine this distribution.
 
 \begin{proposition}[Gaussian path invariance and integration dimension]
 For fixed $(g,y)$, $H$, and horizon $T$, define
@@ -445,7 +445,7 @@ predictor changes, by \(\widetilde\ell-\ell\). Finally integrate
 over time to obtain the RMST bound.
 \end{proof}
 
-The common reference risk, baseline measure and residual law are important here. As the examples with equal hazard ratios show, accurate estimation of a relative contrast alone does not guarantee accurate estimation of absolute benefit.
+The bound uses a common reference risk, baseline measure and distribution of individual deviations. As the examples with equal hazard ratios illustrate, a precise estimate of the relative contrast alone need not yield a precise estimate of absolute benefit.
 
 There is also a useful direct PJM bound. Couple the random effects by
 \(v=\Sigma^{1/2}Z\) and \(\widetilde v=\widetilde\Sigma^{1/2}Z\),
@@ -471,7 +471,7 @@ There is no inverse identification-signal factor.
 
 \subsubsection{Uniform consistency from the identifiable predictors}
 
-The preceding bound compares predictors under a common baseline. A fitted baseline also changes with the sample and typically has jumps. We now allow both sources of variation. In this proof unmarked predictors are evaluated at truth, whereas hats indicate fitted quantities.
+So far we have compared different predictors under the same baseline hazard. In practice, the estimated cumulative baseline hazard also varies across samples and generally has jumps. We now allow both the predictors and baseline measure to vary, using unmarked quantities for the true predictors and hats for their estimates.
 
 Write \(\mathcal S=\supp(G,Y)\), as in Assumption~\ref{cons:ass:design}, without replacing
 it by the product of its marginal supports. The conclusions needed from
@@ -675,21 +675,9 @@ corresponding rule.
 
 \subsection{Statistical and causal interpretation}
 
-Under a correctly specified PJM, \eqref{str:eq:notes-Sx} describes
-$P(S>t\mid X=x,G=g,Y=y)$. Its estimation needs both treatments on the
-covariate support on which predictions are reported. A model may supply
-numerical extrapolations outside that common support, but those are not
-identified comparisons from the observed law.
+Under a correctly specified PJM, \eqref{str:eq:notes-Sx} gives $P(S>t\mid X=x,G=g,Y=y)$. To compare treatments at a particular profile, we require observations from both arms over the relevant covariate support. Outside their common support, a numerical prediction involves extrapolation beyond what the observed law identifies.
 
-To identify these conditional survival distributions with
-$P(S^x>t\mid G=g,Y=y)$ requires, in addition, well-defined treatment
-interventions and consistency, conditional exchangeability of the
-potential outcomes given the pretreatment $(G,Y)$, and treatment
-positivity. Appropriate observation/censoring assumptions are also
-needed for estimation. Model fit alone cannot establish these assumptions. Under them, $\Delta_S$ and
-$D_R$ are conditional causal survival and RMST effects, and
-population averaging over a specified baseline-covariate distribution
-gives corresponding standardized effects.
+Interpreting these conditional probabilities as $P(S^x>t\mid G=g,Y=y)$ additionally requires well-defined treatment interventions, consistency, conditional exchangeability of the potential outcomes given pretreatment $(G,Y)$ and treatment positivity. Estimation also requires appropriate assumptions about observation and censoring. Model fit alone cannot establish these conditions. Under these assumptions, $\Delta_S$ and $D_R$ describe conditional causal differences in survival probability and RMST, respectively. Averaging over a specified distribution of baseline covariates gives the corresponding standardized effects.
 
 The same-residual conditional hazard ratio requires further care. Its
 statistical definition compares model paths using the same numerical

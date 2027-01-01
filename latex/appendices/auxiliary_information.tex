@@ -1,5 +1,5 @@
 \subsection{Information from longitudinal measurements and its effect on classification}\label{ti:learn}
-We compare the records M and J of Appendix~\ref{ti:id}. The analysis is conditional on a common, correctly specified experiment. The original joint fit, a smaller joint fit with a shared genetic direction and an ordinary clinical regression need not have the same attainable survival laws. A comparison of their performance reflects differences in the models as well as in the available measurements.
+We compare records M and J as defined in Appendix~\ref{ti:id}, assuming a common, correctly specified model for the observed data. A joint model with separate indices, a joint model with a shared direction and a clinical regression may allow different families of survival distributions. Comparing these procedures directly would therefore reflect differences in model specification as well as the information provided by the tumor measurements.
 
 \paragraph{Target-specific information.}
 For a vector of pathwise differentiable functionals of the marginal law of M, let \(\psi_M\) be its efficient influence function. Suppose every regular joint path induces an admissible marginal path with score \(\E(S_J\mid M)\), and take derivatives of the same target in both experiments. Then
@@ -56,7 +56,7 @@ Threshold surface & \(x\) & M & J upper bound\\
 \bottomrule
 \end{tabular}
 \end{center}
-The margins are illustrative. This bound demonstrates a mechanism, without measuring the attainable gain in a selected model. At zero, dividing each standard deviation by the corresponding absolute profile derivative gives the same numbers on both scales, by the positive factor in \eqref{ti:centroid}.
+We use these margins to illustrate how additional measurements can improve precision. The bound does not quantify the gain for a model selected from the data. At zero, dividing each standard deviation by the absolute derivative across profiles gives the same result on both scales because the positive factor in \eqref{ti:centroid} cancels.
 
 \paragraph{A contrasting prognosis experiment.}
 For an exponential model with complete death times, equal randomization and log rate \(\beta-\theta(a-1/2)\), the marginal information in these coordinates is \(\diag(1,1/4)\). A reading with independent unit normal noise about \(\beta\), obtained only if alive at a fixed visit, adds the visit probability to the first diagonal entry alone. The variance for \(D_\ell(t)=\theta\) is unchanged, as is the first-order variance for \(D_R\) at \(\theta=0\) because its derivative in \(\beta\) vanishes there. With an unknown free offset in that reading even this prognosis increment disappears. This is an auxiliary-data control. A parameter-free noise law given M adds no efficient information.
@@ -90,7 +90,7 @@ If the scaled masses are uniformly integrable and \(Z(y)\) is marginally centere
  \{c\Phi(c)+\varphi(c)\}\int\sigma\,d\nu,\quad
  \{\varphi(c)-c\Phi(-c)\}\int\sigma\,d\nu .
 \]
-For the point set, \(c=0\) gives expected symmetric difference to first order \(\sqrt{2/(\pi n)}\int\sigma\,d\nu\). In the common efficient experiment this leading constant decreases strictly if and only if the variance decreases on a set of positive surface measure. For a single oriented group at zero this already counts a sign flip once. Adding both group errors would count it twice. Comparing misses with simultaneous bands requires the full first constant. Neither expression is a familywise error probability. A finite list of intervals does not establish these process conditions or cover a continuum.
+For point classification, setting \(c=0\) gives a first-order expected symmetric difference of \(\sqrt{2/(\pi n)}\int\sigma\,d\nu\). In the common efficient experiment, this leading constant decreases strictly if and only if the variance decreases on a set of positive surface measure. At a zero threshold the error for one directional group already counts each sign reversal once. Summing the two group errors would count it twice. For missed inclusions based on simultaneous bands, we must retain the full first constant. Neither expression represents a familywise error probability. Intervals for a finite list of profiles cannot establish the process conditions or provide coverage over a continuum.
 
 If the limiting process is biased, retain its mean in \(Z\). For \(D=2X\) with \(X\) uniform on \([-1,1]\), a common additive normal estimation error of scale \(n^{-1/2}\) yields point constant \(\E|Z|/4\) at zero. Moving from \(N(0,1)\) to \(N(1,.3^2)\) increases this constant from .19947 to .25002. Rare complete failures can also dominate the expectation even if the local limit is unchanged. For example a probability \(n^{-1/2}\) of missing an entire positive-mass group contributes its mass to the scaled expectation. Boundary atoms, fixed rounding and vanishing gradients call for separate analysis.
 

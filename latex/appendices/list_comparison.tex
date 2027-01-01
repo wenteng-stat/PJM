@@ -1,13 +1,13 @@
 \subsection{An error comparison for two selected lists}\label{app:list}
 
-Fix the original profiles, times, scales, margins and weights \(p_j\ge0\), \(\sum_j p_j=1\), in advance. Index the comparisons by \(j\) and write \(c_j(u)=\ind\{u>\delta_j\}-\ind\{u<-\delta_j\}\). Let \(d_j^{\rm S},d_j^{\rm D}\in\{-1,0,1\}\) be complete point labels for the shared and dual fits, respectively. Both lists must cover the stated domain. Coding an unsupported profile, missing record or failed fit as 0 would put it in the middle group. Dropping it changes the denominator.
+We prespecify the original profiles, times, scales, margins and weights \(p_j\ge0\), \(\sum_j p_j=1\). For comparison \(j\), let \(c_j(u)=\ind\{u>\delta_j\}-\ind\{u<-\delta_j\}\). Write \(d_j^{\rm S},d_j^{\rm D}\in\{-1,0,1\}\) for the point classifications from the shared and dual fits, respectively. We require both lists to cover the same prespecified domain. Assigning zero to a missing record, an unsupported profile or a failed fit would classify it as within the margin, whereas omitting it would change the denominator.
 
 For one common truth vector \(\boldsymbol D\), define
 \begin{align}
  g_j(c)&=\ind\{d_j^{\rm S}\ne c\}-\ind\{d_j^{\rm D}\ne c\},\notag\\
  G(\boldsymbol D)&=\sum_jp_j g_j\{c_j(D_j)\}.\label{eq:list-gain}
 \end{align}
-Positive values favor the dual list. Agreements contribute zero. With three labels the two lists can disagree and both be wrong.
+Positive values favor the dual fit. A profile contributes zero whenever the two classifications agree. With three possible categories, a disagreement can also contribute zero if both classifications are incorrect.
 
 \begin{proposition}[Projection of a common band]\label{prop:list-band}
 Suppose a prespecified reference procedure provides a simultaneous box \(B=\prod_j[L_j,U_j]\) for the fixed target vector with asymptotic coverage at least \(1-\varepsilon\). Put \(C_j(B)=\{c_j(u):u\in[L_j,U_j]\}\) and
@@ -19,7 +19,7 @@ Then \([L(B),U(B)]\) covers \eqref{eq:list-gain} with at least the same asymptot
 \end{proposition}
 
 \begin{proof}
-On \(\boldsymbol D\in B\), every true label is in its respective \(C_j(B)\). Each summand therefore lies between its extrema simultaneously for all list pairs. Over the unrestricted box we can attain either endpoint by choosing an extremizing label and corresponding coordinate separately for each \(j\). Restrictions linking coordinates can make the interval conservative. The coverage event requires no conditioning on the fitted lists.
+On the event \(\boldsymbol D\in B\), the true label for each profile belongs to \(C_j(B)\). Each summand therefore lies between its extrema for every pair of lists simultaneously. Over the unrestricted box we can attain either bound by selecting an extremizing label and a corresponding coordinate separately for each \(j\). Restrictions linking the coordinates may make the interval conservative. The argument uses the common coverage event and requires no conditioning on the selected lists.
 \end{proof}
 
 For strict margins the set contains \(+1\) if \(U_j>\delta_j\), \(-1\) if \(L_j<-\delta_j\), and 0 if the closed intervals \([L_j,U_j]\) and \([-\delta_j,\delta_j]\) intersect. Only a singleton set confirms a directional label. Coverage is unconditional and need not hold given the selected model, successful optimization or a nonempty finding. The bounds apply to the realized lists. They give no inference on mean error after retraining. As in simultaneous approaches to post-selection inference \cite{Berk2013}, one event covers all choices, here through the fixed effect vector common to both lists.

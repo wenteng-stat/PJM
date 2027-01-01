@@ -5,7 +5,7 @@ In a sensitivity analysis conducted after the comparison in Appendix~\ref{sim:ac
 \[
  V=.8G_1-.6G_3=(.2Z_+ +1.4Z_-)/\sqrt{2}.
 \]
-With fixed supports and no directional penalty, the transformation preserves \(F\) at corresponding parameters and all true treatment contrasts. The three starts in Algorithm~\ref{alg:outer} now point along \(G_1,-G_3,G_3\), respectively. The coarse \(10^\circ\) search grid also shifts by \(5^\circ\) in the original plane, so this comparison cannot isolate the effect of starting distance.
+With the supports fixed and directional penalties removed, corresponding parameter values give the same \(F\) and the same true treatment contrasts under either coding. The three starts in Algorithm~\ref{alg:outer} now point along \(G_1,-G_3,G_3\), respectively. Since the coarse \(10^\circ\) search grid also shifts by \(5^\circ\) in the original plane, we cannot attribute differences in performance solely to the starting distance.
 
 \paragraph{Selection of the initial fit.}
 After 11 iterations, the selected direction was closer to the true axis than the nearest starting direction (\(36.87^\circ\)) in 956 samples. Its mean distance from the true axis was \(12.81^\circ\). At convergence, before the directional search, the mean distances for the original and alternative codings were \(12.83^\circ\) and \(13.04^\circ\), respectively.
@@ -13,7 +13,7 @@ After 11 iterations, the selected direction was closer to the true axis than the
 \input{appendices/coding_table}
 
 \paragraph{Search after selection.}
-Under the new coding all 13 restarts increased \(F\). All four losses decreased in nine samples and increased in the other four. The other 987 fits were unchanged. Search corrected 2.504 classifications and introduced 1.527 errors per 1,000 profiles. It added 1.23 CPU seconds per sample (MCSE .03). The effect of search on class error differed by \(-.042\) percentage points between codings (new minus original, paired MCSE .052).
+Under the new coding all 13 restarts increased \(F\). All four losses decreased in nine samples and increased in four. The remaining 987 fits were unchanged. Averaged over all samples, the search corrected 2.504 classifications and introduced 1.527 errors per 1,000 profiles, adding 1.23 CPU seconds per sample (MCSE .03). The paired difference between codings in the change in classification error was \(-.042\) percentage points (new minus original, MCSE .052).
 
 \paragraph{Agreement in the objective.}
 Before the search, \(F\) was higher by more than .1 under the original coding in ten samples and under the new coding in two. After search, one gap in each direction remained and no new gap exceeded .1. In a post hoc review of the ten pairs that came within the margin, we found that only the fit with the lower initial \(F\) restarted in each pair. Its four losses fell in seven samples and rose in three.

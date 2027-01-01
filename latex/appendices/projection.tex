@@ -1,8 +1,8 @@
 \section{Projection optimization and GEM monotonicity}\label{app:projection}
 
-Each candidate direction in Section~\ref{sec:main-directions} has the same squared length. This allows us to solve the constrained quadratic problem by thresholding and normalization. The stationarity argument below holds the posterior fixed. To establish monotonicity across GEM sweeps we also use the relation between the conditional and observed likelihoods.
+Since the candidate directions in Section~\ref{sec:main-directions} all have unit length, we can solve the constrained quadratic problem by soft-thresholding followed by normalization. We first study repeated updates of a single direction with the posterior held fixed. We then relate the change in this conditional objective to the change in the penalized observed likelihood over a GEM iteration.
 
-In this appendix \(d\) is the dimension of the direction currently being updated (\(d_{G1}\), \(d_{G2}\), or the retained support size). The trial length \(t\) corresponds to \(s\) in \eqref{eq:prox}. It is unrelated to follow-up time.
+Let \(d\) denote the dimension of the direction being updated (\(d_{G1}\), \(d_{G2}\), or the number of retained coordinates). Throughout this appendix \(t\) denotes the trial step size, written \(s\) in \eqref{eq:prox}.
 
 \subsection{Two-step proximal-gradient updates on the sphere}\label{est:sec:pg-sphere}
 \subsubsection{Soft thresholding and normalization}
@@ -127,7 +127,7 @@ E-step posterior are fixed. The notation $b$ in the first two
 subsections denotes a candidate projection vector.
 
 \subsubsection{Exact constrained proximal solution}
-The only term in the quadratic approximation that couples coordinates is the length constraint. On the sphere we can absorb the quadratic term into a linear form and bound it one coordinate at a time.
+On expanding the squared distance, the term involving the squared length of the candidate direction is constant on the sphere. We can therefore bound the remaining linear term and the absolute-value penalty coordinate by coordinate.
 Fix $a\in\mathbb S^{d-1}$ and $t>0$, and put
 \[
  u=a-t\nabla F(a),\qquad
@@ -163,10 +163,10 @@ point $b=a$ yields
  M_t(a_t^+;a)\le M_t(a;a)=\Psi(a).
  \label{est:eq:PG-model-comparison}
 \end{equation}
-If thresholding sets all coordinates to zero, the algorithm rejects the trial. We show below that at least one coordinate survives thresholding for sufficiently small $t$.
+The algorithm rejects a trial if soft-thresholding removes every coordinate. We next show that this cannot occur for sufficiently small $t$.
 
 \subsubsection{Sufficient decrease and finite backtracking}
-Two conditions must eventually hold as the trial length decreases. The thresholded vector must remain nonzero, and the smooth part of the objective must be bounded above by its quadratic approximation with sufficient slack for the acceptance test.
+To establish finite termination of backtracking, we show that for all sufficiently small steps the thresholded vector is nonzero and the quadratic approximation bounds the smooth loss with enough room to satisfy the decrease criterion.
 
 Write $h=a_t^+-a$. The line segment joining these two
 unit vectors is contained in the convex set $\mathbb B_d$. Hence
@@ -229,7 +229,7 @@ Indeed, either the first trial is accepted, or the preceding rejected
 trial must exceed $t_*$, so the accepted value exceeds $\zeta t_*$.
 
 \subsubsection{Accumulation points of the fixed inner objective}
-Successive directions could approach one another simply because the step length tends to zero. The lower bound on accepted step lengths rules this out and allows us to deduce the first-order condition on the sphere.
+A vanishing difference between successive directions could result from taking progressively smaller steps. The positive lower bound on accepted step sizes excludes this possibility and allows us to pass to the limit in the first-order condition.
 
 Let $a^{k+1}=a_{t_k}^+$ denote the accepted update from
 $a^k$. From \eqref{est:eq:D-pg-backtracking} and
@@ -341,4 +341,4 @@ The integral is a nonnegative Kullback--Leibler divergence.
 Combining \eqref{est:eq:PG-Q-monotonicity} and \eqref{est:eq:PG-EM-identity}
 proves monotonicity of the penalized observed log likelihood under an
 exact E-step, completing the proof of Proposition~\ref{est:prop:pg-sphere}.
-With quadrature, the line search controls the decrease in the fixed numerical loss for the projection block. Monotonicity of the exact observed likelihood additionally requires control of the integration error. Neither argument establishes that a finite number of GEM sweeps yields the theoretical joint maximizer.
+With quadrature, the line search ensures a decrease or no change in the numerical loss for the direction being updated. Extending this conclusion to the exact observed likelihood requires control of the integration error. Monotonicity alone does not imply that a finite sequence of GEM iterations attains the joint maximum considered in the consistency proof.
