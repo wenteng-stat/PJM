@@ -8,19 +8,44 @@
 
 <sup>&#42;</sup> **Corresponding author** &nbsp; Laurent Briollais · [laurent@lunenfeld.ca](mailto:laurent@lunenfeld.ca)
 
-[Read the manuscript and supplementary material (PDF)](PJM.pdf) · [LaTeX source](latex/) · [Research code](code/README.md) · [Numerical checks](code/docs/validation.md)
+[Manuscript and supplementary material (PDF)](PJM.pdf) · [LaTeX source](latex/) · [Research code](code/README.md) · [Numerical checks](code/docs/validation.md)
 
-Serial scans show how a tumor responds, yet the regimen must be chosen before that response can be observed. How can scans from earlier patients help us compare treatments for a new patient whose only available information is a baseline clinical and genetic profile?
+## Abstract
 
-We propose a personalized joint model (PJM) for longitudinal tumor measurements and survival. One genetic index describes how the treatment difference in tumor growth varies across patients. A second describes how the hazard comparison varies at a given tumor trajectory. Their contributions to the total conditional log hazard ratio can reinforce or offset each other.
+In cancer studies, repeated measurements of tumor size provide information on patients’ responses to treatment. However, when selecting an initial treatment for a new patient, information on the patient’s tumor response is not yet available. Motivated by the COMPASS study of patients with advanced pancreatic cancer, we propose a personalized joint model for comparing survival under different treatments based on a patient’s baseline clinical and genetic characteristics. The proposed model incorporates separate genetic indices in the longitudinal and survival submodels, allowing the genetic factors associated with treatment differences in tumor response to differ from those associated with treatment differences in mortality for a given tumor trajectory.
 
-The paper examines when a single score suffices to identify a benefit subgroup and how uncertainty in the estimated scores affects comparisons at individual patient profiles. We study both the conditional log hazard ratio and the difference in restricted mean survival time.
+We investigate circumstances under which a single genetic index is sufficient for subgroup identification, even when both indices are required to estimate the magnitude of the treatment difference. In simulation studies with a common survival model, incorporating tumor measurements from previously treated patients improved estimation of treatment differences. Compared with a common genetic index, separate indices improved subgroup identification particularly when their contributions to the treatment comparison partially offset each other.
 
-In simulations where the two contributions partly offset each other, using separate indices after variable screening reduced the error rate in estimating the sign of the month-12 log hazard ratio from 35.1% to 26.5%. Mean squared error averaged over the first 12 months changed little. In a separate setting where the true directions coincided, estimating a second direction increased sign errors from 7.6% to 9.2%.
+In our primary analysis of the COMPASS data, the estimated differences in restricted mean survival time favored gemcitabine plus nab-paclitaxel over FOLFIRINOX on average among patients with the KRAS major subtype. However, considerable uncertainty remained regarding the preferred treatment for individual patients.
 
-To isolate the contribution of the scans, we gave two estimators the same survival and censoring records. Only one used the training patients’ scans. With the genetic directions, association coefficients, variance components and basis functions known, the scans improved estimation even when the indices shared no markers.
+## Guide to the manuscript
 
-We illustrate the method in COMPASS, an observational study of 245 patients with advanced pancreatic cancer. For the 40 patients with the KRAS major subtype, two complete sets of out-of-fold predictions gave similar average differences in 12-month restricted mean survival time (−1.149 and −1.105 months for FOLFIRINOX versus gemcitabine plus nab-paclitaxel). With an exploratory margin of half a month, the classifications differed for 19 patients. The two analyses favored opposite regimens for six of them. For the other 13, one analysis left the comparison undecided. These fitted associations do not establish which treatment would benefit an individual patient.
+The [PDF](PJM.pdf) contains the article and references on pages 1–49 and the supplementary material on pages 50–193. The appendix guide on page 50 links to each of the eleven appendices.
+
+| Topic | Section | Starts on page |
+| --- | --- | ---: |
+| Introduction | 1 | 1 |
+| Personalized joint model | 2 | 3 |
+| Joint estimation and model selection | 3 | 11 |
+| Treatment effect estimation and subgroup identification | 4 | 23 |
+| Simulation studies | 5 | 32 |
+| Treatment comparisons following variable screening | 5.4 | 34 |
+| Contribution of tumor measurements to estimation | 5.5 | 36 |
+| Influence of initialization and active directional search | 5.6 | 38 |
+| Tumor response and survival in COMPASS | 6 | 39 |
+| Discussion | 7 | 45 |
+| References |  | 47 |
+| Supplementary material | A–K | 50 |
+| Additional analyses of COMPASS | I | 155 |
+| Simulation methods and additional results | K | 176 |
+| Screening in nested samples | K.6 | 181 |
+| Separate contributions of initialization and search | K.14 | 189 |
+| Screening candidates by the conditional gain | K.15 | 190 |
+| Sensitivity to equivalent coding of the genetic variables | K.16 | 191 |
+| Choosing a specification after screening | K.17 | 192 |
+| A single active survival marker | K.18 | 193 |
+
+The [LaTeX instructions](latex/README.md) describe how to compile the article and supplementary material together. The main file is [PJM_Integrated.tex](latex/PJM_Integrated.tex).
 
 ## Run the examples
 
@@ -33,38 +58,14 @@ cd code
 Rscript --vanilla examples/quickstart.R
 ~~~
 
-| Question | Script to run from `code/` | Manuscript |
+| Example | Script to run from `code/` | Manuscript |
 | --- | --- | --- |
-| Which variables enter the two indices? | `Rscript --vanilla examples/selection.R` | Section 3 |
-| How much does search add after the initial paths compete? | `Rscript --vanilla examples/search.R 603` and `Rscript --vanilla examples/search.R 671` | Section 5.6 |
-| Does a better fit imply fewer classification errors? | `Rscript --vanilla examples/figure.R search.png` | Appendix K |
+| Variable selection for the two indices | `Rscript --vanilla examples/selection.R` | Section 3.6 |
+| Directional search after selection among starting values | `Rscript --vanilla examples/search.R 603` and `Rscript --vanilla examples/search.R 671` | Section 5.6 |
+| Fitted objective and classification error | `Rscript --vanilla examples/figure.R search.png` | Appendix K.16 |
 
 The search example compares a single start with three competing starts, each with and without active directional search. The [figure](code/reference/search.png) shows the same two samples after a change of coordinates. Both searches improved the fitted objective. Classification error fell in one sample and rose in the other. We selected these samples to illustrate the distinction. Section 5.6 reports averages across the full experiment.
 
 Version 0.1.0 reproduces selected numerical results using synthetic data. See the [interface guide](code/docs/guide.md) for input formats and the assumptions behind the intervals.
 
-## Guide to the manuscript
-
-| Topic | Section | Starts on page |
-| --- | --- | ---: |
-| Clinical motivation | 1 | 1 |
-| The two indices and the treatment contrasts | 2 | 2 |
-| Joint estimation, directional search and model selection | 3 | 11 |
-| Inference and subgroup identification | 4 | 25 |
-| Simulation studies | 5 | 34 |
-| Treatment comparisons after variable screening | 5.4 | 37 |
-| What the scans contribute during training | 5.5 | 38 |
-| When active directional search helps | 5.6 | 40 |
-| COMPASS analysis | 6 | 41 |
-| Discussion | 7 | 48 |
-| References | | 49 |
-| Supplementary material | A–K | 51 |
-| Simulation methods and additional results | K | 175 |
-| Screening in nested samples | K.6 | 180 |
-| Separating directional search from the choice of start | K.14 | 188 |
-| Trials with negative conditional gain | K.15 | 189 |
-| Sensitivity to equivalent feature coding | K.16 | 190 |
-| Choosing a specification after screening | K.17 | 191 |
-| A single active survival marker | K.18 | 192 |
-
-The PDF includes a linked guide to the appendices. Patient records are not distributed with the manuscript.
+Patient records are not distributed with the manuscript.

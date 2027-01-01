@@ -1,5 +1,5 @@
 \clearpage
-\subsection{Separating the search from the choice of start}\label{sim:active}
+\subsection{Separate contributions of initialization and directional search}\label{sim:active}
 For the single-start comparison in Section~\ref{sim:search}, we fixed the design and sample count after the exploratory comparison in Appendix~\ref{sim:starts} and before generating the new samples. We used the draw order in Appendix~\ref{sim:pairing} with seed 311226014. Streams 1--1,000 supplied the training samples and stream 1,001 supplied the test panel. We used fresh covariates in both. The second loading in the survival direction was \(-.6\) in both the main effect and the treatment interaction. We generated new event times and observed visits. No training sample or test profile was paired with a record from the original slope experiments.
 
 In this slope model with partial cancellation,
@@ -19,14 +19,14 @@ In the 47 samples with a restart only from the single start, search alone and se
 Searching from a single start took .508 fewer CPU seconds on average than selecting a path without searching (paired MCSE .031). The corresponding difference in integrated mean squared error was \(-.000020\) (MCSE .000352). The two strategies achieved similar mean accuracy here. We had specified no margin for assessing equivalence.
 
 \clearpage
-\subsection{Which trials would a conditional screen discard?}\label{sim:active-trials}
-Among the 52 single-start restarts, the observed and conditional gains in \eqref{eq:search-gain} favored different trials 16 times. In seven of these searches the winner had \(\Delta Q_P<0\). In those seven searches, would any of the remaining candidates have met the threshold for restarting?
+\subsection{Effect of screening candidates by the conditional gain}\label{sim:active-trials}
+In 16 of the 52 searches resulting in a restart from the single initial direction, the observed gain in \eqref{eq:search-gain} and the conditional gain in \eqref{eq:search-kl} were maximized by different candidates. In seven of these searches, the selected candidate had \(\Delta Q_P<0\). For these seven samples we examined the observed gains of the remaining candidates to determine whether any would have met the criterion for restarting.
 
 \begin{center}
 \begin{minipage}{\linewidth}
 \centering
 \includegraphics[width=\linewidth]{figures/paired_search.pdf}
-\captionsetup{hypcap=false}\captionof{figure}{Single-start searches. A shows the winning trials with negative conditional gains. The dashed line marks the .1 threshold for \(\Delta F\). B shows changes from the GEM fit to the restarted fit, one point per sample. Squares mark the seven samples in A. The omitted 948 samples contributed zero change to row 1 of Table~\ref{tab:active}.}\label{fig:active}
+\captionsetup{hypcap=false}\captionof{figure}{Single-start searches. A shows the selected trials with negative conditional gains. The dashed line marks the .1 threshold for \(\Delta F\). B shows changes from the GEM fit to the restarted fit, one point per sample. Squares mark the seven samples in A. The omitted 948 samples contributed zero change to row 1 of Table~\ref{tab:active}.}\label{fig:active}
 \end{minipage}
 \end{center}
 

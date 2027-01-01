@@ -1,5 +1,5 @@
 \clearpage
-\subsection{Which starting fits benefit from a search?}\label{sim:starts}
+\subsection{Directional search from different starting values}\label{sim:starts}
 In this post hoc analysis we measured distance between axes by \(\arccos|\alpha^\top\tilde\alpha|\). The true direction \(36.87^\circ\) is \(8.13^\circ\) from the \(45^\circ\) axis and \(81.87^\circ\) from the axis shared by \(-45^\circ\) and \(135^\circ\). Symmetric knots allow reflection of the fitted function. Opposite initial orientations can still lead to different fitting paths because we keep the initial curve and coefficient fixed.
 
 \paragraph{Paired comparisons.}
@@ -14,7 +14,7 @@ with zero for unchanged fits. We paired \(\delta_r(-45^\circ)-\delta_r(45^\circ)
 At sweep 11, \(45^\circ\) led in 147/200 OP and 66/200 OC samples, including every case where either distant start finished more than .1 behind. The largest deficits were 7.10 and 16.48. The threshold for restarting applies to the gain over the endpoint of the same path.
 
 \clearpage
-\subsection{What a reflection of the survival feature tests}\label{sim:mirror}
+\subsection{Reversal of the sign of a survival feature}\label{sim:mirror}
 The sign of \(G_3\) can be used to change the distance from the default start without changing the population distribution of the two scores. Write \(G_3^\star=-G_3\). Then
 \[
  V^\star(G^\star)=.8G_1-.6G_3^\star=V(G),\qquad

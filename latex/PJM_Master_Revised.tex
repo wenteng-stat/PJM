@@ -1,0 +1,1051 @@
+% !TeX root = PJM_Integrated.tex
+% Main text from the revised manuscript. Numerical references use the original project keys.
+\linespread{1.08}\selectfont
+\renewcommand{\topfraction}{.94}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\textfraction}{.06}
+\renewcommand{\floatpagefraction}{.70}
+\setcounter{topnumber}{3}
+\widowpenalty=5000
+\clubpenalty=5000
+\allowdisplaybreaks
+\newcommand{\eq}[2]{\begin{equation}\label{#1}\begin{aligned}#2\end{aligned}\end{equation}}
+\newcommand{\result}[4]{\par\medskip\noindent\begingroup\refstepcounter{#1}\label{#2}\textbf{#3~\csname the#1\endcsname\ (#4).}\endgroup\enspace}
+\newcommand{\fig}[4]{\begin{figure}[htbp]\centering\includegraphics[width=#2\linewidth]{figures/figure#1.pdf}\caption{#4}\label{#3}\end{figure}}
+\newcommand{\note}[1]{\par\smallskip\begin{minipage}{.99\linewidth}\footnotesize #1\end{minipage}}
+
+\hypersetup{pdfauthor={\pjmauthors}}
+\pdfbookmark[0]{Main article}{mainarticle}
+\pdfbookmark[1]{Abstract}{abstract}
+
+
+
+
+\begin{center}
+{\LARGE\bfseries A Personalized Joint Model with Two Genetic Indices for Tumor Response and Survival\par}
+\medskip
+{\large Wen Teng$^1$, Laurent Briollais$^{1,2*}$ and Bingshu E. Chen$^3$\par}
+\smallskip
+{\small $^1$Lunenfeld-Tanenbaum Research Institute, Sinai Health, Toronto, Ontario, Canada\\
+$^2$Division of Biostatistics, Dalla Lana School of Public Health, University of Toronto, Toronto, Ontario, Canada\\
+$^3$Department of Public Health Sciences and Canadian Cancer Trials Group, Queen's University, Kingston, Ontario, Canada\\
+$^*$Corresponding author: laurent@lunenfeld.ca}
+\end{center}
+\begin{abstract}
+In cancer studies, repeated measurements of tumor size provide information on patients' responses to treatment. However, when selecting an initial treatment for a new patient, information on the patient's tumor response is not yet available. Motivated by the COMPASS study of patients with advanced pancreatic cancer, we propose a personalized joint model for comparing survival under different treatments based on a patient's baseline clinical and genetic characteristics. The proposed model incorporates separate genetic indices in the longitudinal and survival submodels, allowing the genetic factors associated with treatment differences in tumor response to differ from those associated with treatment differences in mortality for a given tumor trajectory. We investigate circumstances under which a single genetic index is sufficient for subgroup identification, even when both indices are required to estimate the magnitude of the treatment difference. In simulation studies with a common survival model, incorporating tumor measurements from previously treated patients improved estimation of treatment differences. Compared with a common genetic index, separate indices improved subgroup identification particularly when their contributions to the treatment comparison partially offset each other. In our primary analysis of the COMPASS data, the estimated differences in restricted mean survival time favored gemcitabine plus nab-paclitaxel over FOLFIRINOX on average among patients with the KRAS major subtype. However, considerable uncertainty remained regarding the preferred treatment for individual patients.
+\end{abstract}
+\noindent\textbf{Key words.} Effect modification, joint likelihood, restricted mean survival time, subgroup identification.
+
+\section{Introduction}\label{sec:introduction}
+In cancer studies, patients receiving the same treatment often differ considerably in their responses to treatment and survival times. An important question in personalized medicine is whether information on a patient's clinical and genetic characteristics can be used to determine which of several available treatments is likely to prolong survival. Our interest in this question was motivated by the COMPASS study, a prospective study investigating the feasibility of incorporating genomic information into the clinical management of patients with advanced pancreatic cancer \cite{Aung2018}. Patients in our analysis received one of two first-line treatments, FOLFIRINOX (FFX) or gemcitabine plus nab-paclitaxel (GA). In addition to baseline clinical and genetic information, repeated measurements of tumor size and survival data were available for these patients. Our primary interest is in comparing survival under the two treatments for patients with different clinical and genetic profiles.
+
+Repeated measurements of tumor size provide valuable information on a patient's response to treatment. For instance, two patients with similar initial tumor sizes may differ considerably in their rates of tumor growth. If rapid tumor growth is associated with an increased hazard of death, patients with rapidly growing tumors may have fewer measurements available for estimating their growth rates. A common approach to accounting for this association is to jointly model the longitudinal measurements and survival times through shared subject-specific random effects \cite{ZengCai2005}. However, when selecting an initial treatment for a new patient, information on the patient's response to either treatment is not yet available. Consequently, we are interested in how tumor measurements from previously treated patients can improve the estimation of treatment differences in survival for a new patient, given only the patient's baseline characteristics.
+
+The use of auxiliary information in estimating treatment effects on survival outcomes has been investigated in various settings \cite{Lu2011,Parast2014}. Within the joint modeling framework, van Oudenhoven et al. \cite{Oudenhoven2020} proposed a method for estimating the overall marginal treatment effect on a survival outcome, accounting for its association with the longitudinal outcome. More recently, Burdon et al. \cite{Burdon2024} utilized joint models in adaptive enrichment trial designs to assess treatment efficacy in prespecified subgroups. In our study, the subgroups of patients for whom one treatment may be preferable to the other are unknown. We are particularly interested in identifying these subgroups based on the genetic characteristics of the patients.
+
+One approach to incorporating multiple genetic variables into a treatment comparison is to summarize them using a linear combination, referred to as a genetic index. Single-index models allow the mean response under each treatment to depend on a common index through a treatment-specific function \cite{Park2020}. In the context of our study, however, the genetic factors associated with a difference in tumor response between treatments may differ from those associated with a difference in mortality for a given tumor trajectory. Even when the same genetic factors are involved in both comparisons, their relative contributions may differ.
+
+To account for these differences, we propose a personalized joint model (PJM) incorporating separate genetic indices in the longitudinal and survival submodels. The first index characterizes how the difference in mean tumor trajectories between treatments varies with the patient's genetic characteristics. The second characterizes how the difference in the log hazard of death varies with these characteristics for a given tumor trajectory. The distinction is particularly important when the two contributions partially offset each other. For instance, for patients with a particular genetic profile and a common tumor trajectory, the hazard of death may be lower under FFX than under GA. However, if the mean rate of tumor growth is higher under FFX and rapid tumor growth is associated with an increased hazard of death, the difference in growth rates may diminish or even reverse the apparent advantage of FFX.
+
+An additional consideration is whether the genetic information required to estimate the magnitude of a treatment difference is also required to identify patients for whom one treatment is preferable to the other. Suppose we are interested in identifying patients for whom the benefit of FFX over GA exceeds a specified threshold. Patients with the same genetic score may differ considerably in the extent to which they benefit from FFX. However, if at each score the benefit either exceeds the threshold for all patients with that score or falls at or below the threshold for all of them, the score is sufficient to determine subgroup membership. We investigate when a single genetic index suffices for this purpose even though two indices are required to characterize the conditional log hazard ratio.
+
+From a clinical perspective, it is also of interest to quantify the difference in expected survival time over a specified follow-up period. We therefore consider the difference in restricted mean survival time (RMST) \cite{RoystonParmar2013}. For a new patient, we estimate survival under each treatment by averaging over the distribution of the patient's unobserved tumor trajectory given treatment and baseline characteristics. As the hazard ratio may vary over time, the treatment associated with a lower hazard of death at a particular time may not be associated with a longer RMST up to that time. We examine the relationship between these two measures of treatment benefit. Building upon previous work on subgroup identification \cite{Liu2024,Ngo2020,Schnell2016,Schnell2020,Schnell2021}, we further assess the uncertainty associated with individual subgroup membership.
+
+Estimation of the proposed model presents several challenges. The longitudinal genetic index influences both the mean tumor trajectory and the hazard of death through its association with the trajectory. Consequently, even when the longitudinal model is linear in its regression coefficients, estimation of these coefficients can involve the cumulative hazard function. We develop a generalized expectation--maximization (GEM) algorithm in which the individual trajectory coefficients are treated as missing data. This allows us to update the regression parameters in the two submodels separately at each iteration, while utilizing information from both outcomes in estimating the individual trajectories.
+
+Another challenge arises from the simultaneous estimation of the genetic indices and their interaction functions. A change in the coefficients of an index changes the values at which the interaction function is evaluated. A proposed change in the index may yield little improvement when the function is held fixed, even though a considerably better fit may be obtained by re-estimating the function. For a slope association with two active survival variables, we develop an active directional search that allows us to re-estimate the interaction function at each candidate direction without repeatedly fitting the entire joint model. We establish strong consistency for a maximizer of a growing-sieve criterion. The practical GEM algorithm may converge to a local solution.
+
+Treatment was not randomized in COMPASS. Additionally, although the availability of genomic results prior to the first assessment of tumor response was a criterion for assessing feasibility \cite{Aung2018}, their use for initial treatment selection would require earlier availability. Information on the intended regimen and the timing of the molecular report was incomplete. We therefore interpret the treatment comparisons as model-standardized associations. Appendix \ref{app:survival-targets} discusses the assumptions required for a causal interpretation.
+
+In Section \ref{sec:model}, we introduce the PJM and investigate the contributions of the two indices to treatment comparisons and subgroup identification. Section \ref{sec:estimation} presents our estimation and model selection methods, along with the identifiability and consistency results. In Section \ref{sec:inference}, we consider inference on treatment differences and subgroup membership under a fixed model specification. Section \ref{sec:simulation} presents our simulation studies. In Section \ref{sec:compass}, we apply the proposed methods to COMPASS. Finally, Section \ref{sec:discussion} provides a discussion of our findings and directions for future research.
+
+
+\section{Personalized Joint Model}\label{sec:model}
+\subsection{Longitudinal and survival submodels}\label{sec:main-2-1}
+For subject $i=1,\ldots,n$, let $S_i$ and $C_i$ denote the time to death and the censoring time, respectively, where $C_i$ incorporates the administrative end of follow-up at $L$. We observe $T_i=\min(S_i,C_i)$, $\Delta_i=1\{S_i\le C_i\}$ and $m_i$ tumor measurements $Z_{ij}$ obtained at times $t_{ij}\in[0,T_i]$. Subjects are independent, and the number and timing of measurements may vary across subjects. In COMPASS, some measurements were obtained prior to enrollment. We extend the linear measurement model to negative times while retaining enrollment as the time origin for survival (Appendix \ref{app:compass}).
+
+Although COMPASS involves two treatments, we initially consider $q+1$ treatment arms. Let $X_i\in\mathbb R^q$ equal zero for the reference arm and the $u$th coordinate vector $e_u$ for arm $u=1,\ldots,q$. Let $Y_i\in\mathbb R^{d_Y}$ denote the baseline clinical covariates, excluding the intercept.
+
+\paragraph{Genetic indices.}
+Allowing the treatment difference to vary flexibly with several genetic variables can require considerably more observations than are available in a clinical study. We therefore assume that the treatment difference in each submodel depends on a linear combination of the variables through an unknown smooth function. For profile $g$, let $G_1(g)\in\mathbb R^{d_{G_1}}$ and $G_2(g)\in\mathbb R^{d_{G_2}}$ contain the coded variables considered in the longitudinal and survival submodels. These sets may overlap or coincide. Writing $G_{ri}=G_r(g_i)$ for $r=1,2$, we define
+\eq{eq:scores}{W_{1i}=W_1(g_i)&=\chi^\top G_{1i},\quad \chi\in\mathbb R^{d_{G_1}},\quad\|\chi\|_2=1,\\
+ W_{2i}=W_2(g_i)&=\alpha^\top G_{2i},\quad \alpha\in\mathbb R^{d_{G_2}},\quad\|\alpha\|_2=1.}
+We estimate $\chi$ and $\alpha$ jointly, allowing the same marker to have different weights in the two indices. A change in the scale of an index can be accommodated by changes in its regression coefficients and interaction function. We therefore constrain each direction to have unit length. For reporting, we orient each direction so that a designated nonzero coordinate is positive. Reversing a direction requires reversing the sign of its main effect coefficient and reflecting the interaction function about zero. With asymmetric knots the equivalent representation also reflects the knots and transforms the coefficients. Section \ref{sec:main-consistency} considers the additional conditions needed for identification.
+
+\paragraph{Longitudinal submodel.}
+Patients receiving the same treatment may differ in both their initial tumor sizes and subsequent rates of tumor growth. To distinguish this variability from measurement error, let $c(t)=(c_1(t),\ldots,c_p(t))^\top$ contain known functions of time and $b_i=(b_{i1},\ldots,b_{ip})^\top$ denote the individual trajectory coefficients. The underlying trajectory is
+\eq{eq:path}{L_i(t)=c(t)^\top b_i=\sum_{\ell=1}^p b_{i\ell}c_\ell(t).}
+We separate $b_i$ into its conditional mean $u_i=E(b_i\mid X_i,g_i,Y_i)$ and individual deviation $v_i$, giving
+\eq{eq:mean}{Z_{ij}&=c(t_{ij})^\top b_i+e_{ij},\qquad b_i=u_i+v_i,\\
+u_i&=\mu+\rho^\top Y_i+\phi W_{1i}+\tau(W_{1i})^\top X_i.}
+Conditional on treatment and baseline characteristics, $v_i\sim N_p(0,\Sigma)$ with positive-definite $\Sigma$. The mutually independent $N(0,\sigma^2)$ errors $e_{ij}$ are independent of the trajectory coefficients and event and censoring times given treatment and baseline characteristics.
+
+The parameters $\mu,\phi\in\mathbb R^p$ and $\rho\in\mathbb R^{d_Y\times p}$ describe the reference-arm mean. The $u$th row of the smooth $q\times p$ matrix function $\tau(w)$ gives the differences in mean trajectory coefficients between arm $u$ and the reference at score $w$. Thus, the difference in mean tumor size at time $t$ for treatment $x$ versus the reference is $c(t)^\top\tau(w)^\top x$.
+
+A useful specification is $\tau(w)=A+Bw$, with $A,B\in\mathbb R^{q\times p}$. For $c(t)=(1,t)^\top$, the treatment differences in initial tumor size and rate of change are then affine functions of the genetic score. A richer time basis permits nonlinear trajectories while retaining the affine dependence of the coefficient differences on the score.
+
+\paragraph{Association between tumor response and survival.}
+Two patients with similar current tumor sizes may differ in their rates of tumor growth or in their cumulative tumor burdens. We therefore consider several features of the underlying trajectory as predictors of survival. Evaluating these features on the latent trajectory allows us to account for measurement error.
+
+Let $\mathcal C_c=\operatorname{span}\{c_1,\ldots,c_p\}$ and fix linear operators $\mathcal T_r:\mathcal C_c\to C[0,L]$, $r=1,\ldots,m$, for a given model. Since $(\mathcal T_rL_i)(t)=\sum_{\ell=1}^p b_{i\ell}(\mathcal T_rc_\ell)(t)$, defining $D_{\ell r}(t)=(\mathcal T_rc_\ell)(t)$ gives
+\eq{eq:operator}{f(t,b_i)=\{(\mathcal T_1L_i)(t),\ldots,(\mathcal T_mL_i)(t)\}^\top=D(t)^\top b_i.}
+For the current value $u(t)$, slope $u'(t)$ and cumulative value $\int_0^t u(s)\,ds$ of a trajectory $u$, we obtain
+\eq{eq:principal-operators}{D(t)=\left[c(t),\,c'(t),\,\int_0^t c(s)\,ds\right].}
+We can use the columns separately or in combination, with the slope requiring $c_\ell\in C^1[0,L]$. For a linear trajectory the columns are $(1,t)^\top$, $(0,1)^\top$ and $(t,t^2/2)^\top$. Other choices include the time average $t^{-1}\int_0^t u(s)\,ds$, extended to $u(0)$ at zero, and a weighted history $\int_0^t K_r(t,s)u(s)\,ds$ for a known kernel with continuous basis images.
+
+\paragraph{Survival submodel.}
+Let $\gamma\in\mathbb R^m$ denote the association coefficients. Writing $\mathcal T_\gamma=\sum_r\gamma_r\mathcal T_r$ and $k(t)=D(t)\gamma$, we have $(\mathcal T_\gamma L_i)(t)=\gamma^\top f(t,b_i)=k(t)^\top b_i$. Thus, including additional features need not increase the dimension of the integration over the $p$ trajectory coefficients. Each $\gamma_r$ describes the change in conditional log hazard per unit increase in feature $r$, holding the other features and the time-independent predictor fixed.
+
+To allow the treatment difference in mortality for a given trajectory to vary with the second genetic score, let $\lambda(w)=(\lambda_1(w),\ldots,\lambda_q(w))^\top$ be a smooth function and define
+\eq{eq:static}{d_i=\beta^\top Y_i+\eta W_{2i}+\lambda(W_{2i})^\top X_i,}
+where $\beta\in\mathbb R^{d_Y}$ and $\eta\in\mathbb R$ are the clinical and genetic main effect coefficients. For a continuous baseline hazard $h_b(t)$ with $H(t)=\int_0^t h_b(s)\,ds$, we specify
+\eq{eq:hazard}{h(t\mid X_i,g_i,Y_i,b_i)&=h_b(t)\exp\{d_i+(\mathcal T_\gamma L_i)(t)\}\\
+&=h_b(t)\exp\{d_i+k(t)^\top b_i\}.}
+Here $\lambda_u(w)$ compares arm $u$ with the reference at a common trajectory. One reason for comparing the treatments, however, is that they may differ in their ability to control tumor growth. We therefore also account for the difference in $u_i$ between treatments.
+
+\subsection{The total conditional log hazard ratio}\label{sec:main-2-2}
+Consider a binary comparison with $x=1$ for FFX and $x=0$ for GA. For a multiarm study we select the corresponding row of $\tau$ and component of $\lambda$. For a fixed profile $(g,y)$, write $u_x=u(x,g,y)$ and $d_x=d(x,g,y)$ for the treatment-specific predictors in \eqref{eq:mean} and \eqref{eq:static}. We compare $b_1=u_1+v$ with $b_0=u_0+v$, holding the individual deviations from the respective means equal. Thus $\mathcal T(g)=\tau\{W_1(g)\}^\top=u_1-u_0=b_1-b_0$. At times with positive baseline hazard,
+\eq{eq:loghr}{\ell(t,g)&=\log\frac{h(t\mid1,g,y,u_1+v)}{h(t\mid0,g,y,u_0+v)}\\
+&=(d_1-d_0)+k(t)^\top(u_1-u_0)\\
+&=\lambda\{W_2(g)\}+k(t)^\top\mathcal T(g).}
+We refer to the first term as the \emph{static component} and the second as the \emph{trajectory component}. For a slope association, the latter is the product of the association coefficient and the treatment difference in mean growth rates. The two components may have opposite signs, and their sum may vary with time. The common clinical terms and $v$ cancel. Holding $b$ itself fixed would also eliminate the trajectory component.
+
+Where the marginal survival curve is positive and differentiable, the marginal hazard averages the conditional hazard over the distribution of deviations among survivors in that arm. These distributions may differ between treatments \cite{Hernan2010}. Consequently, the marginal hazard ratio generally differs from $\exp\{\ell(t,g)\}$. A causal interpretation would require consistency, conditional exchangeability and positivity, among other assumptions. Interpreting either component as a causal mediation effect would require further justification.
+
+A negative $\ell$ favors FFX. To let positive values denote benefit on both scales, we define
+\eq{eq:orientation}{D_\ell(t\mid z)=-\ell(t,g),\qquad z=(g,y).}
+At jumps of the fitted cumulative baseline hazard the same predictor compares conditional hazard increments. Where baseline risk is zero we can evaluate the predictor, although a ratio of zero hazards is undefined.
+
+\paragraph{Identification from survival data alone.}
+To evaluate the gain in precision attributable to tumor measurements, we first require that the same comparison be identifiable from survival data alone. For a time-constant $\ell$, the limiting ratio of cumulative failure probabilities as follow-up approaches zero can identify $\exp(\ell)$ under the small-time conditions in Appendix \ref{ti:id}. The components may remain inseparable. With unknown residual covariance and a current value association, two linear-trajectory models can even yield identical treatment-specific survival curves and different conditional log hazard ratios later in follow-up. In the example in Appendix \ref{ti:id} the two models agree on the sign but differ in which profiles exceed a positive margin favoring GA.
+
+\subsection{Genetic information required for treatment comparisons and subgroup identification}\label{sec:main-2-3}
+Although the joint model incorporates two genetic indices, their contributions to the conditional log hazard ratio may be expressible as a function of one linear combination of the genetic variables. Furthermore, estimating the magnitude of a contrast and determining whether it exceeds a threshold may require different amounts of genetic information.
+
+\paragraph{Dimension of the treatment contrast.}
+Let $g\in\mathbb R^d$ contain the union of the coded variables, including each variable once, and extend the directions by zeros where needed. Let $K$ denote the support of $G$, $g_*\in K$, $V=\operatorname{span}(K-K)$ and $P_S$ the orthogonal projection onto a subspace $S\subseteq V$. For times $I\subseteq[0,L]$, define the effective genetic dimension as
+\eq{eq:effective-dim}{\min\{\dim S:\ell(t,g)=F(t,P_S(g-g_*))\ \text{for some }F,\ \text{all }(t,g)\in I\times K\}.}
+We use an unrestricted function and a common subspace over time. For a single time take $I=\{t\}$. Dimension zero means the contrast is constant in $g$. On a convex support, the contrast must be constant along the segment joining any two profiles with the same projection. This relates the required subspace to the gradients along $V$.
+
+\result{theorem}{prop:main-gradient}{Proposition}{Gradient characterization}
+Suppose $K$ is compact and convex in its affine hull with nonempty relative interior. For each $t\in I$, suppose $\ell(t,\cdot)$ is continuously differentiable on the relative interior and continuous on $K$. Then the unique smallest reduction subspace is
+\[
+ S_\ell=\operatorname{span}\{\nabla_V\ell(t,g):t\in I,\ g\in\operatorname{ri}K\}.
+\]
+Every reduction subspace contains $S_\ell$, and the effective dimension is $\dim S_\ell$.
+
+The gradient in \eqref{eq:loghr} lies in the span of $P_V\chi$ and $P_V\alpha$. Suppose these directions are linearly independent. At a fixed time both are needed precisely when $\psi_t(w)=k(t)^\top\tau(w)^\top$ and $\lambda(w)$ both vary on their attainable intervals and at least one is nonaffine (Appendix \ref{str:sec:geometry}). For the affine longitudinal model, put $a(t)=k(t)^\top A^\top$ and $b(t)=k(t)^\top B^\top$. Then
+\eq{eq:affine-contrast}{\ell(t,g)=a(t)+b(t)\chi^\top g+\lambda(\alpha^\top g),}
+\eq{eq:affine-contrast-gradient}{\nabla_V\ell(t,g)=b(t)P_V\chi+\lambda'(\alpha^\top g)P_V\alpha.}
+If $\lambda(w)=\kappa w+d$ with $\kappa\ne0$, one index suffices at each time, but two distinct values of $b(t)$ give independent gradients over time. For nonaffine $\lambda$, one time with $b(t)\ne0$ suffices. Conversely, if the longitudinal index modifies only the intercept difference, a slope association alone removes its contribution to the hazard comparison.
+
+On a finite support, almost every linear score separates distinct profiles. An unrestricted interpolating function can then reproduce arbitrary comparisons. For mixed supports, the functions on different strata must agree where their score intervals overlap (Appendix \ref{str:sec:geometry}). Such representability alone does not determine the performance of a restricted spline.
+
+\paragraph{Dimension required for subgroup identification.}
+Consider two genetic coordinates $y,z$ with $|y|<1/4$, $|z|<1$, and the contrast
+\[
+ D(y,z)=y+z+.4(z-.5)_+^3,\qquad a_+=\max(a,0).
+\]
+Its gradients span two dimensions. However, the cubic term is positive only when $z>.5$, in which case $y+z$ is already positive. Thus $1\{D(y,z)>0\}=1\{y+z>0\}$. Patients with the same score may differ in their magnitude of benefit, but their subgroup membership is identical at each score. For this purpose it is sufficient to consider the directions normal to the threshold surfaces, as in discriminative dimension reduction \cite{ZhangLiu2005}.
+
+\result{theorem}{prop:boundary}{Proposition}{A common score for threshold membership}
+Let $G$ take values almost surely in an open convex set $U\subset\mathbb R^d$ with a density locally bounded below there by positive constants. For a fixed nonempty finite family of $C^1$ contrasts $D_j$ and thresholds $c_j$, assume $\nabla D_j\ne0$ wherever $D_j=c_j$ in $U$. Define $A_j=\{g\in U:D_j(g)>c_j\}$ and
+\[
+ N=\operatorname{span}\{\nabla D_j(g):g\in U,\ D_j(g)=c_j,\ j=1,\ldots,m\}.
+\]
+If $\dim N\le1$, a single linear score with a separate measurable binary rule for each comparison recovers every membership on $U$. Otherwise, for fixed positive weights $\pi_j$ summing to one,
+\eq{eq:boundary}{\inf_{\|\omega\|=1,\,r_1,\ldots,r_m}\sum_{j=1}^m\pi_j
+ P\{r_j(\omega^\top G)\ne1_{A_j}(G)\}>0,}
+where the infimum allows all measurable binary rules.
+
+For example, take $D_j=D_\ell(t\mid z)$ at specified times for fixed clinical characteristics, including its negative for the opposite direction. In \eqref{eq:affine-contrast-gradient}, if $b(t)\ne0$ and the genetic directions are linearly independent, two profiles on the same interior threshold surface with different $\lambda'$ have independent normals. Every single linear score then has positive misclassification probability under Proposition \ref{prop:boundary}.
+
+\fig{1}{.96}{fig:crossings}{Zero boundary of the true month-12 conditional log hazard ratio in two continuous populations (Appendix \ref{app:boundary}). The coordinates are $z=W_2/\sqrt3$ and $y=W_1/\sqrt3$. The solid curve separates profiles favoring FFX and GA. The dashed segment joins A and B at $(z,y)=(-.65,.05)$ and $(0,-.60)$. The shading indicates the favored treatment. Profile density varies within each region.}
+In Figure \ref{fig:crossings}, A and B have the same sum of the scaled scores. Both favor GA under reinforcement, whereas opposite regimens are favored under partial cancellation. The example rules out that particular sum in the latter setting. Proposition \ref{prop:boundary} allows any measurable binary classification rule based on a single linear genetic score. Appendix \ref{app:boundary} shows that in P there is a choice of score and rule with a population misclassification rate below 1.384\%. In C, the rate exceeds 3.942\% for every such choice. These bounds concern a known conditional contrast at month 12 and a zero threshold in continuous populations. They do not apply to RMST, finite-sample estimates or COMPASS.
+
+\paragraph{Variation over time.}
+Comparing the same two profiles at different times eliminates the static interaction in \eqref{eq:affine-contrast},
+\[
+ \{\ell(t,g)-\ell(t,g_*)\}-\{\ell(t_*,g)-\ell(t_*,g_*)\}
+ =\{b(t)-b(t_*)\}\chi^\top(g-g_*).
+\]
+On a grid of times and profiles this matrix has rank at most one. If $b$ varies and profile differences span the genetic space, it identifies the line of $\chi$, even for discrete variables. In the absence of temporal variation the longitudinal data may still identify the direction. Conversely, a poorly estimated direction may have little influence on the fitted contrast. Appendices \ref{str:sec:temporal-structure} and \ref{str:sec:TS-stability} provide general rank restrictions and separate stability bounds.
+
+\subsection{Survival probabilities and restricted mean survival times}\label{sec:main-survival-targets}
+For a new patient the individual deviation cancels from \eqref{eq:loghr} but enters the survival probability under each treatment. We therefore integrate over its baseline distribution. For $T\in(0,L]$, distinct from the observed time $T_i$, write
+\[
+ q_x(s,g,y,v)=d_x+k(s)^\top(u_x+v),\qquad C_x(t,v)=\int_0^t e^{q_x(s,g,y,v)}\,dH(s).
+\]
+The survival probabilities, restricted means and their differences are
+\eq{eq:surv}{S_x(t\mid g,y)=E_{v\sim N_p(0,\Sigma)}[e^{-C_x(t,v)}],}
+\eq{eq:rmst}{R_x(T\mid g,y)&=\int_0^T S_x(t\mid g,y)\,dt,\\
+\Delta_S(t\mid g,y)&=S_1(t\mid g,y)-S_0(t\mid g,y),\\
+D_R(T\mid g,y)&=R_1(T\mid g,y)-R_0(T\mid g,y)=\int_0^T\Delta_S(t\mid g,y)\,dt.}
+Positive $D_R$ favors FFX. Both predictions use the same baseline law of $v$. Conditioning on survival and scans up to a landmark would change this law and address a later clinical question.
+
+For the fitted baseline with jumps $a_l$ at event times $t_l^e$,
+\eq{eq:main-prediction-jumps}{C_x(t,v)=\sum_{l:t_l^e\le t}a_l\exp\{d_x+k(t_l^e)^\top(u_x+v)\}.}
+We use common Gaussian draws or quadrature nodes for both arms. If $0=s_0<s_1<\cdots<s_r<T=s_{r+1}$ includes all interior jumps, exact time integration gives
+\eq{eq:main-rmst-sum}{R_x(T\mid g,y)&=\sum_{j=0}^r(s_{j+1}-s_j)S_x(s_j\mid g,y),\\
+ D_R(T\mid g,y)&=\sum_{j=0}^r(s_{j+1}-s_j)\Delta_S(s_j\mid g,y).}
+Survival at a jump is right-continuous. A jump at $T$ affects endpoint survival but contributes no time to the restricted mean.
+
+\result{theorem}{prop:main-survival-order}{Proposition}{Survival ordering and Gaussian integration}
+For a fixed profile and a finite baseline measure through $T$, if $\ell(s,g)\le0$ for $dH$-almost all $s\le T$, then $S_1(t\mid g,y)\ge S_0(t\mid g,y)$ for each $t\le T$ and $D_R(T\mid g,y)\ge0$. Survival ordering is strict at $t$ if the inequality is strict on a set of positive baseline measure through $t$. The ordering reverses for $\ell\ge0$.
+
+The curves are determined by $H$, the mean predictors $m_x(s)=d_x+k(s)^\top u_x$ and the covariance kernel $K(s,t)=k(s)^\top\Sigma k(t)$. Integration through $T$ can be restricted to the span of $\{\Sigma^{1/2}k(s):0\le s\le T\}$. On an event grid only loadings at positive jumps through $T$ are needed.
+
+To see the ordering, compare the cumulative hazards at each common $v$ before averaging. Writing $v=\Sigma^{1/2}Z$, $Z\sim N_p(0,I_p)$, only the projection of $Z$ onto the stated span enters the predictor. If $\ell$ changes sign, the accumulated difference is
+\[
+ C_1(t,v)-C_0(t,v)=\int_0^t e^{m_0(s)+k(s)^\top v}\{e^{\ell(s,g)}-1\}\,dH(s).
+\]
+Consequently $\Delta_S=E_v[e^{-C_0}\{e^{-(C_1-C_0)}-1\}]$ depends on reference risk. Even with constant hazards $h_x=\upsilon r^x$, $\upsilon,r>0$, the hazard ratio is $r$ whereas the survival and RMST differences are
+\[
+ e^{-\upsilon rT}-e^{-\upsilon T},\qquad
+ \frac{1-e^{-\upsilon rT}}{\upsilon r}-\frac{1-e^{-\upsilon T}}{\upsilon}.
+\]
+Thus relative and absolute benefits may rank patients differently \cite{RoystonParmar2013}.
+
+\paragraph{Contribution of treatment differences over time.}
+Fix a profile with $H(0)=0$ and write $D_\ell(s)=h_{\rm stat}+h_{\rm traj}(s)$, where $h_{\rm stat}=-\lambda(W_2)$ and $h_{\rm traj}(s)=-k(s)^\top\mathcal T(g)$. An early difference in the hazards can influence survival over much of the remaining follow-up. Its contribution also depends on survival under both treatments. With the logarithmic mean $M(a,b)=\int_0^1 a^u b^{1-u}\,du$, define
+\eq{ti:omega}{d\omega_T(s)=E_v\left[M(e^{q_1(s)},e^{q_0(s)})\int_s^T M(e^{-C_1(t,v)},e^{-C_0(t,v)})\,dt\right]dH(s),}
+suppressing the profile and common deviation in $q_x$.
+
+\result{theorem}{ti:bridge}{Proposition}{Time represented in the restricted mean}
+Under the finite-baseline conditions of Proposition \ref{prop:main-survival-order}, with bounded loadings and fixed finite predictors apart from the Gaussian deviation,
+\[
+ D_R(T\mid z)=\int_0^T D_\ell(s\mid z)\,d\omega_T(s)
+ =Wh_{\rm stat}+\int_0^T h_{\rm traj}(s)\,d\omega_T(s),\qquad W=\int_0^T d\omega_T.
+\]
+For a linear trajectory with a current value or slope association or both, $D_\ell(s)=a+bs$. If baseline risk has positive mass strictly before $T$,
+\eq{ti:centroid}{W>0,\qquad t_w=\frac{\int_0^T s\,d\omega_T(s)}{W},\qquad
+ D_R(T\mid z)=W\{D_\ell(t_0)+b(t_w-t_0)\}=WD_\ell(t_w).}
+The predictor can be evaluated at $t_w$ even without a hazard increment there. The result follows by applying $a-b=M(a,b)(\log a-\log b)$ to conditional survival probabilities and relative hazards, then interchanging integrations (Appendix \ref{ti:weightproof}). For $W=0$, $D_R=0$ and $t_w$ is undefined. For nonlinear time dependence the integral still holds, but evaluation at the weighted mean time generally fails.
+
+With an affine contrast and $W>0$, opposite signs arise precisely when the contrast crosses zero strictly between $t_0$ and $t_w$. For instance, $D_\ell(s)=.30-.04s$ favors FFX until month 7.5. In Appendix \ref{ti:weightproof}, $t_w=1.891$ and $W=3.350$. Although the month-12 log hazard ratio is $+.18$, favoring GA, the RMST difference is $+.752$ months, favoring FFX.
+
+For a linear tumor trajectory with a slope association alone, the difference in mean slopes between treatments is constant over time. More generally, whenever $D_\ell=-\ell$ is constant over the follow-up period, Proposition \ref{ti:bridge} gives $D_R=WD_\ell$. If $W>0$, $D_\ell$ and $D_R$ have the same sign, and $D_R>\delta_R$ if and only if $D_\ell>\delta_R/W$. If $W=0$, $D_R=0$ regardless of the relative benefit. Patients with the same relative benefit can therefore fall on opposite sides of an absolute margin. We standardize by computing each patient's contrast before averaging. Appendix \ref{ti:weightproof} also allocates months by introducing the two components in both orders. The allocations need not coincide with the weighting above, and neither identifies a causal pathway.
+
+
+\section{Joint Estimation and Model Selection}\label{sec:estimation}
+For a patient with only one measurement of tumor size, the longitudinal data provide little information on the rate of tumor growth. If this rate is associated with mortality, the patient's survival time provides additional information for its estimation. Similarly, the tumor measurements contribute to estimation of the relative risk at each event time for which the patient is at risk. We develop a constrained GEM algorithm that utilizes both sources of information while permitting separate updates of the two regressions.
+
+\subsection{Specification of the complete data}\label{sec:main-3-1}
+A natural choice of missing data in a mixed effects model is the vector of individual deviations $v_i$. In our model, however, holding $v_i$ fixed while changing $\chi$ changes the mean $u_i$ and hence both the measurement mean $c(t)^\top(u_i+v_i)$ and the trajectory entering the hazard. Even the estimating equations for the linear coefficients of the longitudinal mean would involve the cumulative hazard.
+
+We therefore treat the entire vector $b_i=u_i+v_i$ as missing data. Conditional on $b_i$, the trajectory is fixed in both submodels, and $u_i$ enters only through the normal density of $b_i$. For a given $\chi$, estimation of the mean then reduces to a multivariate regression problem. The translation from $v_i$ to $b_i$ leaves the observed likelihood unchanged.
+
+\paragraph{Observed and complete data likelihoods.}
+Let $Z_i$ and $\mathbf t_i$ collect the measurements and visit times, respectively. We observe $\mathcal D_i=(T_i,\Delta_i,Z_i,\mathbf t_i,G_{1i},G_{2i},X_i,Y_i)$. Given treatment and baseline variables, we assume that the censoring time and potential visit schedule are jointly independent of the trajectory coefficients, death time and potential measurement errors. Only visits through $T_i$ are observed. Independence of death and censoring alone would permit selection on the latent trajectory. The stronger observation-process factorizations in Appendices \ref{app:consistency} and \ref{app:fixed} apply to their respective results. In particular, an informative early design must be observable jointly with adequate follow-up.
+
+Let $\Omega$ collect all regression, direction, interaction, variance, association and baseline hazard parameters. At a possible value $b\in\mathbb R^p$ the conditional measurement density, latent density and survival contribution for a continuous baseline are
+\eq{eq:complete-factors}{f_i^L(b)&=(2\pi\sigma^2)^{-m_i/2}
+\exp\left[-\frac1{2\sigma^2}\sum_{j=1}^{m_i}\{Z_{ij}-c(t_{ij})^\top b\}^2\right],\\
+f_i^B(b)&=(2\pi)^{-p/2}|\Sigma|^{-1/2}
+\exp\{-\tfrac12(b-u_i)^\top\Sigma^{-1}(b-u_i)\},\\
+f_i^S(b)&=\{h_b(T_i)e^{d_i+\gamma^\top f(T_i,b)}\}^{\Delta_i}
+\exp\left[-\int_0^{T_i}e^{d_i+\gamma^\top f(t,b)}\,dH(t)\right].}
+An empty measurement record contributes $f_i^L=1$. Suppressing parameter-free observation-process factors gives
+\eq{eq:obs}{L_c(\Omega)&=\prod_{i=1}^n f_i^L(b_i)f_i^B(b_i)f_i^S(b_i),\\
+\ell_o(\Omega)&=\sum_{i=1}^n\log\int_{\mathbb R^p}f_i^L(b)f_i^B(b)f_i^S(b)\,db.}
+The measurement variance enters $f_i^L$, the mean and covariance of the trajectories enter $f_i^B$, and the survival parameters enter $f_i^S$. All three contribute to the conditional distribution of $b_i$ given the observed data.
+
+To avoid specifying a parametric baseline hazard, we allow $H$ to increase at the distinct event times $t_1^e<\cdots<t_J^e$. Let $n_l$ count deaths at $t_l^e$, $R_{il}=1\{T_i\ge t_l^e\}$ and $H(t)=\sum_{l:t_l^e\le t}a_l$ with $a_l>0$. The survival contribution to the fitting criterion is
+\eq{eq:sfactor}{\log f_i^S(b)=\Delta_i\{\log a_{l(i)}+d_i+\gamma^\top f(T_i,b)\}
+-\sum_l R_{il}a_l e^{d_i+\gamma^\top f(t_l^e,b)}.}
+Only deaths contribute the first term, with $l(i)$ indexing $T_i$. Throughout estimation, $\ell_o$ uses \eqref{eq:sfactor} in \eqref{eq:obs}. This modified likelihood uses the logarithm of a baseline increment at an event, whereas \eqref{eq:complete-factors} uses the logarithm of a continuous hazard density. The distinction is important when relating the fitting criterion to the data-generating law in the consistency proof.
+
+\subsection{Spline approximation and penalized likelihood}\label{sec:main-3-2}
+The difference in mortality between treatments may vary considerably over one range of genetic scores and little over another. To accommodate such relationships we use cubic B-spline basis vectors $B_\tau,B_\lambda$ of lengths $K_\tau,K_\lambda$ on fixed intervals $I_\tau,I_\lambda$. For arm $u$ and trajectory coordinate $v$, write
+\eq{eq:spline-basis}{\tau_{uv}(w)=B_\tau(w)^\top C_{uv},\qquad \lambda_u(w)=B_\lambda(w)^\top\xi_u.}
+The vector $C\in\mathbb R^{pqK_\tau}$ stacks the blocks $C_{uv}$ by trajectory coordinate, then by arm, with basis index varying fastest. The vector $\xi\in\mathbb R^{qK_\lambda}$ stacks $\xi_u$ in arm order. As the directions change, the raw linear scores move through fixed knots. We continue the boundary polynomial pieces beyond the fitting intervals. The intervals and knots can be determined separately from a pilot fit (Appendix \ref{est:sec:preprocessing}). Once chosen, the bases and penalty weights remain fixed throughout GEM optimization.
+
+For $j\in\{\tau,\lambda\}$ let $R_j=\int_{I_j}B_j''(w)B_j''(w)^\top\,dw$. To penalize the integrated squared curvatures we define
+\eq{eq:spline-penalty}{P_\tau=\operatorname{diag}_{v=1}^p\{\kappa_{\tau v}(I_q\otimes R_\tau)\},\qquad P_\lambda=\kappa_\lambda(I_q\otimes R_\lambda).}
+Separate nonnegative weights allow the intercept and slope differences, for instance, to vary with different degrees of smoothness. To encourage selection of genetic variables within each index, we also incorporate separate $L_1$ penalties. On the total log likelihood scale we maximize
+\eq{eq:penalty}{\ell_P(\Omega)&=\ell_o(\Omega)-\mathcal P(\Omega),\qquad \|\chi\|_2=\|\alpha\|_2=1,\\
+\mathcal P(\Omega)&=\tfrac12 C^\top P_\tau C+\tfrac12\xi^\top P_\lambda\xi+
+\lambda_\chi\|\chi\|_1+\lambda_\alpha\|\alpha\|_1.}
+For affine $\tau$ use $B_\tau(w)=(1,w)^\top$, $C_{uv}=(A_{uv},B_{uv})^\top$ and $P_\tau=0$. On the unit sphere in $\mathbb R^d$, the $L_1$ norm ranges from 1 to $\sqrt d$, attaining its minimum on a coordinate axis. A positive weight favors concentration on fewer features. Even in the absence of a genetic signal a unit direction must have a nonzero coordinate.
+
+\subsection{Generalized EM algorithm}\label{sec:main-gem}
+At each iteration we estimate the conditional distribution of the individual trajectory coefficients once for each patient. Using this distribution throughout the iteration, we update successive parameter blocks to increase or preserve the expected penalized complete data log likelihood.
+
+\paragraph{E-step.}
+Let $\Omega^{\rm old}$ denote the current estimates and $E_i$ expectation under the corresponding posterior of $b_i$. Since the product of the two Gaussian factors is proportional to a Gaussian density, the survival contribution reweights this density according to follow-up time and event status,
+\eq{eq:main-posterior}{p_i^{\rm old}(b\mid\mathcal D_i)
+&=\frac{(f_i^Lf_i^Bf_i^S)^{\rm old}(b)}{\int(f_i^Lf_i^Bf_i^S)^{\rm old}(b')\,db'}
+=\frac{f_i^{S,\rm old}(b)\varphi_{m_i^G,V_i^G}(b)}
+{\int f_i^{S,\rm old}(b')\varphi_{m_i^G,V_i^G}(b')\,db'}.}
+Here $\varphi_{m,V}$ is the Gaussian density with mean $m$ and covariance $V$. Let $A_i$ have rows $c(t_{ij})^\top$. Completion of the square gives
+\eq{eq:main-gaussian-kernel}{V_i^G&=\{(\Sigma^{\rm old})^{-1}+A_i^\top A_i/(\sigma^2)^{\rm old}\}^{-1},\\
+m_i^G&=V_i^G\{(\Sigma^{\rm old})^{-1}u_i^{\rm old}+A_i^\top Z_i/(\sigma^2)^{\rm old}\}.}
+When $0<m_i<p$ we can solve a smaller system with $K_i=A_i\Sigma^{\rm old}A_i^\top+(\sigma^2)^{\rm old}I$,
+\[
+\begin{aligned}
+m_i^G&=u_i^{\rm old}+\Sigma^{\rm old}A_i^\top K_i^{-1}(Z_i-A_iu_i^{\rm old}),\\
+V_i^G&=\Sigma^{\rm old}-\Sigma^{\rm old}A_i^\top K_i^{-1}A_i\Sigma^{\rm old}.
+\end{aligned}
+\]
+For a patient without scans the Gaussian kernel is $N_p(u_i^{\rm old},\Sigma^{\rm old})$, but survival still informs the posterior through \eqref{eq:main-posterior}.
+
+For product Gauss--Hermite quadrature, let $z_k$ contain one node per coordinate for weight $e^{-z^2}$ and $w_k^{\rm GH}$ the corresponding product weight. For integrable $g$, the Gaussian change of variables gives
+\eq{eq:main-quadrature}{b_{ik}&=m_i^G+\sqrt2(V_i^G)^{1/2}z_k,\qquad
+\pi_{ik}=\frac{w_k^{\rm GH}f_i^{S,\rm old}(b_{ik})}{\sum_{k'}w_{k'}^{\rm GH}f_i^{S,\rm old}(b_{ik'})},\\
+E_i\{g(b_i)\}&\simeq\sum_k\pi_{ik}g(b_{ik}).}
+We normalize on the log scale. For the longitudinal updates we retain
+\eq{eq:main-latent-moments}{\bar b_i=E_ib_i,\qquad M_i^{bb}=E_i(b_ib_i^\top),\qquad V_i=M_i^{bb}-\bar b_i\bar b_i^\top.}
+For survival, write $f_l(b)=f(t_l^e,b)$. The expected relative risks require the following exponential moment and its derivatives in the candidate $\gamma$,
+\eq{eq:main-survival-moments}{M_{il}(\gamma)&=E_i[e^{\gamma^\top f_l(b_i)}],\\
+ M_{il}^{(1)}(\gamma)&=E_i[f_l(b_i)e^{\gamma^\top f_l(b_i)}],\\
+ M_{il}^{(2)}(\gamma)&=E_i[f_l(b_i)f_l(b_i)^\top e^{\gamma^\top f_l(b_i)}].}
+We use the nodes and weights in \eqref{eq:main-quadrature}. By linearity, $\bar f_i(T_i)=D(T_i)^\top\bar b_i$.
+
+\paragraph{Expected penalized complete data log likelihood.}
+Write $Q_P(\Omega\mid\Omega^{\rm old})=Q_L+Q_B+Q_S-\mathcal P(\Omega)$. Taking the posterior expectations of the three log factors and omitting constants gives
+\eq{eq:main-Q-blocks}{Q_L&=-\frac{\sum_i m_i}2\log\sigma^2-\frac1{2\sigma^2}\sum_i E_i\|Z_i-A_ib_i\|^2,\\
+ Q_B&=-\frac n2\log|\Sigma|-\frac12\sum_i E_i[(b_i-u_i)^\top\Sigma^{-1}(b_i-u_i)],\\
+ Q_S&=\sum_l n_l\log a_l+\sum_i\Delta_i\{d_i+\gamma^\top\bar f_i(T_i)\}
+ -\sum_{i,l}e^{d_i}R_{il}a_lM_{il}(\gamma).}
+The posterior means used in the longitudinal regression reflect the observed follow-up. Similarly, the expected risks incorporate information from the scans. In general $M_{il}(\gamma)\ne\exp\{\gamma^\top f_l(\bar b_i)\}$. Substituting only the fitted trajectory into the survival regression would omit the remaining uncertainty in that trajectory. A superscript $+$ denotes an updated block, and each update uses the latest values of the other blocks.
+
+\paragraph{Measurement variance and latent covariance.}
+The expected residual sum of squares includes both the residuals at the posterior mean and variation about that mean. Maximizing $Q_L$ and then $Q_B$ at fixed $u_i$ gives
+\eq{eq:main-sigma-update}{(\sigma^2)^+=\frac{\sum_i\{\|Z_i-A_i\bar b_i\|^2+\operatorname{tr}(A_iV_iA_i^\top)\}}{\sum_i m_i},}
+\eq{eq:main-Sigma-update}{\Sigma^+=n^{-1}\sum_i\{V_i+(\bar b_i-u_i)(\bar b_i-u_i)^\top\}.}
+The first update requires measurements and positive expected residual sum of squares. The second applies to an unstructured covariance with a positive-definite moment matrix. A structured covariance requires maximizing $Q_B$ within its specified structure.
+
+\paragraph{Longitudinal regression.}
+Since $\operatorname{tr}\{(\Sigma^+)^{-1}V_i\}$ is constant in $u_i$, the responses for estimating the mean are the posterior means $\bar b_i$. At fixed $\tau,\chi$, put $U=[\mu,\phi,\rho^\top]$, $z_i=(1,W_{1i},Y_i^\top)^\top$ and $r_{Ui}=\bar b_i-\tau(W_{1i})^\top X_i$. The precision matrix is common to all patients and cancels from the normal equations. For a full-rank design,
+\eq{eq:main-U-update}{U^+=\left(\sum_i r_{Ui}z_i^\top\right)\left(\sum_i z_iz_i^\top\right)^{-1}.}
+Using the updated $U$, define $r_{Ci}=\bar b_i-\mu-\phi W_{1i}-\rho^\top Y_i$ and
+\eq{eq:main-long-design}{h_i=X_i\otimes B_\tau(W_{1i}),\qquad H_i=I_p\otimes h_i^\top,\qquad \tau(W_{1i})^\top X_i=H_iC.}
+Minimizing $\tfrac12\sum_i(r_{Ci}-H_iC)^\top(\Sigma^+)^{-1}(r_{Ci}-H_iC)+\tfrac12 C^\top P_\tau C$ yields
+\eq{eq:main-tau-update}{\left\{\sum_iH_i^\top(\Sigma^+)^{-1}H_i+P_\tau\right\}C^+
+ =\sum_iH_i^\top(\Sigma^+)^{-1}r_{Ci}.}
+The unpenalized matrix is $(\Sigma^+)^{-1}\otimes\sum_i h_ih_i^\top$, so the precision may couple the interaction coefficients for different trajectory coordinates. A nonsingular system gives the exact conditional optimum. The same equations with the affine basis update $A,B$.
+
+\paragraph{Evaluation of the risk set sums.}
+For fixed $\gamma$, the moments $M_{il}$ remain unchanged as the survival regression coefficients vary. The last sum in $Q_S$ can be evaluated in two orders,
+\eq{eq:risk-orders}{\sum_{i,l}e^{d_i}R_{il}a_lM_{il}(\gamma)
+&=\sum_l a_l\underbrace{\sum_iR_{il}e^{d_i}M_{il}(\gamma)}_{D_l}\\
+&=\sum_i e^{d_i}\underbrace{\sum_lR_{il}a_lM_{il}(\gamma)}_{\mathcal A_i(\gamma)}.}
+Summing over patients first gives the expected total relative risk at each event time. The objective $Q_H(a)=\sum_l(n_l\log a_l-a_lD_l)$ separates into scalar problems with second derivatives $-n_l/a_l^2$. For $D_l>0$ the unique updates are
+\eq{eq:main-jump-update}{a_l^+=n_l/D_l,\qquad H^+(t)=\sum_{l:t_l^e\le t}a_l^+.}
+Tied deaths share a single increment. Summing instead over event times gives one posterior expected exposure per patient. With the updated increments we obtain
+\eq{eq:main-exposure}{\mathcal A_i(\gamma)&=\sum_lR_{il}a_l^+M_{il}(\gamma),\\
+\nabla\mathcal A_i(\gamma)&=\sum_lR_{il}a_l^+M_{il}^{(1)}(\gamma),\\
+\nabla^2\mathcal A_i(\gamma)&=\sum_lR_{il}a_l^+M_{il}^{(2)}(\gamma).}
+For fixed $\gamma$ we can now change the survival score and refit its interaction without further integration.
+
+\paragraph{Survival regression.}
+At fixed $\gamma,\alpha$, write $\mathcal A_i=\mathcal A_i(\gamma)$ and $d_i=z_{Si}^\top\theta_S$, where
+\[
+ z_{Si}=\begin{pmatrix}X_i\otimes B_\lambda(W_{2i})\\ W_{2i}\\Y_i\end{pmatrix},\qquad
+ \theta_S=\begin{pmatrix}\xi\\\eta\\\beta\end{pmatrix}.
+\]
+Let $Z_S$ have rows $z_{Si}^\top$, and $P_S$ contain $P_\lambda$ in the spline block and zeros elsewhere. Put $\nu_i=\mathcal A_i e^{z_{Si}^\top\theta_S}$, $W=\operatorname{diag}(\nu)$ and $\Delta=(\Delta_1,\ldots,\Delta_n)^\top$. The objective takes the form of a penalized Poisson log likelihood with offset $\log\mathcal A_i$ for positive exposures, although $\Delta_i$ remains binary. Its negative and derivatives are
+\eq{eq:main-surv-objective}{F_S(\theta_S)&=\sum_i\{\mathcal A_i e^{z_{Si}^\top\theta_S}-\Delta_i z_{Si}^\top\theta_S\}+
+ \tfrac12\theta_S^\top P_S\theta_S,\\
+ \nabla F_S&=Z_S^\top(\nu-\Delta)+P_S\theta_S,\qquad
+ \nabla^2 F_S=Z_S^\top WZ_S+P_S.}
+We solve for a Newton direction and reduce $s$ from one as needed to decrease $F_S$,
+\eq{eq:main-surv-newton}{(Z_S^\top WZ_S+P_S)v_S=-\nabla F_S,\qquad \theta_S^+=\theta_S+sv_S.}
+The full proposal is also the iteratively reweighted least squares solution
+\eq{eq:main-surv-irls}{(Z_S^\top WZ_S+P_S)\theta_S^{\rm full}=Z_S^\top Wz^{\rm work},\qquad
+ z_i^{\rm work}=z_{Si}^\top\theta_S+(\Delta_i-\nu_i)/\nu_i.}
+Only patients with $\nu_i>0$ enter the working response. Zero exposure implies no event contribution. The Hessian establishes convexity. A unique finite minimizer further requires attainment and nonsingularity of the relevant system. The subsequent update of $\alpha$ uses the same exposures.
+
+\paragraph{Association coefficients.}
+Changing $\gamma$ changes the risk at every possible trajectory. We therefore recalculate exposures for each proposed $\gamma$, keeping the posterior weights fixed. With the latest baseline increments and predictors, the objective, score and negative Hessian are
+\eq{eq:main-association-objective}{Q_\gamma(\gamma)&=\sum_i\Delta_i\gamma^\top\bar f_i(T_i)-\sum_i e^{d_i}\mathcal A_i(\gamma),\\
+ U_\gamma(\gamma)&=\sum_i\Delta_i\bar f_i(T_i)-\sum_i e^{d_i}\nabla\mathcal A_i(\gamma),\\
+ J_\gamma(\gamma)&=\sum_i e^{d_i}\nabla^2\mathcal A_i(\gamma).}
+The negative Hessian is positive semidefinite and is positive definite when the risk-weighted features span all association directions. For nonsingular $J_\gamma$ we solve
+\eq{eq:main-association-update}{J_\gamma(\gamma)v_\gamma=U_\gamma(\gamma),\qquad \gamma^+=\gamma+sv_\gamma.}
+We backtrack over $s\in(0,1]$ until a nonzero step increases $Q_\gamma$. Alternative steps for singular systems must also be checked against $Q_\gamma$. Re-evaluating \eqref{eq:main-survival-moments} at the original nodes and weights keeps all comparisons within the same conditional objective.
+
+\result{algorithm}{alg:sweep}{Algorithm}{One GEM iteration with fixed bases and penalties}
+\begin{enumerate}
+\item At $\Omega^{\rm old}$, calculate \eqref{eq:main-posterior}--\eqref{eq:main-latent-moments}, retaining the posterior for \eqref{eq:main-survival-moments}.
+\item Update $\sigma^2,\Sigma,U,C$ successively using \eqref{eq:main-sigma-update}--\eqref{eq:main-U-update} and \eqref{eq:main-tau-update}. Update $\chi$ using \eqref{eq:main-long-direction} and \eqref{eq:prox}--\eqref{eq:accept}.
+\item Update the increments by \eqref{eq:main-jump-update}, calculate \eqref{eq:main-exposure} and update $\theta_S$ by \eqref{eq:main-surv-newton} or \eqref{eq:main-surv-irls} with step reduction as needed. Update $\alpha$ by \eqref{eq:main-surv-direction}--\eqref{eq:accept}.
+\item Update $\gamma$ by \eqref{eq:main-association-objective}--\eqref{eq:main-association-update}. Return the resulting $\Omega^+$ and recalculate the posterior at the next iteration.
+\end{enumerate}
+
+\subsection{Constrained estimation of the genetic indices}\label{sec:main-directions}
+A change in either direction affects both the genetic main effect and the interaction. Differentiating first with respect to the score and then multiplying by the patient's genetic vector gives the following smooth objectives and gradients at a fixed posterior and fixed remaining parameters,
+\eq{eq:main-long-direction}{r_i(\chi)&=\bar b_i-\mu-\rho^\top Y_i-\tau(\chi^\top G_{1i})^\top X_i-\phi\chi^\top G_{1i},\\
+ F_\chi(\chi)&=\tfrac12\sum_i r_i(\chi)^\top\Sigma^{-1}r_i(\chi),\\
+ \nabla F_\chi(\chi)&=-\sum_iG_{1i}\{\tau'(W_{1i})^\top X_i+\phi\}^\top\Sigma^{-1}r_i(\chi),}
+\eq{eq:main-surv-direction}{d_i(\alpha)&=\lambda(\alpha^\top G_{2i})^\top X_i+\eta\alpha^\top G_{2i}+\beta^\top Y_i,\\
+ F_\alpha(\alpha)&=\sum_i\{\mathcal A_i e^{d_i(\alpha)}-\Delta_i d_i(\alpha)\},\\
+ \nabla F_\alpha(\alpha)&=\sum_i\{\mathcal A_i e^{d_i(\alpha)}-\Delta_i\}\{\lambda'(W_{2i})^\top X_i+\eta\}G_{2i}.}
+
+For $a=\chi$ or $\alpha$, we minimize $\Psi(a)=F_a(a)+\lambda_a\|a\|_1$ subject to $\|a\|_2=1$. Although the sphere is nonconvex and the penalty nondifferentiable at zero, the constraint simplifies the quadratic approximation. Let $z=a-s\nabla F_a(a)$, $s>0$. Minimizing $\|u-z\|^2/2+s\lambda_a\|u\|_1$ over unit vectors is equivalent to maximizing $z^\top u-s\lambda_a\|u\|_1$, since $u^\top u=1$. By Cauchy--Schwarz,
+\[
+ z^\top u-s\lambda_a\|u\|_1\le\sum_j(|z_j|-s\lambda_a)_+|u_j|
+ \le\left\{\sum_j(|z_j|-s\lambda_a)_+^2\right\}^{1/2}.
+\]
+For a positive bound, equality requires magnitudes proportional to the positive parts with signs matching $z$. Thus, with componentwise $\operatorname{soft}(z,c)=\operatorname{sign}(z)(|z|-c)_+$, we first soft-threshold and then normalize,
+\eq{eq:prox}{w_s=\operatorname{soft}\{a-s\nabla F_a(a),s\lambda_a\},\qquad a_s^+=w_s/\|w_s\|_2\quad(w_s\ne0).}
+Starting at $s_0>0$, accept a nonzero $w_s$ only when
+\eq{eq:accept}{\Psi(a_s^+)\le\Psi(a)-\frac{\omega}{2s}\|a_s^+-a\|^2,\qquad 0<\omega<1.}
+If all coordinates vanish, normalization is undefined. In this case or with insufficient decrease, multiply $s$ by $\zeta\in(0,1)$ and repeat the gradient and thresholding steps. For an unpenalized directional refit, restrict the update to the retained coordinates and set $\lambda_a=0$.
+
+\result{theorem}{prop:main-sphere}{Proposition}{Two-step sphere update}
+Fix $\lambda_a\ge0$. Suppose $F_a$ is continuously differentiable on a neighborhood of the closed unit ball and $\nabla F_a$ is $L_F$-Lipschitz on that ball. If $w_s\ne0$, \eqref{eq:prox} uniquely minimizes over $\|b\|_2=1$ the expression
+\[
+ F_a(a)+\nabla F_a(a)^\top(b-a)+\|b-a\|^2/(2s)+\lambda_a\|b\|_1
+\]
+and satisfies
+\eq{eq:main-sphere-descent}{\Psi(a_s^+)\le\Psi(a)-\frac{1-sL_F}{2s}\|a_s^+-a\|^2.}
+Backtracking terminates in finitely many trials. For repeated updates of the same fixed inner objective with a fixed initial trial step, accepted step sizes are bounded away from zero, objective values converge, and every accumulation point $a_*$ satisfies
+\[
+ \nabla F_a(a_*)+\lambda_a u_*=\nu_*a_*,\quad
+ u_*\in\partial\|a_*\|_1,\quad\|a_*\|_2=1
+\]
+for some scalar $\nu_*$. With exact expectations, each accepted update increases or preserves $Q_P$. If the remaining updates also do so, the GEM iteration increases or preserves $\ell_P$.
+
+Writing $p_i^\Omega$ for the candidate posterior and $\Delta Q_P=Q_P(\Omega\mid\Omega^{\rm old})-Q_P(\Omega^{\rm old}\mid\Omega^{\rm old})$, the exact EM identity gives
+\eq{eq:main-em-inequality}{\ell_P(\Omega)-\ell_P(\Omega^{\rm old})=\Delta Q_P+
+ \sum_i\operatorname{KL}(p_i^{\rm old}\|p_i^\Omega)\ge\Delta Q_P.}
+Appendix \ref{app:projection} gives the proofs. The stationarity conclusion concerns a fixed inner problem. The objective changes after each outer E-step, and quadrature error may affect observed likelihood monotonicity.
+
+
+\subsection{Active directional search}\label{sec:search}
+In Algorithm \ref{alg:sweep} the survival direction is updated with the interaction function held fixed. Suppose the fitted function is nearly constant over the range of scores occupied by a group of patients. A change in direction that separates these patients may yield little improvement in the fitted risks when evaluated using the current function. Re-estimating the function at the new scores, however, may reveal considerable variation in the treatment comparison. We therefore consider an active directional search in which the interaction function is estimated separately for each candidate direction.
+
+\paragraph{Estimation for a given direction.}
+Following a refit with fixed supports and no directional penalties, we repeat the E-step at the retained endpoint $A$. In estimating the interaction function for each candidate direction in \eqref{eq:search-profile}, we hold the posterior weights from this E-step fixed. Since the longitudinal parameters and $\gamma$ also remain fixed, we can reuse $M_{il}(\gamma)$ for each new design $z_{Si}(\alpha)$ without repeating the entire joint fit.
+
+A change in relative risks can also change the fitted baseline hazard. In the ordinary regression update the increments remain fixed. Here we substitute $a_l=n_l/D_l$ at each trial regression vector. From \eqref{eq:risk-orders}--\eqref{eq:main-jump-update}, the profiled conditional objective up to a common constant is
+\eq{eq:search-profile}{Q_{\rm prof}(\theta_S;\alpha)&=\sum_i\Delta_i d_i-
+ \sum_l n_l\log\left\{\sum_i R_{il}M_{il}(\gamma)e^{d_i}\right\}
+ -\tfrac12\theta_S^\top P_S\theta_S,\\
+ d_i&=z_{Si}(\alpha)^\top\theta_S.}
+At a fixed direction the first term is linear, each logarithm of a weighted sum of exponentials is convex, and the penalty matrix is positive semidefinite. Thus the regression problem is concave even though the search over directions is not. Each candidate is paired with its own baseline increments. The variables and smoothing weights remain fixed.
+
+\paragraph{Comparison of candidate directions.}
+The conditional objective used for estimating the functions may rank the candidates differently from the penalized observed likelihood. By \eqref{eq:main-em-inequality}, the discrepancy between the gains depends on how much the posterior changes, which can vary considerably across directions. A candidate can therefore improve the observed likelihood even with a negative conditional gain.
+
+At common physical nodes $b_{ik}$, let $q_{ik}$ be the current normalized posterior weights and $r_{ik}=\log\{f_i^{S,\rm trial}(b_{ik})/f_i^{S,\rm current}(b_{ik})\}$. Since the measurement and trajectory distributions are unchanged, the gain in the numerical penalized observed log likelihood $F$ is
+\eq{eq:search-gain}{\Delta F=\sum_i\log\left\{\sum_k q_{ik}\exp(r_{ik})\right\}-\Delta\mathcal P.}
+Although \eqref{eq:search-gain} uses the weights at $A$ to calculate the observed likelihood gain, the posterior weights under the candidate fit generally differ from those at $A$. Denoting the candidate weights by $q_i^{\rm trial}$, we obtain
+\[
+ \Delta F=\underbrace{\sum_{i,k}q_{ik}r_{ik}-\Delta\mathcal P}_{\Delta Q_P}
+ +\sum_i\operatorname{KL}(q_i\|q_i^{\rm trial}).
+\]
+This discrete identity is exact for positive weights at common nodes. A common standardized rule alone would be insufficient if the means or covariances in \eqref{eq:main-quadrature} changed. Both gains must use the actual increments at the current endpoint. Appendix \ref{app:search} gives the correction if these increments are no longer conditionally optimal and illustrates a conditional decrease of approximately .116 with an observed increase of .314.
+
+We rank all valid proposals by $F$, including those with $\Delta Q_P<0$. For the slope model with two active genetic variables in the survival index, we write $\alpha=(\cos\vartheta,\sin\vartheta)^\top$ and search the full circle. Opposite orientations require separate evaluation since fixed asymmetric knots need not yield the same function space after reflection.
+
+\result{algorithm}{alg:outer}{Algorithm}{Fixed-support slope refit with one directional search}
+\begin{enumerate}
+\item Initialize the survival direction independently at $45^\circ,135^\circ,-45^\circ$ using common initialization rules for other blocks. Run up to 11 iterations of Algorithm \ref{alg:sweep} per start. Continue only the valid path with the largest $F$, allowing up to 500 E-steps including the initial iterations. Break ties in the stated order.
+\item Retain the eligible endpoint $A$ with the highest $F$, including any eligible early stops. Report failure if none is available. Recalculate the posterior at $A$.
+\item Fit \eqref{eq:search-profile} every $10^\circ$ from $0^\circ$ through $350^\circ$, at the current angle and at one refinement within a grid step of the best conditional grid point. Rank valid proposals by \eqref{eq:search-gain}, retaining the first maximizer $B$.
+\item Keep $A$ if no valid proposal is available. Otherwise restart at the complete state $B$ only when direct evaluation differs from the calculated gain by less than $10^{-6}$ and gives $F(B)-F(A)>.1$. Begin with a fresh E-step and allow up to 500 additional E-steps.
+\item Replace $A$ only by an eligible, directly rescored endpoint with strictly larger $F$. Record failures and the gap between the best feasible and best eligible objectives. Stop without another search.
+\end{enumerate}
+
+The initial comparison determines which short fit to continue. The subsequent search determines whether to start another fit at convergence. The .1 threshold on the total log likelihood scale limits the computation devoted to restarts. Since this comparison takes place outside the ordinary GEM iterations, a candidate with a negative conditional gain may justify a restart. Only an eligible converged endpoint can replace $A$. Appendix \ref{app:compass} describes the checks. We examine the contributions of the two stages separately in Section \ref{sim:search}.
+
+\subsection{Variable screening and comparison of refitted models}\label{sec:selection}
+\paragraph{Screening of genetic variables.}
+For fixed specification and penalty weights we retain the eligible fit with the largest numerical penalized observed log likelihood. Across a screening path the amount of shrinkage varies. We therefore evaluate the unpenalized likelihood at each penalized estimate and introduce a separate penalty accounting for the number of selected variables.
+
+Holding the patients, coding, bases, knots, smoothing, association structure and numerical procedure fixed, we vary only $\lambda_\chi,\lambda_\alpha$. Let $\hat\Omega_{L_1}$ denote the penalized fit and $s_\chi,s_\alpha$ the numbers of active columns in the two nonempty supports. We compare converged fits using
+\eq{eq:psbic}{\text{PS-BIC}=-2\ell_o(\hat\Omega_{L_1})+\log(n)\{(s_\chi-1)+(s_\alpha-1)\}.}
+Here $n$ counts independent patients. Each unit-length constraint removes one free dimension. We count active columns of categorical variables separately and calculate the likelihood without refitting. A variable may contribute entirely through its main effect, so selection alone does not establish effect modification. A prespecified rule determines the supports carried forward. Repeated pairs can be represented by the highest eligible likelihood. Nonconvergence or an empty support makes a fit ineligible.
+
+\paragraph{Comparison of refitted models.}
+Adding a slope association to a current value model or decreasing the smoothing weight increases model flexibility without changing the dimension penalty in \eqref{eq:psbic} at given supports. Following Konishi and Kitagawa \cite{KonishiKitagawa1996}, we use a generalized information criterion (GIC) to compare models differing in supports, smoothing weights, bases or associations. For candidate $M$ we fix the supports and jointly re-estimate the directions and remaining parameters with $\lambda_\chi=\lambda_\alpha=0$, retaining the roughness penalties.
+
+At $\hat\Omega_M$, let $S_{o,i}$ denote the observed likelihood score for patient $i$, and let $U_c$ have rows $(S_{o,i}-\bar S_o)^\top$, where $\bar S_o=n^{-1}\sum_iS_{o,i}$. Write $A_n=I_o+P$ for the total observed information plus penalty curvature in all free coordinates of \eqref{eq:main-coordinates}, including both directional tangent blocks and all baseline log increments. We calculate
+\eq{eq:gic}{p_{\rm GIC}=\operatorname{tr}(A_n^{-1}U_c^\top U_c),\qquad
+ \operatorname{GIC}(M)=-2\ell_o(\hat\Omega_M)+2p_{\rm GIC}.}
+The scores need not sum to zero at a smoothed fit. Centering measures their variation across patients. If no eligible endpoint is obtained or the trace cannot be evaluated, GIC is unavailable. Both criteria use the unpenalized likelihood with \eqref{eq:sfactor}. Smaller values are preferred for fits to the same patients and responses with the same event-time representation and numerical precision. We cannot rank survival-only and joint likelihoods against each other (Appendices \ref{est:sec:selection} and \ref{est:app:inference}).
+
+\paragraph{Restrictions on the genetic indices.}
+To examine a common score we use the same genetic variables and set $\chi=\alpha$, retaining distinct functions. The direction update uses $F_\chi+F_\alpha$ and the sum of the gradients at one unit vector. The information calculation includes one tangent block with cross terms from both uses of the direction. For a common direction with $s$ active variables, the directional degrees of freedom in PS-BIC are $s-1$, compared with $s_\chi+s_\alpha-2$ for separate directions in \eqref{eq:psbic}. A matched comparison holds the available variables, patients, association and computational resources fixed. Since the directions also enter prognostic terms, attributing changes specifically to interactions requires matching the flexibility of the main effects, as in Section \ref{sim:directions}.
+
+Setting $\tau\equiv0$ removes the treatment difference in the mean trajectory. A constant $\tau$ removes only its genetic modification. Both restrictions retain the measurements and their prognostic role. Section \ref{sec:main-4-6} considers the separate question of omitting the measurements during estimation.
+
+\subsection{Identifiability and consistency}\label{sec:main-consistency}
+A longitudinal genetic main effect cancels from the conditional contrast but can identify $\chi$ through the reference-arm trajectory. Conversely, a direction may be unidentified even when treatment differences at the supported profiles are uniquely determined. We therefore distinguish recovery of the individual parameters from recovery of the predictors and treatment comparisons.
+
+\paragraph{The sieve estimator.}
+Let $\theta=(\mu,\phi,\rho,\Sigma,\sigma^2,\beta,\gamma,\eta)$, $\psi=(\theta,\chi,\alpha,\tau,\lambda)$ and $\Omega=(\psi,H)$. We use common nonredundant genetic coding $G$ with fixed sign anchors positive at the truth. Let $\Psi_n$ consist of a compact finite-parameter class together with full $C^2$ piecewise cubic splines on nested deterministic partitions of fixed enclosing raw-score intervals. The mesh tends to zero. Each scalar function is constrained to a fixed $W^{2,2}$ ball with the truth in its interior. These bounds control levels and slopes in addition to curvature and permit a uniform law over the growing spline spaces \cite{Chen2007}.
+
+Let $\mathcal H_n$ consist of positive increments at observed event times, with only $H=0$ when no events occur. The estimator is any measurable joint maximizer of
+\eq{eq:main-theory-estimator}{Q_n(\psi,H)=n^{-1}\ell_o(\psi,H)-J_n(\psi),\qquad
+ \psi\in\Psi_n,\quad H\in\mathcal H_n,}
+where $\ell_o$ uses \eqref{eq:sfactor} and $J_n$ sums componentwise integrated squared curvature penalties with deterministic weights tending to zero. A total-scale penalty $(s_n/2)\int(f'')^2$ corresponds to average-scale weight $s_n/(2n)$. The theoretical criterion excludes directional $L_1$ penalties.
+
+\paragraph{Information in the observed data.}
+Assumptions A1--A5 and A7 in Appendix \ref{app:consistency} include fixed dimensions, compact baseline support $\mathcal S=\operatorname{supp}(G,Y)$, positive-definite $E[ZZ^\top]$ for $Z=(1,G^\top,Y^\top)^\top$ and conditional arm probabilities bounded away from zero. The potential visit process is exogenous given baseline variables with a bounded number of visits. For almost every profile there is positive probability of a rank-$p$ early design by $t_e<L$, with positive probability of residual degrees of freedom if $\sigma^2$ is unknown. Conditionally independent censoring has positive mass at $L$ and a density below $L$. The fixed continuous operator matrix satisfies $\int_{t_e}^L D(t)^\top D(t)\,dt\succ0$. The covariance and measurement variance are bounded away from degeneracy, and the true baseline hazard is continuous, positive and bounded.
+
+Residual variation identifies the measurement variance when unknown. Among patients surviving to a full-rank early design, Gaussian deconvolution recovers the distribution of the trajectory coefficients among survivors. Multiplying by survival probability restores the scale of this density. Its evolution separates the latent Gaussian law from the hazard contribution. The integrated Gram condition distinguishes the association coefficients even if the columns of $D(t)$ are dependent at each individual time. Lemma \ref{cons:lem:id} gives the argument, including recovery of the early baseline.
+
+Once the mean and static predictor are identified in each arm, subtracting the reference predictor identifies the interactions on the original covariate support. To separate each function from its direction, Assumption A6 gives three alternatives applied separately to the indices. A nonzero reference-arm genetic main effect suffices under the affine design condition, including for fully categorical designs. A nonconstant interaction component on the true score interval suffices for compact convex genetic support with nonempty interior. For mixed supports with identification through interactions alone, the continuous support is common and convex across affinely spanning categories. Within-stratum interaction oscillation must be nonzero and dominate the common derivative bound times category distances on a connected graph. The true vector link must exclude exact repeated translates on open score intervals (Appendix \ref{cons:app:mixed}).
+
+Let $\mathcal G=\operatorname{supp}(G)$, $W_{1,0}(g)=\chi_0^\top g$, $W_{2,0}(g)=\alpha_0^\top g$ and $I_{r,0}=W_{r,0}(\mathcal G)$, where 0 indexes the true parameters.
+
+\result{theorem}{thm:main-joint}{Theorem}{Joint strong consistency}
+Under Assumptions A1--A7, a maximizer in \eqref{eq:main-theory-estimator} exists almost surely. For any measurable choice,
+\eq{eq:main-joint-limit}{&\|\hat\theta_n-\theta_0\|+\|\hat\chi_n-\chi_0\|+\|\hat\alpha_n-\alpha_0\|
+ +\sup_{w\in I_{1,0}}\|\hat\tau_n(w)-\tau_0(w)\|_F\\
+ &\quad+\sup_{w\in I_{2,0}}\|\hat\lambda_n(w)-\lambda_0(w)\|_2+
+ \|\hat H_n-H_0\|_\infty\xrightarrow{\rm a.s.}0.}
+Here $\|\cdot\|_F$ denotes the Frobenius norm. The composite interactions also converge uniformly as in \eqref{eq:main-composite-consistency}. For finite score supports the suprema are maxima over attainable scores. No convergence is claimed over unsupported gaps.
+
+\result{theorem}{cor:main-approx}{Corollary}{Approximate maximization}
+Under the same assumptions, suppose $(\hat\psi_n,\hat H_n)$ is feasible and satisfies
+\[
+ Q_n(\hat\psi_n,\hat H_n)\ge\sup_{\Psi_n\times\mathcal H_n}Q_n-\varepsilon_n,\qquad
+ \hat H_n\in\underset{H\in\mathcal H_n}{\arg\max}\ \ell_o(\hat\psi_n,H).
+\]
+If $\varepsilon_n=o_p(1)$ the conclusions of Theorem \ref{thm:main-joint} hold in probability. If $\varepsilon_n\to0$ almost surely, they hold almost surely.
+
+The corollary requires exact maximization over the increments in the integrated likelihood at the chosen $\hat\psi_n$. Equation \eqref{eq:main-jump-update} maximizes the conditional objective for the current posterior. Convergence of the numerical GEM iterations to a local solution does not establish proximity to the global maximum in \eqref{eq:main-theory-estimator}. Applying these conclusions to a practical fit would require verifying feasibility and the stated optimization and approximation conditions, including numerical integration error.
+
+\result{theorem}{cor:main-invariants}{Corollary}{Invariant predictors and interactions}
+Retain all assumptions except A6. For the exact constrained maximizer,
+\eq{eq:main-invariant-predictors}{&\|\hat\Sigma-\Sigma_0\|+|\hat\sigma^2-\sigma_0^2|+\|\hat\gamma-\gamma_0\|+
+ \|\hat H-H_0\|_\infty\xrightarrow{\rm a.s.}0,\\
+ &\max_x\sup_{(g,y)\in\mathcal S}\{\|\hat u_x-u_{x,0}\|+|\hat d_x-d_{x,0}|\}
+ \xrightarrow{\rm a.s.}0,}
+\eq{eq:main-composite-consistency}{&\sup_{g\in\mathcal G}\|\hat\tau\{\hat W_1(g)\}-\tau_0\{W_{1,0}(g)\}\|_F\\
+ &\quad+\sup_{g\in\mathcal G}\|\hat\lambda\{\hat W_2(g)\}-\lambda_0\{W_{2,0}(g)\}\|_2
+ \xrightarrow{\rm a.s.}0.}
+The coefficients $\mu,\rho,\beta$ and products $\phi\chi^\top,\eta\alpha$ are consistent. The approximate versions hold under Corollary \ref{cor:main-approx} with the corresponding mode of convergence. For example, if a function is constant and its main effect vanishes, the direction may be unidentified while the treatment difference remains estimable.
+
+\result{theorem}{cor:main-affine}{Corollary}{Affine longitudinal fit}
+Restrict $\tau(w)=A+Bw$ with the same componentwise Sobolev constraints and suppose the truth is affine. Replace the longitudinal part of A6 by $\|\phi_0\|_2+\|B_0\|_F>0$, retaining the survival part and all remaining assumptions. Theorem \ref{thm:main-joint} holds and $(\hat A,\hat B)\to(A_0,B_0)$ almost surely, with convergence in probability for the approximate estimator under the in-probability conditions of Corollary \ref{cor:main-approx}.
+
+The identifiable stacked slope matrix $c_0\chi_0^\top$, with $c_0=(\phi_0^\top,\vecop(B_0)^\top)^\top$, determines the direction up to its anchored sign when $c_0\ne0$. This argument also applies to finite or mixed supports with full affine design rank.
+
+\result{theorem}{cor:main-prediction}{Corollary}{Uniform consistency of treatment contrasts and predictions}
+Under the conditions of Corollary \ref{cor:main-invariants}, for a binary comparison,
+\eq{eq:main-contrast-consistency}{\sup_{t\in[0,L],\,g\in\mathcal G}
+ \{|\hat\ell(t,g)-\ell_0(t,g)|+|\exp\{\hat\ell(t,g)\}-\exp\{\ell_0(t,g)\}|\}\to0.}
+With $\hat H(0)=H_0(0)=0$, the baseline Gaussian predictions satisfy
+\[
+ \epsilon_n=\max_{x=0,1}\sup_{t\in[0,L],\,(g,y)\in\mathcal S}
+ |\hat S_x(t\mid g,y)-S_{x,0}(t\mid g,y)|\to0.
+\]
+The uniform errors of $\widehat\Delta_S$ and $\hat D_R$ over the same support and all horizons in $[0,L]$ are bounded by $2\epsilon_n$ and $2L\epsilon_n$, respectively. The mode of convergence is that of the invariant predictors and parameters.
+
+The relative comparison follows from \eqref{str:eq:TS-composite-stability} and boundedness of the log contrast. For the absolute predictions, a common Gaussian representation gives uniform convergence on bounded Gaussian sets. Continuity of the loadings and $H_0$ permits integration against changing baseline measures. Appendix \ref{app:consistency} proves identification and consistency. Appendix \ref{app:survival-targets} gives the prediction argument, including the jump baselines and Gaussian tails. These results do not establish asymptotic normality for growing spline spaces. We next consider inference for a correctly specified fixed-dimensional spline model chosen in advance.
+
+
+\section{Treatment Effect Estimation and Subgroup Identification}\label{sec:inference}
+
+For a new patient, we calculate the genetic scores using the patient's baseline characteristics and the estimated coefficients of the two indices. We then estimate the conditional log hazard ratio of FFX to GA by
+\[
+ \hat\ell(t,g)=\hat\lambda\{\hat W_2(g)\}+
+ \hat k(t)^\top\hat\tau\{\hat W_1(g)\}^\top.
+\]
+To estimate the difference in RMST, we first obtain the survival probabilities under each treatment by averaging over the fitted baseline distribution of the individual deviations, as described in Section \ref{sec:main-survival-targets}. Neither calculation requires follow-up information on the new patient.
+
+An important consideration in assessing the precision of these estimates is the distinction between a fixed genetic score and a fixed genetic profile. For instance, in repeated samples a patient with a particular genetic profile may be assigned different scores as the coefficients of the indices vary from sample to sample. Consequently, even if the estimated interaction functions were very similar across samples, evaluating them at different scores could yield considerably different estimates of the treatment difference. We first derive the covariance for the model parameters and then consider how this additional source of variation influences inference at a given patient profile.
+
+\subsection{Estimation of the covariance of the model parameters}\label{sec:main-information}
+We consider the joint refit without directional penalties, treating the model specification as fixed. Since each genetic direction has unit length, only $s_\chi-1$ and $s_\alpha-1$ coordinates are free on supports of sizes $s_\chi$ and $s_\alpha$, respectively. Let $U_\chi$ and $U_\alpha$ have orthonormal columns spanning the tangent spaces perpendicular to the fitted directions within their supports, with zero rows outside the supports. For local coordinates $r_\chi$ and $r_\alpha$, write
+\eq{eq:main-tangent-charts}{\chi(r_\chi)=\frac{\hat\chi+U_\chi r_\chi}{\sqrt{1+\|r_\chi\|^2}},\qquad
+\alpha(r_\alpha)=\frac{\hat\alpha+U_\alpha r_\alpha}{\sqrt{1+\|r_\alpha\|^2}}.}
+A support consisting of one variable has no free directional coordinates. At the origin of the first chart, the gradient and Hessian of the score are $U_\chi^\top G_1(g)$ and $-\hat W_1(g)I$, respectively, with analogous expressions for the second score. Thus, even with an affine interaction, the second derivatives of the scores contribute to the calculation of the information matrix.
+
+Let $\zeta_l=\log a_l$, $d_\sigma=\log\sigma^2$ and $\zeta=(\zeta_1,\ldots,\zeta_J)^\top$ in event-time order. We arrange the free parameters as
+\eq{eq:main-coordinates}{\vartheta=(\mu^\top,C^\top,\phi^\top,\vecop(\rho)^\top,\operatorname{vech}(\Sigma)^\top,
+d_\sigma,\eta,\beta^\top,\gamma^\top,\xi^\top,\zeta^\top,r_\chi^\top,r_\alpha^\top)^\top.}
+Here $\vecop$ stacks columns and $\operatorname{vech}$ collects the distinct entries of the covariance matrix. In the affine implementation we take the upper triangle by column and permute the gradients and covariance entries to match the separate intercept and slope blocks (Supplementary Table \ref{sub:tab:inf-coordinates}). A change in an off-diagonal covariance parameter affects both symmetric entries. For a structured covariance matrix we use the corresponding free parameters.
+
+Let $\ell_{c,i}=\log(f_i^Lf_i^Bf_i^S)$, $S_i^c=\nabla_\vartheta\ell_{c,i}$ and $I_i^c=-\nabla_\vartheta^2\ell_{c,i}$, holding $b_i$ fixed. The observed score for patient $i$ is $S_{o,i}=E_i S_i^c$, where expectations are taken under the fitted posterior distribution. Applying Louis' identity \cite{Louis1982}, we obtain
+\eq{eq:working}{I_o&=\sum_i\left[E_i I_i^c-\{E_i(S_i^cS_i^{c\top})-(E_iS_i^c)(E_iS_i^c)^\top\}\right],\\
+ V_{\rm work}&=(I_o+P)^{-1}.}
+The matrix $P$ contains $P_\tau$ and $P_\lambda$ in the corresponding coefficient blocks and zeros elsewhere. Although the complete data likelihood permits separate regression updates, the posterior covariance of the scores induces cross information between the two regressions. Appendix \ref{app:information} provides the derivatives for evaluating \eqref{eq:working} by quadrature.
+
+The number of baseline increments increases with the number of distinct deaths. To investigate the use of \eqref{eq:working} for inference, let $\vartheta_f$ contain all coordinates in \eqref{eq:main-coordinates} except $\zeta$. For the limiting distribution, we center the local coordinates at the true directions and align the fitted bases as in Appendix \ref{app:fixed}. Let $I_{\rm eff}$ denote the per-patient covariance of the finite-dimensional score after projecting out the baseline hazard scores.
+
+\result{theorem}{thm:fixed}{Theorem}{Information with an estimated baseline}
+Suppose the patients are independent and identically distributed, treatment is binary, death times are continuous and the correctly specified model has an affine longitudinal interaction and a fixed-dimensional cubic survival spline. Prespecify the preprocessing, supports, association structure, bases and knots. Under conditions J1--J7 in Appendix \ref{app:fixed}, use exact integration and a global maximizer without directional penalties, with deterministic $s_n=\kappa_{\lambda,n}=o(\sqrt n)$. Then $\sqrt n(\hat\vartheta_f-\vartheta_{f0},\hat H-H_0)$ converges jointly in the finite coordinates and the supremum norm on $[0,L]$ to a centered Gaussian limit with continuous baseline paths. With probability tending to one, $A_n=I_o+P$ is positive definite, and
+\eq{eq:finite-limit}{\sqrt n(\hat\vartheta_f-\vartheta_{f0})\Rightarrow N(0,I_{\rm eff}^{-1}),\qquad
+ n[A_n^{-1}]_{ff}\ \xrightarrow{p}\ I_{\rm eff}^{-1}.}
+
+It is therefore important to invert the full information matrix before extracting the covariance of the finite-dimensional estimates. Inverting the finite block alone would treat the baseline hazard as known. Since the information is calculated on the total log likelihood scale, the square root of a diagonal entry of the inverse is already a standard error. Appendix \ref{app:fixed} provides the proof and describes the limiting drift for larger smoothing weights.
+
+In COMPASS, event times were recorded in days. The continuous-time result leaves uncertainty concerning rounding and the ordering of events, measurements and censoring on the same day. Additionally, the theorem does not account for estimated preprocessing, pilot knots, model selection, finite-order quadrature or termination of the GEM algorithm at a local solution. We therefore refer to \eqref{eq:working} as a working covariance in our application.
+
+\subsection{Inference at fixed genetic scores}\label{sec:scores-fixed}
+Let $V_{AB}$ denote the block of $V_{\rm work}$ with rows in $A$ and columns in $B$. At a fixed score, each interaction value is a linear combination of its spline coefficients. Using the coordinate vectors $e_u^{(q)}$ and $e_v^{(p)}$, define
+\[
+ s_{\tau,uv}(w)=e_v^{(p)}\otimes e_u^{(q)}\otimes B_\tau(w),\qquad
+ s_{\lambda,u}(w)=e_u^{(q)}\otimes B_\lambda(w).
+\]
+The working variances of $\hat\tau_{uv}(w)$ and $\hat\lambda_u(w)$ are $s_{\tau,uv}^\top V_{CC}s_{\tau,uv}$ and $s_{\lambda,u}^\top V_{\xi\xi}s_{\lambda,u}$, respectively.
+
+For a prespecified arm contrast $x$, either an arm versus the reference or the difference of two arm vectors, let
+\[
+ H(x,w_1)=I_p\otimes\{x\otimes B_\tau(w_1)\}^\top,\qquad
+ h_\lambda(x,w_2)=x\otimes B_\lambda(w_2).
+\]
+Write $H'$ and $h_\lambda'$ for the corresponding evaluations at $(x',w_1',w_2')$. Since $\tau(w_1)^\top x=HC$ and $\lambda(w_2)^\top x=h_\lambda^\top\xi$, we have
+\eq{eq:main-function-cov}{\operatorname{Cov}_{\rm work}\{\hat\tau(w_1)^\top x,\hat\tau(w_1')^\top x'\}&=HV_{CC}H'^\top,\\
+\operatorname{Cov}_{\rm work}\{\hat\lambda(w_2)^\top x,\hat\lambda(w_2')^\top x'\}&=h_\lambda^\top V_{\xi\xi}h_\lambda',\\
+\operatorname{Cov}_{\rm work}\{\hat\tau(w_1)^\top x,\hat\lambda(w_2')^\top x'\}&=HV_{C\xi}h_\lambda'.}
+Setting the two evaluations equal gives the corresponding variances in the first two expressions. For the affine model we use $B_\tau(w)=(1,w)^\top$ with the matching coefficient order.
+
+At fixed scores the log hazard ratio is $\ell_E(x,w_1,w_2,t)=\lambda(w_2)^\top x+k(t)^\top\tau(w_1)^\top x$. Its gradient in the coordinates $E=(C,\gamma,\xi)$ is
+\eq{eq:main-fixed-score-gradient}{a_E=\begin{pmatrix}H(x,w_1)^\top k(t)\\ D(t)^\top\tau(w_1)^\top x\\ h_\lambda(x,w_2)\end{pmatrix}.}
+The middle block represents the treatment difference in each feature of the trajectory associated with survival. For instance, the first-order covariance between the trajectory and static components is
+\[
+ k(t)^\top HV_{C\xi}h_\lambda+
+ \{D(t)^\top\tau(w_1)^\top x\}^\top V_{\gamma\xi}h_\lambda,
+\]
+evaluated at the fitted parameters. Let $s_E^2=\hat a_E^\top V_{EE}\hat a_E$. A pointwise working interval for the hazard ratio is obtained by exponentiating $\hat\ell_E\pm z_{1-\varepsilon/2}s_E$, where $z_{1-\varepsilon/2}$ is the standard normal quantile and $\varepsilon$ is the nominal error probability. The corresponding intervals for the interactions use the standard errors from \eqref{eq:main-function-cov}.
+
+\subsection{Inference at a fixed patient profile}\label{sec:raw-fixed}
+For a patient with recorded characteristics $z=(g,y)$, the conditional comparison is $\ell_z(t;x)=\ell_E\{x,W_1(g),W_2(g),t\}$. As in \eqref{eq:loghr}, we hold the individual deviations from the treatment-specific mean trajectories equal. Applying the chain rule with $w_r=W_r(g)$ gives two additional gradient blocks,
+\eq{eq:main-profile-direction-gradients}{\nabla_{r_\chi}\ell_z(t;x)&=\{k(t)^\top\tau'(w_1)^\top x\}U_\chi^\top G_1(g),\\
+\nabla_{r_\alpha}\ell_z(t;x)&=\{\lambda'(w_2)^\top x\}U_\alpha^\top G_2(g).}
+All remaining entries outside \eqref{eq:main-fixed-score-gradient} and \eqref{eq:main-profile-direction-gradients} are zero. For a scalar comparison $D(z;\vartheta)$ with full gradient $a(z)$ evaluated at the fit, the working variance and pointwise interval are
+\eq{eq:main-delta}{s^2(z)=a(z)^\top V_{\rm work}a(z),\qquad \hat D(z)\pm z_{1-\varepsilon/2}s(z).}
+This calculation retains the covariance between the estimated directions and regression coefficients. For a hazard ratio we exponentiate the limits for the log ratio.
+
+\paragraph{Absolute treatment differences.}
+In calculating survival under each treatment, a change in either index influences both the main effect and the treatment interaction. Additionally, both survival curves depend on the same estimated cumulative baseline hazard and covariance of the individual deviations. We first differentiate the survival probability at a common draw of $v$ with $\Sigma$ fixed, and then consider changes in the distribution of $v$.
+
+Let dots denote differentials in the free coordinates. For binary $x$, $\dot W_1=G_1(g)^\top U_\chi\dot r_\chi$ and $\dot W_2=G_2(g)^\top U_\alpha\dot r_\alpha$. Hence
+\eq{eq:main-profile-predictor-diff}{\dot u_x&=\dot\mu+H(x,W_1)\dot C+W_1\dot\phi+\dot\rho^\top y+
+ \{x\tau'(W_1)^\top+\phi\}\dot W_1,\\
+\dot d_x&=h_\lambda(x,W_2)^\top\dot\xi+W_2\dot\eta+y^\top\dot\beta+
+ \{x\lambda'(W_2)+\eta\}\dot W_2,\\
+\dot k_l&=D(t_l^e)\dot\gamma,\qquad k_l=k(t_l^e).}
+Write $q_{xl}(v)=\zeta_l+d_x+k_l^\top(u_x+v)$, so that $C_x(t,v)=\sum_{l:t_l^e\le t}e^{q_{xl}(v)}$. Differentiating \eqref{eq:surv} gives
+\eq{eq:main-surv-diff}{\dot q_{xl}(v)&=\dot\zeta_l+\dot d_x+\dot k_l^\top(u_x+v)+k_l^\top\dot u_x,\\
+\left.\dot S_x(t)\right|_{\Sigma\ \mathrm{fixed}}&=-E_v\left[e^{-C_x(t,v)}
+\sum_{l:t_l^e\le t}e^{q_{xl}(v)}\dot q_{xl}(v)\right].}
+The expectation is taken over the baseline $N_p(0,\Sigma)$ distribution. In particular, every baseline increment through $t$ contributes to this derivative.
+
+\result{theorem}{prop:main-gaussian-diff}{Proposition}{Gaussian covariance derivative}
+For positive-definite $\Sigma$, a finite jump grid and a symmetric perturbation $\dot\Sigma$, hold all other coordinates fixed. Let
+\[
+ m_x^*(t,v)=\sum_{l:t_l^e\le t}e^{q_{xl}(v)}k_l,\qquad
+ N_x^*(t,v)=\sum_{l:t_l^e\le t}e^{q_{xl}(v)}k_lk_l^\top.
+\]
+Then, suppressing $(t,v)$ on the right,
+\eq{eq:main-covariance-diff}{\dot S_x(t)[\dot\Sigma]=\tfrac12 E_v\left[e^{-C_x}
+\{m_x^{*\top}\dot\Sigma m_x^*-\operatorname{tr}(\dot\Sigma N_x^*)\}\right].}
+To obtain \eqref{eq:main-covariance-diff}, the derivative with respect to the Gaussian covariance is half the expected contraction of $\dot\Sigma$ with the Hessian of $e^{-C_x}$ in $v$ \cite{Voigtlaender2021}. The gradient and Hessian of $C_x$ are $m_x^*$ and $N_x^*$, giving the Hessian $e^{-C_x}(m_x^*m_x^{*\top}-N_x^*)$ for the conditional survival probability.
+
+Combining \eqref{eq:main-surv-diff} and \eqref{eq:main-covariance-diff}, we obtain
+\[
+ \dot\Delta_S(t)=\dot S_1(t)-\dot S_0(t),\qquad
+ \dot D_R(T)=\sum_{j=0}^r(s_{j+1}-s_j)\dot\Delta_S(s_j).
+\]
+We subtract the complete gradient rows before applying \eqref{eq:main-delta}, thereby accounting for the covariance between the two predictions. If an additive baseline perturbation $dF$ contributes $\int g_H\,dF$, the derivative in the log increment coordinate $\zeta_j$ is $\hat a_j\hat g_H(t_j^e)$. Although the measurement variance has zero partial derivative in the contrast, it remains in the information matrix before inversion. Appendix \ref{app:profile-inference} provides the coordinate map and componentwise derivatives for the affine model.
+
+\subsection{Identification of subgroups using treatment benefit thresholds}\label{sec:main-subgroups}
+For each baseline profile we specify a measure of benefit, a reporting time or horizon and a nonnegative margin $\delta$ in the units of the comparison. Define
+\eq{eq:three-state}{c_\delta\{D(z)\}=1\{D(z)>\delta\}-1\{D(z)<-\delta\}.}
+Substituting $\hat D$ gives the point classification. The labels $+1,-1$ and 0 indicate an estimated difference favoring FFX, favoring GA and lying within the closed interval $[-\delta,\delta]$, respectively. Either directional subgroup may be empty. For $D_\ell$, the corresponding conditional hazard ratio must be below $e^{-\delta_\ell}$ for FFX or above $e^{\delta_\ell}$ for GA. For $D_R$, the cutoffs are expressed in months. We retain the 12-month horizon of the original analysis. The half-month margin used in COMPASS is exploratory and has no established clinical justification. We report both comparisons even when their classifications differ.
+
+For a comparison based on genetic characteristics alone, one can standardize an absolute difference over a common clinical distribution $Q_*$ by calculating $D_G(g)=\int D(g,y)Q_*(dy)$. Using $Q(dy\mid g)$ instead describes the clinical mix associated with each genetic profile. Both approaches require support for the profiles being averaged.
+
+\paragraph{Subgroup membership and treatment selection.}
+For $Z\sim Q$ and a subgroup $B$ of positive probability, $\int_B D\,dQ/Q(B)$ summarizes the average difference within the group. Selecting a treatment for every patient additionally requires specifying the value associated with each choice. For $D(z)=D_R(T\mid z)$ and an offset $c$ in months, the model-based value of a rule $d(z)\in\{0,1\}$ is
+\eq{eq:main-rule-value}{V_c(d)=E_Q[R_0(T\mid Z)+d(Z)\{D(Z)-c\}].}
+In the absence of additional constraints, $d^*(z)=1\{D(z)>c\}$ maximizes this value. The offset may equal the minimum benefit $\delta$ when justified by the clinical question. We estimate the value by substituting the fitted survival curves. A comparison at a given profile concerns expected survival among patients with those characteristics. Both lifetimes under alternative treatments cannot be observed for the same patient.
+
+\paragraph{Evidence for subgroup membership.}
+Two patients with similar estimated treatment differences may have considerably different standard errors. We therefore consider the position of the working interval $[L(z),U(z)]$ relative to the two thresholds. An interval with $L(z)>\delta$ supports FFX, whereas $U(z)<-\delta$ supports GA. Evidence that the difference lies within the margin requires both $L(z)\ge-\delta$ and $U(z)\le\delta$. All remaining comparisons are unresolved. For example, a point estimate close to zero may have an interval extending beyond both thresholds. With a zero margin, only $[0,0]$ lies entirely within the margin. We record missing information, unsupported profiles and computational failures separately.
+
+\paragraph{Simultaneous comparisons.}
+Since the same fitted parameters are used for all patients, the estimated treatment differences are correlated. For a prespecified family $D=(D_1,\ldots,D_M)^\top$, stack the full gradient rows into $A_D$ and calculate
+\eq{eq:main-joint-profile-cov}{C_D=A_DV_{\rm work}A_D^\top,\qquad s_j=\sqrt{(C_D)_{jj}}.}
+Factor $C_D=B_DB_D^\top$ over its nonzero eigenspace. Generate $E=B_DZ^*$, where $Z^*$ is standard normal of dimension $\operatorname{rank}(C_D)$. Let $c_{1-\varepsilon}$ be the $1-\varepsilon$ quantile of $\max_{j:s_j>0}|E_j|/s_j$ \cite{Schnell2020,Schnell2021}.
+
+\result{theorem}{cor:fixed-targets}{Corollary}{Joint inference for prespecified comparisons}
+Under Theorem \ref{thm:fixed}, fix a finite family of interaction values, conditional log hazard ratios, survival differences and RMST differences as in Sections \ref{sec:scores-fixed} and \ref{sec:raw-fixed}. Specify all numerical scores or original profiles, times and horizons in advance, with follow-up times in $[0,L]$. For the limiting covariance $\Gamma_D$ in \eqref{eq:target-limit},
+\[
+ \sqrt n(\hat D-D)\Rightarrow N_M(0,\Gamma_D),\qquad nC_D\xrightarrow{p}\Gamma_D.
+\]
+If every diagonal entry of $\Gamma_D$ is positive, the intervals $\hat D_j\pm c_{1-\varepsilon}s_j$ have simultaneous coverage tending to $1-\varepsilon$, even when the limiting correlation matrix is singular.
+
+For instance, with a linear trajectory and a slope association alone, repeating the conditional hazard comparison at several times adds no uncertainty. A contrast with a vanishing first derivative requires separate consideration. Appendix \ref{fix:target} gives the proof and the condition on the simulated quantile.
+
+For separate reports we calibrate the intervals within each prespecified family. A joint statement across both scales requires including both in the maximum or allocating error probabilities in advance with sum at most $\varepsilon$. A two-sided band permits comparisons in either direction at all thresholds for the indexed contrasts. Its coverage does not extend to additional profiles, times or models chosen after examining the results.
+
+\subsection{Simultaneous bounds on subgroup membership and prevalence}\label{sec:main-4-5}
+For a threshold $d\ge0$, let $A_1(d)=\{j:D_j>d\}$ and $A_0(d)=\{j:D_j<-d\}$. A lower confidence limit exceeding $d$ supports inclusion in $A_1(d)$, whereas an upper limit exceeding $d$ leaves inclusion possible. Accordingly, define the inner and outer sets
+\[
+\begin{array}{ll}
+ I_1(d)=\{j:L_j>d\},&O_1(d)=\{j:U_j>d\},\\
+ I_0(d)=\{j:U_j<-d\},&O_0(d)=\{j:L_j<-d\}.
+\end{array}
+\]
+For fixed weights $w_j\ge0$ summing to one, write $p(d)=\sum_jw_j1\{D_j>d\}$.
+
+\result{theorem}{prop:main-subgroup-inclusion}{Proposition}{Subgroup inclusion and prevalence}
+If $\Pr\{L_j\le D_j\le U_j\text{ for all }j\}\ge1-\varepsilon$, then with probability at least $1-\varepsilon$, $I_x(d)\subseteq A_x(d)\subseteq O_x(d)$ for both treatments and all $d\ge0$. On the same event, simultaneously for all real $d$,
+\eq{eq:prevalence}{\sum_jw_j1\{L_j>d\}\le p(d)\le \sum_jw_j1\{U_j>d\}.}
+For any set $B$ of positive total weight, including a set chosen using the intervals,
+\[
+ \frac{\sum_{j\in B}w_jL_j}{\sum_{j\in B}w_j}
+ \le\frac{\sum_{j\in B}w_jD_j}{\sum_{j\in B}w_j}
+ \le\frac{\sum_{j\in B}w_jU_j}{\sum_{j\in B}w_j}.
+\]
+These inequalities follow by ordering the indicators and weighted sums on the joint coverage event. Under Corollary \ref{cor:fixed-targets}, the limiting lower bound on their joint coverage is $1-\varepsilon$. Equal weights describe the prevalence among the specified profiles. Extending this interpretation to a population requires establishing how these profiles represent that population. The result also presumes valid simultaneous intervals and does not account for selection of a model using the evaluation cohort.
+
+\subsection{Subgroup consistency and model-based regret}\label{sec:main-4-6}
+For a patient whose expected benefit is close to the threshold, a small change in the fitted contrast may alter subgroup membership while having little influence on the value of the treatment selected. We investigate this distinction for $D(z)=D_R(T\mid z)$ at a fixed $T\le L$. Let $Q$ be supported on the profiles of interest, $A=\{D>c\}$, $\hat A=\{\hat D>c\}$, $\hat d=1\{\hat D>c\}$ and $\epsilon=\|\hat D-D\|_\infty$. We evaluate the fitted rule conditional on the training sample.
+
+\result{theorem}{prop:main-regret}{Proposition}{Membership error and regret}
+For every fitted contrast,
+\eq{eq:main-membership-error}{Q(\hat A\triangle A)\le Q(|D-c|\le\epsilon),}
+\eq{eq:main-regret}{V_c(d^*)-V_c(\hat d)&=E_Q[|D-c|1\{\hat d\ne d^*\}]\\
+&\le\epsilon Q(0<|D-c|\le\epsilon)\le\epsilon.}
+Consequently, uniform consistency implies convergence of the membership error to zero when $Q(D=c)=0$. Regret converges to zero even with positive mass at the threshold. If $Q(|D-c|\le s)\le Cs^\kappa$ for sufficiently small $s>0$ and $\kappa>0$, the membership error is at most $C\epsilon^\kappa$ for small $\epsilon$. Under $Q(0<|D-c|\le s)\le Cs^\kappa$, the corresponding regret bound is $C\epsilon^{\kappa+1}$.
+
+To see this, disagreement requires a distance of at most $\epsilon$ from the threshold, and at equality the utility loss is zero. If $D\equiv c$ and $\hat D=c+1/n$, the classifications disagree everywhere although the regret is zero. This issue is particularly relevant for discrete genetic profiles. Corollary \ref{cor:main-prediction} supplies the uniform convergence result for the theoretical estimator. Applying \eqref{eq:main-membership-error} to $-D$ yields the bound for the opposite subgroup. Appendix \ref{app:survival-targets} provides proofs and bounds under weaker norms.
+
+\paragraph{Contribution of the longitudinal measurements.}\label{sec:reading-value}
+Consider two records for the same patients with identical baseline characteristics, event and censoring records, visit times and stopping rules. The joint record $J$ includes the tumor measurements and the reduced record $M$ omits them. Suppose the target is identifiable from $M$ and the two analyses have the same attainable marginal model. At a regular truth, the efficient variance cannot increase with $J$, since an estimator using $M$ remains available. The extent of any improvement depends on the additional information about the contrast after accounting for nuisance parameter estimation. For example, more precise estimation of a prognostic intercept may leave the treatment comparison unchanged. Appendix \ref{ti:learn} gives the projection argument and an example involving an unknown treatment shift in the measurements. The efficiency comparison does not automatically extend to selected, penalized fits.
+
+For direction $s=\pm1$, write $u=sD-\delta_D$. Let $\sigma_k^2$ denote the variance of the centered root-$n$ limit in analysis $k$. For a profile just inside the subgroup, with $\sqrt n\,u\to h>0$, a centered normal limit with $\sigma_k>0$ and a consistent standard error give
+\eq{ti:point}{\Pr(\text{point exclusion})\to\Phi(-h/\sigma_k),\quad
+\Pr(\text{inner inclusion})\to\Phi(h/\sigma_k-c_k),}
+where $c_k$ is the limiting simultaneous critical value. Thus, for inner inclusion, a gain in standardized distance must exceed any increase in the critical value. In the two-profile example in Appendix \ref{ti:learn}, the root-$n$ standard deviations decrease from 1 to .3 and the correlation decreases from .9 to zero. At $h=.03$, the probability of correct inner inclusion decreases from .01885 to .01632, but the probability of an erroneous declaration in the opposite direction also decreases. Counting only the profiles included in the inner set would overlook the latter improvement. Changes in the center of an interval further influence this comparison \cite{Liu2024}.
+
+At a regular crossing of the threshold, the leading expected point classification error integrates the local standard deviation along the boundary, weighted by the profile density and the reciprocal of the rate at which the contrast changes across the boundary. This calculation requires the process convergence and uniform integrability conditions in Appendix \ref{ti:learn}. Improved precision away from the boundary may therefore have little influence on the leading error. When both the true and fitted conditional contrasts are constant over time with positive weights in \eqref{ti:centroid}, the two scales yield identical point classifications at zero margin. Positive margins generally yield different subgroup boundaries.
+
+\subsection{Stability of subgroup membership across samples}\label{sec:main-4-7}
+In COMPASS, each patient received only one regimen. Consequently, we cannot determine directly how often an estimated individual treatment difference favors the wrong regimen. We can, however, examine whether analyses of different training samples lead to similar conclusions for the same patient.
+
+We evaluate each fit at the original patient profiles, applying the transformations and directions estimated in that fit. Holding the genetic directions fixed across paired samples provides a diagnostic comparison. Re-estimating them on prespecified supports additionally incorporates variation in the scores at which the interaction functions are evaluated. Assessing the stability of the complete procedure requires repeating preprocessing, screening, tuning, association selection and joint refitting within each training sample.
+
+For $B_{\rm ok}>0$ successful, supported evaluations, the frequency $B_{\rm ok}^{-1}\sum_{b:\rm ok}1\{\hat D^{(b)}(z)>\delta\}$ describes assignment to FFX among those evaluations. We obtain analogous frequencies for GA and the middle group. Interpretation requires reporting the number of attempts, failed fits, missing inputs and unsupported evaluations.
+
+For a direction $s$, the signed distance of the relevant interval endpoint from the threshold in fit $k$ is $m_{ks}=s\hat D_k-\delta_D-c_k\widehat{\rm se}_k$. A positive distance supports inclusion. A change in membership can therefore arise from movement of the point estimate or a change in interval width. For affine conditional contrasts with positive weights, \eqref{ti:change} further separates the change in RMST difference into contributions from the conditional contrast at the reporting time, its slope, the weighted mean time and the total weight. Supplementary Table \ref{ti:display} illustrates these distinctions. Comparisons require a common target population, information date and support. Under different latent trajectory assumptions, differences in conditional contrasts may describe sensitivity to model structure even when a common truth is unidentified.
+
+Finally, consistently assigning a patient to the same subgroup does not establish that the assignment is correct. Given a prespecified simultaneous reference band for a common vector of true contrasts, we can bound the difference in realized weighted misclassification errors between two complete lists, for example, a shared-index and a separate-index fit. Only disagreements contribute. At each profile we minimize and maximize the difference in classification losses over the reference interval and sum the resulting bounds with the fixed weights (Appendix \ref{app:list}). These bounds concern the two lists actually selected, even if both use the same data. They give neither conditional coverage given a selected model nor average risk over new training samples. Without a valid common reference, the working intervals permit sensitivity comparisons only. Selection-adjusted inference for individual interaction coefficients addresses a separate question \cite{Zhao2022}.
+
+
+\section{Simulation Studies}\label{sec:simulation}
+
+When the two components of the conditional log hazard ratio have opposite signs, a small error in estimating either component may change which treatment appears preferable. We were particularly interested in whether the advantage of using separate genetic indices in this setting could be explained by the correlation between the indices. We therefore varied the treatment interactions while keeping the joint distribution of the two indices unchanged. We also examined the contribution of the tumor measurements to estimation and the influence of the numerical procedures used to fit the joint model.
+
+\subsection{Simulation design}\label{sim:mechanisms}
+We generated 14 genetic variables $G_1,\ldots,G_{14}$ and a clinical variable $Y$ independently from the uniform distribution on $[-\sqrt3,\sqrt3]$, and assigned patients to $X=0$ or 1 with equal probability. In our two main settings, the genetic scores $U=.8G_1+.6G_2$ and $V=.8G_1+.6G_3$ had a correlation of .64. We specified a linear tumor trajectory $b_0+tb_1$ and generated its coefficients and the conditional hazard according to
+\eq{sim:trajectory}{\binom{b_0}{b_1}=\binom{0}{.035}+\binom{.15}{.01}Y+XA+
+ \left\{\binom{.35}{.035}+(X-\tfrac12)B\right\}U+v,}
+\eq{sim:hazard}{h(t)=.10\exp\{.20Y+.40V+Xf(V)+.4b_0+(1.5+.4t)b_1\}.}
+The mean-zero Gaussian deviations $v$ had variances .49 and .0144 and covariance $-.0168$, independently of treatment and baseline characteristics. At months 0, 2, 4, 6, 9, 12, 15, 18 and 24, we added independent Gaussian measurement errors with standard deviation .45, retaining visits through death or censoring. We generated independent exponential censoring times at rate .006 per month and administratively censored follow-up at 24 months. Only training patients contributed tumor measurements, including those at month zero.
+
+We set $A=(-.10,-.01)^\top$ and $f(w)=-.16-.38w+.10w^2+.08(|w|-c)_+^3$, with $c=.5$. For reinforcing interactions (OP), $B=(-.30,-.06)^\top$. For partially offsetting interactions (OC), we reversed both signs of $B$. In this section we write $H_t$ for the total conditional log hazard ratio in \eqref{eq:loghr}, comparing treatment 1 with treatment 0 at a common deviation $v$. Substituting the treatment differences in the intercept and slope into \eqref{sim:hazard} gives
+\eq{sim:contrast}{H_t=f(V)-.055-.004t\mp(.21+.024t)U.}
+The minus sign corresponds to OP and the plus sign to OC. When the scores have the same sign, their linear contributions reinforce one another in OP and partially offset one another in OC. We also considered disjoint sets of markers in Section \ref{sim:readings} and $V=G_1$ in Appendix \ref{sim:single}.
+
+We paired the comparisons by training sample and used common random draws across settings, regenerating event and visit histories when the hazard changed. Unless otherwise indicated, we generated 200 samples of 245 patients per setting and evaluated the estimates at a common independent panel of 2,048 baseline profiles. Section \ref{sim:search} uses a fresh panel of the same size. Monte Carlo standard errors (MCSEs) for comparisons were calculated from the within-sample differences across training samples, conditional on the evaluation panel.
+
+The usual joint fit included both current value and slope, an affine longitudinal interaction and a six-function cubic spline for the static interaction, with boundary knots at $\pm3.5$, interior knots at $\pm.75$ and a total roughness weight of one. Thus, the working interior knots differed from the true breakpoints in OP and OC. We used seven Gauss--Hermite nodes per latent coordinate. Appendix \ref{app:simdesign} provides further computational details.
+
+\phantomsection\label{sim:targets}We assessed the mean squared error of $H_t$ averaged over the first 12 months and the proportion of profiles with an incorrect sign at month 12. Here $H_t=-D_\ell(t\mid z)$, so negative $H_t$ favors treatment 1. For $D=D_R(12\mid z)$, positive values favor treatment 1. We calculated the mean absolute error and the regret incurred by selecting treatment 1 if $\hat D\ge0$ and treatment 0 otherwise. An incorrect choice incurs a loss of $|D|$ months. Separately, we evaluated the three classifications in \eqref{eq:three-state} using a half-month margin.
+
+\subsection{Estimation and interval coverage at a fixed patient profile}\label{sim:interval}
+In OP, the true log hazard ratio at month six is $-.3818$ at scores $(.2,.2)$. A patient with $Y=0$ and $g_a=(1,-1,-1,0,\ldots,0)$, denoted by profile $a$, has these same true scores. In the latter comparison, however, we must estimate the scores from the patient's genetic profile. To examine the additional variability associated with this estimation, we fitted the joint model in 500 samples, first using 245 patients and then all 500 patients in each sample. We estimated both directions with the correct supports and spline basis, using interior knots at $\pm.5$. We calculated standard errors using \eqref{eq:working}.
+\begin{table}[htbp]\centering\small
+\caption{Estimation and coverage in OP with prespecified correct supports and basis. All 500 samples contributed to each row.}\label{tab:sim-est}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Target&Bias&RMSE&SD&Mean SE&Coverage (MCSE)&Width\\\midrule
+\addlinespace\multicolumn{7}{l}{\emph{$n=245$}}\\
+Slope interaction & .000 & .024 & .024 & .023 & 95.0 (0.98) & .091\\
+Value association & .012 & .101 & .100 & .097 & 94.2 (1.05) & .381\\
+Slope association & .116 & 1.282 & 1.278 & 1.223 & 95.2 (0.96) & 4.795\\
+$f(0)$ & $-$.022 & .170 & .169 & .181 & 96.2 (0.86) & .711\\
+$H_6$, fixed scores & $-$.023 & .186 & .184 & .201 & 96.4 (0.83) & .787\\
+$H_6$, profile a & .013 & .228 & .228 & .244 & 96.4 (0.83) & .955\\
+$D$, profile $a$ & $-$.062 & .695 & .692 & .735 & 96.2 (0.86) & 2.881\\
+$D$, all three profiles & — & — & — & — & 92.6 (1.17) & —\\
+\addlinespace\multicolumn{7}{l}{\emph{$n=500$}}\\
+Slope interaction & .001 & .016 & .016 & .016 & 96.0 (0.88) & .063\\
+Value association & .007 & .067 & .067 & .067 & 95.2 (0.96) & .261\\
+Slope association & .046 & .838 & .837 & .828 & 93.4 (1.11) & 3.246\\
+$f(0)$ & $-$.036 & .125 & .120 & .125 & 94.8 (0.99) & .491\\
+$H_6$, fixed scores & $-$.034 & .134 & .130 & .139 & 95.6 (0.92) & .547\\
+$H_6$, profile a & $-$.018 & .160 & .159 & .166 & 96.4 (0.83) & .652\\
+$D$, profile $a$ & .042 & .484 & .482 & .507 & 96.0 (0.88) & 1.989\\
+$D$, all three profiles & — & — & — & — & 94.8 (0.99) & —\\
+\bottomrule\end{tabular*}
+\note{The slope interaction is the coefficient of $XU$ in $b_1$. SD is the empirical standard deviation. Coverage of nominal 95\% intervals is in percent and MCSE in percentage points. Widths for $D$ are in months. The final row in each block requires joint coverage at profiles $a,b,c$ (Appendix \ref{app:simdesign}). Their mean simultaneous widths were 3.49, 4.02 and 3.88 months at $n=245$, and 2.41, 2.82 and 2.71 at $n=500$.}
+\end{table}
+
+As illustrated in Table \ref{tab:sim-est}, the empirical standard deviation of the estimated $H_6$ at $n=245$ increased from .184 at fixed scores to .228 at profile $a$. The corresponding intervals were wider at the patient profile, with 96.4\% coverage at both sample sizes. When we retained the same point estimates at profile $a$ but omitted the direction derivatives from the variance calculation, coverage decreased to 93.8\% and 91.4\%, respectively. The paired reductions were 2.6 and 5.0 percentage points (MCSEs .71 and .98). Coverage for the two loadings of the survival index was lower, ranging from 85.0\% to 85.2\% at $n=245$ and from 89.0\% to 89.4\% at $n=500$. Simultaneous coverage for the three RMST differences increased from 92.6\% to 94.8\%. These results concern a prespecified model. We did not evaluate coverage following variable screening.
+
+\subsection{Comparison of common and separate genetic indices}\label{sim:directions}
+For OP and OC we supplied $G_1,G_2,G_3$ to both models. To isolate the restriction on the treatment interactions, we included three unrestricted genetic main effects in each of the intercept, slope and hazard regressions in both models. Thus, the nine prognostic coefficients had the same specification. Figure \ref{fig:sim-dir} reports paired losses for separate indices (dual) minus those for a common index (shared).
+
+Under partial cancellation, estimating separate directions reduced the integrated mean squared error from .210 to .157 and the month-12 sign error rate from 35.21\% to 22.64\%. With reinforcing interactions, the sign error rate decreased from 13.59\% to 11.25\%. The prespecified difference between these changes (OC minus OP) was $-10.22$ percentage points (MCSE .71) in the 199 samples with all four fits available. The shared model failed to converge in one OC sample. Allowing the missing error rate to range from zero to one gave bounds of $[-10.59,-10.09]$ points over all 200 samples. In four comparisons, the shared model had a penalized observed log likelihood exceeding that of the dual model by more than .1 (Appendix \ref{sim:paired}).
+\fig{2}{1}{fig:sim-dir}{Comparison of separate and common genetic indices. Panels A--C give paired differences in losses (dual minus shared), with rates in percentage points (pp). Whiskers represent one MCSE. Parentheses indicate complete pairs out of 200. Panel D gives changes in RMST classification as percentages of all profiles. OP and OC have reinforcing and partially offsetting interactions, respectively. T has a common true direction and ON a constant log hazard ratio. Screening starts with 14 variables.}
+
+To examine the cost of estimating an additional direction when a common index suffices, we set $U=V=.8G_1+(.6/\sqrt2)(G_2+G_3)$, retaining the OP interactions with $c=.75$ (setting T). We fitted the usual index models on the three variables, including the restrictions on their main effects. Estimating separate directions increased the sign error rate from 7.63\% to 9.16\% and the integrated mean squared error by .0334 (MCSE .0037).
+
+\subsection{Treatment comparisons following variable screening}\label{sim:blind}
+We next allowed both models to select from all 14 variables, using the indices for the main effects as well as the interactions. We screened each model separately using the support criterion in Section \ref{sec:selection} with the appropriate number of free directional parameters. We then removed the directional penalties and refitted the models, holding the association, spline basis and smoothing weight fixed. Both procedures produced predictions in all 200 samples per setting.
+
+In OC, the month-12 sign error rate decreased from 35.09\% with a common index to 26.45\% with separate indices. The paired changes were $-8.64$ percentage points (MCSE .75) in OC and $-1.01$ (.41) in OP, a difference of $-7.62$ points (.75) before rounding. Despite the improvement in determining the direction of the comparison, the time-averaged mean squared errors in OC were similar (.205 and .209). In a post hoc decomposition, the contribution attributable to opposite signs decreased by .0237, whereas the squared error in estimating the absolute magnitude increased by .0282 (Appendix \ref{sim:anatomy}).
+
+For the half-month RMST margin in OC, the classification error decreased from 63.01\% to 49.16\%, a paired change of $-13.84$ percentage points before rounding (MCSE 1.00). Most of the improvement resulted from fewer undecided classifications when the true difference favored a treatment. Conversely, the percentage of all profiles assigned to either treatment when the true difference was within the margin increased by 3.90 points (MCSE .59, Supplementary Table \ref{tab:sim-changes}).
+
+\paragraph{Recovery of the genetic variables.}
+In OC, at least one pair of penalties on the dual screening path retained all relevant variables in both indices in 183 of 200 samples. The selected pair retained them in 63 samples and recovered the exact supports in 20. Supplying the true supports at the working knots reduced sign errors by 7.54 percentage points (MCSE .46), although initialization also differed.
+
+In OP, increasing the sample size from 245 to 500 in nested samples increased the number of paths containing an exact candidate from 18 to 117 and the number of exact selections from 16 to 101 out of 200 (change 42.50 percentage points, MCSE 3.97). Of the 92 samples with an exact selection only at the larger size, 90 lacked an exact candidate at the smaller size. Only screening was examined at $n=500$ in this comparison (Appendix \ref{sim:nested}). In the first 40 samples per setting in OP and OC at $n=245$, GIC selection among 18 specifications on the selected dual supports gave no consistent improvement in test accuracy (Appendix \ref{sim:tuned}).
+
+\paragraph{A constant conditional log hazard ratio.}
+In ON, we retained the prognostic effects and set $A=B=0$ and $f=-.18$. Although treatment 1 had the lower hazard at every profile, both signs were estimated at month 12 in 180 dual and 165 shared fits. The integrated error increased from .0871 to .1078 with separate directions (difference .0207, MCSE .0067). The true RMST differences ranged from .195 to .601 months. At the half-month margin, 1,355 profiles favored treatment 1 and 693 were undecided. The dual and shared fits incorrectly favored treatment 0 for 9.89\% and 8.86\% of profiles, respectively. Selecting treatment 1 for all patients incurred no regret.
+
+\subsection{Contribution of tumor measurements to estimation}\label{sim:readings}
+To assess the contribution of the tumor measurements, we compared a joint analysis with an analysis of the same patients using only their survival and censoring records in addition to baseline information. We assumed that the genetic directions, variance components, association coefficients and basis functions were known in both analyses. We estimated the log-linear baseline hazard and regression coefficients. With survival data alone, some coefficients were estimable only in combination by marginal likelihood. The joint analysis permitted their separate estimation.
+
+Since $G_1$ contributed to both scores in OP and OC, we also considered settings in which the indices had no variables in common. We retained $U=.8G_1+.6G_2$ and set $V=.8G_4+.6G_3$, giving independent scores in DP and DC with the interactions of OP and OC, respectively. We repeated all four comparisons with a slope association alone, retaining the intercept and replacing the slope by $b_1^*=(.4b_0+3.9b_1)/5.9$. The association $5.9b_1^*$ reproduces the original $H_6$ at every time. We regenerated the measurements, survival times and RMST differences.
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Estimation of treatment differences with and without tumor measurements. Panel A gives mean paired differences in loss (joint minus survival-only) over 200 samples per row.}\label{tab:sim-read}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Setting&$H$ iMSE&$H_{12}$ sign (pp)&$D$ MAE (mo)&Regret (mo)&Class error (pp)\\\midrule
+\addlinespace\multicolumn{6}{l}{\emph{Current value and slope}}\\
+OP & $-$.0760 (.0054) & $-$4.17 (.58) & $-$.210 (.017) & $-$.041 (.006) & $-$5.54 (.63)\\
+OC & $-$.0707 (.0052) & $-$5.97 (.71) & $-$.202 (.017) & $-$.040 (.006) & $-$7.00 (.84)\\
+DP & $-$.0692 (.0055) & $-$4.14 (.65) & $-$.181 (.017) & $-$.037 (.006) & $-$5.04 (.73)\\
+DC & $-$.0680 (.0049) & $-$4.70 (.66) & $-$.189 (.016) & $-$.037 (.005) & $-$5.33 (.69)\\
+\addlinespace\multicolumn{6}{l}{\emph{Transformed slope alone}}\\
+OP & $-$.0349 (.0037) & $-$1.99 (.28) & $-$.122 (.013) & $-$.022 (.003) & $-$3.03 (.43)\\
+OC & $-$.0353 (.0038) & $-$2.16 (.47) & $-$.125 (.013) & $-$.021 (.004) & $-$3.38 (.63)\\
+DP & $-$.0307 (.0034) & $-$1.69 (.36) & $-$.100 (.012) & $-$.020 (.004) & $-$2.46 (.53)\\
+DC & $-$.0306 (.0036) & $-$1.63 (.30) & $-$.105 (.013) & $-$.017 (.003) & $-$2.75 (.51)\\
+\bottomrule\end{tabular*}
+\note{Parentheses give one MCSE. The two analyses use matched survival models with known directions, variance components, association coefficients and basis. iMSE denotes time-averaged mean squared error, MAE mean absolute error, mo months and pp percentage points.}
+\end{table}
+
+With both current value and slope in OC, including the scans reduced the sign error rate from 23.46\% to 17.49\%. Although more profiles were classified as undecided (30.94\% versus 28.28\%), fewer were classified incorrectly (32.11\% versus 39.11\%). With disjoint markers, the sign error rate decreased by 4.14 percentage points in DP and 4.70 in DC, and the mean absolute error in $D$ decreased by .181 and .189 months, respectively (Table \ref{tab:sim-read}A). Improvements were smaller with the transformed slope alone. Changing $V$ also changes the distributions of treatment differences and follow-up. Consequently, differences in the gains across settings cannot be attributed solely to marker overlap (Appendix \ref{sim:js}).
+
+\paragraph{Comparison with regression methods for restricted survival.}
+We further compared the screened models with direct ridge regression ($M_{CV}$), ridge Cox regression ($C_{CV}$) and a version of the direct regression in which a direction estimated from the training scans informs the penalty ($B_{long}$). We tuned these procedures by fivefold cross-validation. All three estimate $D$ using baseline information for a new patient and do not target the latent conditional log hazard ratio.
+\begin{table}[htbp]\ContinuedFloat\centering\footnotesize
+\caption{Continued. Panel B gives mean losses and classification rates for the fitted procedures over 200 samples per setting.}\label{tab:practical-cont}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+Method&$D$ MAE (mo)&Regret (mo)&Wrong&Opposite&Missed&Excess&Middle\\\midrule
+\addlinespace\multicolumn{8}{l}{\emph{OP, reinforcing}}\\
+Dual & .920 (.018) & .131 (.008) & 28.09 & 4.53 & 12.75 & 10.81 & 18.98\\
+Shared & .970 (.014) & .150 (.008) & 31.03 & 4.77 & 14.97 & 11.30 & 20.72\\
+$M_{CV}$ & 1.271 (.015) & .347 (.010) & 44.92 & 11.79 & 21.85 & 11.28 & 27.61\\
+$C_{CV}$ & 1.274 (.013) & .342 (.009) & 45.32 & 11.00 & 23.57 & 10.75 & 29.86\\
+$B_{long}$ & 1.119 (.016) & .233 (.009) & 37.64 & 7.76 & 18.84 & 11.04 & 24.84\\
+Always 1 & — & .626 & — & — & — & — & —\\
+\addlinespace\multicolumn{8}{l}{\emph{OC, partial cancellation}}\\
+Dual & .965 (.021) & .214 (.008) & 49.16 & 9.41 & 16.89 & 22.86 & 29.57\\
+Shared & .994 (.012) & .368 (.007) & 63.01 & 12.84 & 31.20 & 18.96 & 47.79\\
+$M_{CV}$ & 1.069 (.014) & .284 (.006) & 56.31 & 12.95 & 20.03 & 23.33 & 32.25\\
+$C_{CV}$ & 1.025 (.015) & .272 (.006) & 55.11 & 11.18 & 22.02 & 21.90 & 35.67\\
+$B_{long}$ & 1.016 (.015) & .298 (.006) & 57.57 & 12.33 & 23.40 & 21.84 & 37.10\\
+Always 1 & — & .291 & — & — & — & — & —\\
+\addlinespace\multicolumn{8}{l}{\emph{ON, constant log hazard ratio}}\\
+Dual & .603 (.019) & .126 (.008) & 50.18 & 5.88 & 25.99 & 18.32 & 41.51\\
+Shared & .564 (.019) & .125 (.009) & 50.47 & 5.06 & 27.14 & 18.27 & 42.71\\
+$M_{CV}$ & .979 (.018) & .178 (.006) & 57.37 & 13.67 & 19.76 & 23.95 & 29.65\\
+$C_{CV}$ & .969 (.016) & .176 (.006) & 56.21 & 13.44 & 19.72 & 23.04 & 30.52\\
+$B_{long}$ & .875 (.022) & .165 (.007) & 56.34 & 11.33 & 21.86 & 23.15 & 32.55\\
+Always 1 & — & .000 & — & — & — & — & —\\
+\bottomrule\end{tabular*}
+\note{Parentheses give one MCSE. The final five columns are percentages of all profiles. Wrong comprises reversals (Opposite), true benefit classified as undecided (Missed) and a true middle classification assigned to either treatment (Excess), up to rounding. Middle gives all predicted undecided classifications. Regret uses a zero threshold and classification uses $\pm.5$ month. Always 1 gives a fixed regret on the panel without estimating a difference or a three-category classification.}
+\end{table}
+
+Under partial cancellation, mean regret was .214 months with separate indices and .368 with a common index (Table \ref{tab:practical-cont}B). Using the training scans to guide the ridge penalty reduced mean absolute error by .053 months compared with direct regression but increased regret by .0135 months (MCSE .0024). With reinforcing interactions it reduced regret by .114 months (MCSE .005). Both the estimation and regularization methods vary in these comparisons.
+
+\subsection{Influence of initialization and active directional search}\label{sim:search}
+In the original slope experiments, four of 399 eligible fits were restarted. Each restart increased the penalized observed log likelihood $F$, but also increased the errors in estimating $H$ and classifying $D$ (Appendix \ref{sim:opt}). An exploratory analysis suggested that selecting among several initial fits might reduce the additional contribution of the directional search (Appendix \ref{sim:starts}).
+
+We therefore generated 1,000 samples of 245 patients under partial cancellation with the transformed slope association and an independent panel of 2,048 profiles. Setting $V=.8G_1-.6G_3$ preserved the joint distribution of the scores while placing the $45^\circ$ starting direction $81.87^\circ$ from the true survival axis. We supplied the supports and estimated both directions. We applied the search once at convergence, either following this single start or following selection among three initial fits after 11 GEM iterations (Algorithm \ref{alg:outer}, Appendix \ref{sim:active}).
+\begin{table}[htbp]\centering
+\caption{Changes in losses and fitting time under partial cancellation with the original coding. Each row averages 1,000 paired differences, with MCSEs in parentheses.}\label{tab:active}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrr}\toprule
+Added step&$H$ iMSE&Sign (pp)&Class (pp)&Regret (mo)&CPU (s)\\\midrule
+Search after one start & $-$.00654 (.00107) & $-$.945 (.142) & $-$1.114 (.171) & $-$.01065 (.00159) & .522 (.022)\\
+Search after selection & $-$.00032 (.00028) & $-$.053 (.032) & $-$.056 (.039) & $-$.00058 (.00038) & .397 (.007)\\
+Path selection alone & $-$.00652 (.00105) & $-$.930 (.141) & $-$1.107 (.170) & $-$.01047 (.00157) & 1.031 (.025)\\
+\bottomrule\end{tabular}}
+\note{Rows 1 and 3 compare with a single start without search. Row 2 compares with selection among starts before search. Sign refers to $H$ and class to $D$ at $\pm.5$ month. Regret uses a zero threshold. CPU time covers fitting only.}
+\end{table}
+
+Following a single start, the search led to 52 restarts. Averaged over all samples, including the 948 unchanged fits, the integrated mean squared error decreased by 5.9\%, from .11065 to .10411 (Table \ref{tab:active}). Per 1,000 profiles, the search corrected 15.64 classifications and introduced 4.50 errors. Selecting among three starts alone gave a similar improvement. In 47 samples the search prompted a restart only after the single start. Each procedure separately reduced classification error in all 47 and squared error in $H$ in the same 45 samples. Following selection among the three starts, the search led to five restarts. Averaged over all 1,000 paired training samples, the additional net reduction was .56 misclassifications per 1,000 baseline profiles (MCSE .39). Supplementary Figure \ref{fig:active} illustrates the contribution of proposals with negative conditional gains to seven single-start restarts.
+
+The $135^\circ$ and $-45^\circ$ starts shared an axis only $8.13^\circ$ from the true axis. In a subsequent sensitivity analysis, we replaced the two survival variables by their normalized sum and difference. The true contrasts remained unchanged, but the nearest initial axis was $36.87^\circ$ away. By iteration 11 the mean distance for the selected fit was $12.81^\circ$. Since the search grid also shifted by $5^\circ$, the differences cannot be ascribed solely to the initial distance.
+
+The absolute difference in $F$ between codings exceeded .1 in 12 samples before the search and two afterwards. Under the alternative coding, all 13 restarts increased $F$. All four losses decreased in nine samples and increased in four. Across all 1,000 paired training samples, the search following initial selection reduced misclassifications by a net average of .98 per 1,000 baseline profiles (MCSE .65). Under both codings the additional gains after initial selection were small relative to their Monte Carlo uncertainty (Appendix \ref{sim:coding}).
+
+
+\section{Tumor Response and Survival in COMPASS}\label{sec:compass}
+
+\subsection{Study population and model specification}\label{comp:fit}
+We applied the proposed methods to 245 patients with advanced pancreatic cancer in the original COMPASS DNA cohort. The first recorded regimen was FFX for 146 patients and GA for 99. Survival was measured from enrollment, with 234 deaths occurring at 196 distinct times. Treatment was not randomized. Patients receiving FFX were younger on average than those receiving GA (60.9 versus 65.9 years), and all eight patients in the BRCA2(g) category received FFX. Consequently, the adjusted comparison for this category requires extrapolation.
+
+We used the logarithm of one plus the sum of the tumor diameters as the longitudinal response. When several measurements were available on the same date, we averaged the transformed measurements for that patient. Of the 924 measurements, 184 were obtained prior to enrollment. To incorporate these observations in the random intercept and slope model, we allowed the measurement times to take negative values relative to enrollment. For 53 patients the designated baseline scan was obtained after enrollment. We could not establish the date of the first dose. For a new patient, we used only baseline clinical and genetic characteristics to estimate survival. In obtaining out-of-fold predictions, we excluded all observations on the patient from the training sample.
+
+Both submodels included age and Eastern Cooperative Oncology Group (ECOG) performance status. We allowed the treatment differences in the intercept and slope to vary affinely with the longitudinal score and fitted a cubic spline in the survival score for the static interaction. We considered whether the hazard of death was associated with the rate of change in tumor size, the current tumor size or both.
+
+For each association structure, we screened 14 standardized DNA variables. We considered absolute loadings exceeding $10^{-4}$ active and retained fits within two PS-BIC units of the minimum along the path. If an indicator for one level of a categorical variable was selected, we included the remaining nonreference indicators for that variable in the same index. Otherwise, the excluded levels would be constrained to have the same coefficient as the reference category. We retained one point for slope, three for current value and four for their combination. Following factor completion, all retained points within each association yielded the same pair of supports.
+
+\begin{table}[htbp]\centering\small
+\caption{Genetic variables selected and joint models refitted in the original COMPASS DNA cohort.}\label{tab:compass-selection}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lp{.26\linewidth}p{.26\linewidth}rr@{}}\toprule
+Association&Longitudinal index&Survival index&$\kappa_\lambda$&GIC\\\midrule
+Slope&KRAS major, other gHRD&Log variant count, mismatch repair score&0.10&4007.41\\\addlinespace
+Value&KRAS major&HRDetect&0.05&4015.19\\\addlinespace
+Value and slope&Double-strand break repair score&HRDetect&0.05&4021.77\\\bottomrule
+\end{tabular*}
+\note{Longitudinal variables are shown before factor completion. No survival variable required completion. Log variant count is the logarithm of one plus the number of deleterious variants. The gHRD categories are BRCA2(g), no gHRD and other gHRD. All three models selected ten survival basis functions. GIC was evaluated with nine quadrature nodes per random effect.}
+\end{table}
+
+We removed the directional penalties and jointly refitted the models, varying the spline dimension and roughness penalty. The model relating the slope to survival had the smallest GIC (Table \ref{tab:compass-selection}). We retained this original warm-start fit for the primary analysis and evaluated Algorithm \ref{alg:outer} separately under the same specification.
+
+\subsection{Contributions of the two genetic indices to the treatment comparison}\label{comp:terms}
+For the longitudinal index, screening selected KRAS major and other gHRD, with three additional indicators included following factor completion. The survival index combined log variant count and mismatch repair score with standardized loadings of $+.827$ and $-.562$, respectively (Supplementary Table \ref{tab:loadings}). The contribution of these two variables to the treatment comparison depends on the estimated interaction function evaluated at their combined score.
+
+There were nine distinct longitudinal scores across the four recorded KRAS subtypes (balanced, major, minor and wild type). All 40 patients with the major subtype were in the no-gHRD category and consequently had the same longitudinal score of 1.718. The largest score among the other 205 patients was .378. This separation allowed us to examine how the two indices contributed to comparisons among patients with the same estimated treatment difference in the rate of tumor growth.
+
+With GA as the reference, the estimated difference in mean slopes on the transformed measurement scale was $\widehat{\Delta m'}\{\hat W_1(g)\}\simeq .0109+.0400\hat W_1(g)$ per month. The estimated slope association was 15.997. At a common individual deviation from the treatment-specific means, we obtained
+\[
+ \hat\ell(g)=
+ \underbrace{\hat\lambda\{\hat W_2(g)\}}_{\text{static}}+
+ \underbrace{\hat\gamma_s\widehat{\Delta m'}\{\hat W_1(g)\}}_{\text{trajectory}}.
+\]
+For patients with the major subtype, the trajectory component was 1.273. Since this contribution was the same for all 40 patients, it shifted the values of the estimated log hazard ratios without changing their ordering within the group. The static comparison favored FFX for 32 patients. For 31 of these patients, inclusion of the trajectory component changed the sign of the comparison to favor GA. The average static component was $-.379$, whereas the average total conditional log hazard ratio was $+.894$ (pointwise 95\% working interval $[.095,1.693]$).
+
+For the 100 patients with the balanced subtype, both the mean static and trajectory components favored FFX ($-.484$ and $-.271$, respectively), with a mean total of $-.754$ calculated before rounding. Across the cohort the mean total conditional log hazard ratio was $-.224$. The two components had opposite signs for 127 patients. In 60 of these patients the total comparison differed in sign from the static component (Figure \ref{fig:compass-contrast}A).
+
+\fig{3}{.92}{fig:compass-contrast}{Treatment comparisons in COMPASS. In Figures \ref{fig:compass-contrast} and \ref{fig:compass-stability}, $H$ denotes the estimated total conditional log hazard ratio and $D$ the 12-month RMST difference in months. Negative $H$ and positive $D$ favor FFX. A. Circles and diamonds give mean static and total contrasts in the primary slope model. Flips count sign reversals at the same profile. Squares show mean $D$ with pointwise 95\% working intervals at fixed specification and empirical profile distribution. B. Comparisons for the same 40 major profiles across three associations and two complete out-of-fold (OOF) partitions. Time-varying $H$ is evaluated at month 12. C. Medians and 25th--75th and 10th--90th percentiles across profiles. Coincident quantiles appear as a point.}
+
+\paragraph{Differences in restricted mean survival time.}
+For each patient, we integrated the two survival curves over the common baseline distribution of the individual deviations. In our primary model, the linear tumor trajectory and slope association alone yield a constant conditional hazard ratio over time. Its direction determines which treatment has the longer restricted mean, although the amount of the difference also depends on the patient's underlying risk. The mean difference in 12-month RMST (FFX minus GA) was $+.308$ months overall, $-2.042$ months for the major subtype and $+1.275$ months for the balanced subtype. For the major subtype, the pointwise 95\% working interval for the mean was $[-3.745,-.339]$ months. When we considered the four subtype means simultaneously, the corresponding interval was $[-4.187,.104]$ months. Both calculations hold the model specification and empirical distribution of profiles fixed.
+
+\paragraph{Sensitivity to the association structure.}
+For patients with the major subtype, the mean month-12 log hazard ratio and mean RMST difference were $+.066$ and $+.012$ months with current value alone, and $-.180$ and $+.438$ months with both current value and slope (Figure \ref{fig:compass-contrast}B). Changing the association structure also changed the genetic variables selected. With current value alone, the conditional hazard at month 12 and the RMST through that month favored different treatments for 14 of 245 patients, illustrating the distinction in Proposition \ref{ti:bridge}. In a separate comparison involving two initialization strategies, adjustment for liver metastases attenuated the mean RMST difference for the major subtype under the primary specification. A reselected model yielded a small positive mean with or without adjustment (Appendix \ref{comp:sensitivity}).
+
+\subsection{Comparison of common and separate indices using the same genetic variables}\label{comp:shared}
+Using the sign of the total conditional log hazard ratio, the primary analysis favored FFX for 173 patients and GA for 72. When we required the estimated 12-month RMST difference to exceed half a month in either direction, the comparison favored FFX for 130 patients and GA for 52, with 63 remaining undecided. Among the 40 patients with the major subtype, the point estimates favored GA for 39 and FFX for one.
+
+The primary analysis used different sets of variables in the two indices. To investigate the influence of requiring a common direction when the same variables were available, we conducted a post hoc comparison using all seven variables of the primary fit in each index. Both models included the scans and a slope association. The shared model also restricted the genetic main effects, which were unrestricted in the OP and OC comparisons in Section \ref{sim:directions}. The seven-variable dual model allowed a wider choice of variables within each index than the primary model.
+\begin{table}[htbp]\centering\small
+\caption{Post hoc comparison using the same seven variables in both indices. Means are for the 40 patients with the KRAS major subtype. Classification counts are for all 245 patients.}\label{tab:shared}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+& &\multicolumn{4}{c}{KRAS major}&All patients\\\cmidrule(lr){3-6}
+Fit&GIC&Static&Trajectory&Total&Months&FFX / GA / U\\\midrule
+Primary&4007.41&$-.379$&$+1.273$&$+.894$&$-2.042$&130 / 52 / 63\\
+Shared, 8 starts&4019.48&$+.506$&$-.198$&$+.308$&$-.819$&94 / 49 / 102\\
+Dual, 4 starts&4025.00&$+.392$&$-.165$&$+.227$&$-.601$&105 / 41 / 99\\
+Dual, 6 starts&4006.39&$-.282$&$+1.205$&$+.923$&$-2.097$&144 / 61 / 40\\\bottomrule
+\end{tabular*}
+\note{The primary fit is included for comparison. Months gives the mean RMST difference. U indicates an estimate within the margin. Each search retained the eligible fit with the highest penalized observed log likelihood. The six-start search added two sparse starting values.}
+\end{table}
+
+Both the shared fit and the six-start dual fit favored GA on average for the major subtype (Table \ref{tab:shared}). However, the static component favored GA and the trajectory component favored FFX in the shared fit, with both signs reversed in the dual fit. Across the cohort, the signs of the total log hazard ratios differed for 62 patients. Of the 110 patients with different RMST classifications, 85 were undecided only in the shared model, 23 only in the dual model and two were assigned to opposite treatments.
+
+Adding two starting values to the dual search changed 138 classifications, including 19 direct reversals. The difference in GIC between the dual and shared models changed from $+5.53$ to $-13.09$ before rounding. Even two dual fits within .35 GIC units differed in 67 classifications (Appendix \ref{comp:sensitivity}). Thus, differences between the fitted models reflect both the specification of the genetic indices and the initialization of the estimation procedure.
+
+\subsection{Evidence for individual subgroup membership}\label{comp:membership}
+The preceding classifications use point estimates of the treatment differences. To assess the evidence for these assignments, we compared the working intervals with the corresponding thresholds (Figure \ref{fig:compass-stability}A). Pointwise 95\% intervals for the conditional log hazard ratio excluded zero in favor of FFX for 48 patients and GA for 23. For the RMST difference, 19 intervals lay entirely above the upper margin and nine entirely below the lower margin. None lay wholly within the margins. Consequently, 217 comparisons were unresolved, although only 63 point estimates were within the margin. With simultaneous 95\% intervals across all 245 patients, neither comparison supported assignment of any individual patient to either treatment. These working intervals are conditional on the selected specification and local solution and omit uncertainty associated with model selection.
+
+\paragraph{Variation across training samples.}
+We formed three fivefold partitions, repeating preprocessing, screening and refitting within each training set. Fourteen of the 15 slope fits were usable. Screening selected the KRAS major indicator for the longitudinal index in ten fits. In all ten, both mean comparisons favored GA among the held-out patients with the major subtype. In three of the other four folds both means favored FFX. Each fold included only seven to nine major profiles. The training samples overlapped, and other selected variables and estimates varied along with inclusion of the indicator.
+
+The first and third partitions provided complete out-of-fold predictions for the same 40 patients with the major subtype (Figure \ref{fig:compass-contrast}B). The mean conditional log hazard ratios were $+.503$ and $+.458$, and the mean RMST differences were $-1.149$ and $-1.105$ months. Despite the similarity of the two averages, the sign of the log hazard ratio changed for 12 patients. The RMST classifications differed for 19 patients, with opposite regimens favored for six and an estimate within the margin in only one analysis for the remaining 13.
+
+In a separate bootstrap analysis repeating selection over all three association structures, 17 of 20 samples yielded complete comparisons. None reproduced the primary support pair, and 14 selected at least ten survival columns following factor completion (Appendix \ref{comp:reselect}). Given the variation in model size, we next investigated how much variation remained when the supports were held fixed.
+
+\fig{4}{.96}{fig:compass-stability}{Individual classifications and reproducibility. A. The primary slope model uses zero for $-H$ and $\pm.5$ month for $D$. The remaining profiles have estimates within the margin or unresolved intervals, depending on the row. Simultaneous working intervals use Bonferroni adjustment for $-H$ and a correlated Gaussian maximum for $D$. B. Upper rows compare fits on the same resample. Pre and final refer to the fits before and after directional search. The historical comparison also changes initialization and continuation. Lower rows compare all 19,306 pairs of common eligible resamples. Direct reversals are distinguished from changes involving the undecided category (U). MCSEs use resample-level variation above and a delete-one-resample jackknife below.}
+
+\subsection{Sensitivity to the estimation procedure with fixed supports}\label{comp:optim}
+We retained the primary supports, spline basis, roughness penalty and quadrature rule. Algorithm \ref{alg:outer} changes initialization and continuation and adds a directional search at convergence. For the complete cohort, the largest gain in $F$ from the search was .069, below the restart threshold. The original warm start yielded the larger $F$. The two procedures differed in the sign of the log hazard ratio for 15 patients. All 38 differences in RMST classification involved the undecided category (Appendix \ref{comp:fixed}).
+
+To distinguish variation attributable to the estimation procedure from variation across training samples, we revisited 200 patient bootstrap samples and evaluated each fit at the same 245 profiles. The original and revised procedures yielded 199 and 198 eligible fits, respectively, with 197 in common. Since some samples informed algorithm development, we use this comparison to assess numerical sensitivity.
+
+\paragraph{Comparisons within samples.}
+Of the 198 eligible revised fits, 34 were restarted. All 34 increased $F$, although five increased GIC. In 12 of the 34 samples, the conditional and observed criteria ranked different proposals first. In nine, the proposal with the largest $F$ had a negative conditional gain. In eight of these nine, the proposal with the largest conditional gain would have fallen below the observed-gain requirement. We compared proposals from the same candidate pool without running additional paths from competing proposals.
+
+The restarts changed 1,064 RMST classifications, including 94 direct reversals. This corresponds to 31.29 changes per restart and 5.37 per eligible sample when the 164 unchanged samples were included. In comparison, the original and revised procedures differed on 58.64 classifications per sample across the 197 common samples (Figure \ref{fig:compass-stability}B). This larger comparison includes the changes in initialization and continuation.
+
+\paragraph{Comparisons between samples.}
+For each pair of bootstrap samples, we counted the patients assigned to different categories. Across 19,306 pairs, the mean number decreased from 113.77 under the original procedure to 99.47 under the revised procedure. The corresponding mean for the revised procedure before directional search was already 99.36. Using all 198 eligible revised fits, the means before and after the search were 99.21 and 99.31, respectively (paired change $+.10$, MCSE .44).
+
+Among patients with the major subtype, both average comparisons favored GA in 171 of the 197 common samples. However, each of the 40 patients was assigned to each of the three RMST categories in at least one sample.
+
+\subsection{Prediction of survival under the treatment received}\label{comp:factual}
+To assess how well a simpler regression predicted restricted survival, we regressed time survived up to month 12 on age, ECOG performance status, regimen, KRAS subtype and the treatment by subtype interaction. The earliest censoring time was 18.86 months, so restricted survival was observed for every patient.
+
+All three joint candidates were available for 686 of 735 possible out-of-fold assessments, covering all 245 patients. We averaged squared prediction errors within each patient before averaging across patients. The root mean squared error was 3.475 months for the simpler regression and 3.634 months for the joint model selected by training GIC. The paired excess was .159 months, with a patient bootstrap interval of $[.019,.294]$ at fixed predictions. Omitting the third partition reduced the excess to .050 months, with interval $[-.073,.171]$.
+
+Thus, the simpler regression predicted restricted survival under the recorded regimen more accurately on average, although the difference varied across partitions. Since we observe survival under only one treatment for each patient, these prediction errors cannot establish which method estimates the individual treatment difference more accurately. The methods also differ in several respects besides the use of tumor measurements. The matched comparisons in Table \ref{tab:sim-read}A address the contribution of the measurements under a common survival model.
+
+\section{Discussion}\label{sec:discussion}
+
+Our interest in developing the personalized joint model arose from a practical question in the COMPASS study. Repeated measurements of tumor size provide information on how a patient responds to treatment, yet this information is unavailable when the initial treatment is selected. By jointly analyzing tumor measurements and survival times from previously treated patients, we can utilize the association between the two outcomes in estimating treatment differences for a new patient with a given clinical and genetic profile.
+
+In our simulations, the inclusion of tumor measurements improved estimation even when the genetic indices had no markers in common. This finding is consistent with the role of the measurements in estimating the individual trajectories associated with survival. The comparison was made under a common survival model with known genetic directions, variance components, association coefficients and basis functions. The extent of the improvement when all these quantities must also be estimated warrants further investigation.
+
+An important consideration in using genetic information for subgroup identification is whether a common score adequately characterizes the treatment comparison. The genetic variables associated with differences in tumor growth may differ from those associated with differences in mortality for a given trajectory. Nevertheless, as illustrated in Section \ref{sec:main-2-3}, a single score may suffice to identify patients whose benefit exceeds a threshold. In the simulation settings with reinforcing and partially offsetting interactions, the correlation between the indices was identical. The use of separate indices yielded a considerably greater reduction in sign errors when the contributions partially offset one another. Following screening, the improvement in estimating the direction of the comparison in this setting was accompanied by greater error in estimating its absolute magnitude. When the true directions coincided, estimating an additional direction reduced precision.
+
+The choice of variables available for joint estimation also influenced the results. In 90 of the 92 paired OP samples in which the exact supports were selected only at the larger sample size, the correct pair was absent from the screening path at the smaller size. In these samples, changing the criterion for choosing among the available candidates could not have recovered the correct pair. In our limited comparison of alternative specifications on fixed selected supports, GIC selection yielded no consistent improvement in estimating treatment differences.
+
+Estimation of a genetic index and its interaction function presents a further computational difficulty. Re-estimating the function at candidate directions improved classification by approximately 11 profiles per 1,000 following a single unfavorable start. After selection among three initial fits, the additional reduction was less than one per 1,000 under either coding, with MCSEs of similar magnitude to the reductions. The search also reduced discrepancies in the fitted objectives between codings. In COMPASS, requiring a positive conditional gain would have excluded the selected proposal in nine of the 34 bootstrap restarts. The spline basis and penalty differed from those in the simulations, and the influence of these restarts on estimation accuracy in COMPASS remains unknown. The strong consistency result for the sieve estimator does not resolve the uncertainty associated with local solutions.
+
+The analysis of the KRAS major subtype illustrates how accounting for treatment differences in tumor growth can influence the survival comparison. In the primary fit, the trajectory component was identical for all 40 patients. Its inclusion reversed the direction of the conditional comparison for 31 patients without changing their ordering. When the same seven variables were available to both indices, the shared and six-start dual fits both favored GA on average in this group. However, the signs of both components differed between the two fits. This sensitivity limits the biological interpretation of the individual components.
+
+The choice of measure of treatment benefit is also important. Even with a constant conditional hazard ratio, patients with the same relative benefit may differ in the expected number of months gained. When the hazard ratio varies over time, a lower hazard at the end of follow-up may be associated with a shorter restricted mean through that time. In the COMPASS analysis incorporating current tumor size alone, the two comparisons favored different regimens for 14 patients. The weighting representation in Section \ref{sec:main-survival-targets} helps explain these differences by relating survival over the entire period to the timing of the relative advantage.
+
+For the major subtype, the average differences in RMST from two complete cross-validation analyses were within .05 month of one another. Nevertheless, at the exploratory half-month margin, the analyses favored opposite regimens for six patients and differed in whether the estimate was within the margin for another 13. In the primary analysis, simultaneous working intervals did not support assignment of any individual patient to either regimen. Additionally, a simpler regression incorporating a treatment by KRAS interaction predicted restricted survival under the recorded regimen more accurately on average. The individual differences between alternative treatment outcomes could not be observed, precluding a direct comparison of their estimation errors.
+
+Finally, treatment assignment in COMPASS was observational, with limited overlap for some genetic profiles. The recorded regimen and timing of tumor assessments were insufficient to establish which genomic results were available when treatment was selected. A prospective evaluation would require a clinically justified margin, a clearly defined time of treatment selection and information on eligibility, the intended regimen and the molecular results available at that time. Collecting this information for all eligible patients, including those who die before receiving the first dose, would help align the survival comparison with the clinical decision that motivated our study.
+
+
+\phantomsection\label{sec:references}\addcontentsline{toc}{section}{References}\begin{thebibliography}{99}\small
+\bibitem{AudibertTsybakov2007} Audibert, J.-Y., and Tsybakov, A. B. (2007). Fast learning rates for plug-in classifiers. The Annals of Statistics, 35, 608–633. \url{https://doi.org/10.1214/009053606000001217}.
+\bibitem{Aung2018} Aung, K. L., Fischer, S. E., Denroche, R. E., et al. (2018). Genomics-driven precision medicine for advanced pancreatic cancer: Early results from the COMPASS trial. Clinical Cancer Research, 24, 1344–1354. \url{https://doi.org/10.1158/1078-0432.CCR-17-2994}.
+\bibitem{Balan2020} Balan, T. A., and Putter, H. (2020). A tutorial on frailty models. Statistical Methods in Medical Research, 29, 3424–3454. \url{https://doi.org/10.1177/0962280220921889}.
+\bibitem{Berk2013} Berk, R., Brown, L., Buja, A., Zhang, K., and Zhao, L. (2013). Valid post-selection inference. The Annals of Statistics, 41, 802–837. \url{https://doi.org/10.1214/12-AOS1077}.
+\bibitem{BolteSabachTeboulle2014} Bolte, J., Sabach, S. and Teboulle, M. (2014). Proximal alternating linearized minimization for nonconvex and nonsmooth problems. Mathematical Programming 146, 459–494. \url{https://doi.org/10.1007/s10107-013-0701-9}.
+\bibitem{Burdon2024} Burdon, A. J., Baird, R. D., and Jaki, T. (2024). Adaptive enrichment trial designs using joint modelling of longitudinal and time-to-event data. Statistical Methods in Medical Research, 33, 2098–2114. \url{https://doi.org/10.1177/09622802241287711}.
+\bibitem{Chen2007} Chen, X. (2007). Large sample sieve estimation of semi-nonparametric models. In Handbook of Econometrics, Vol. 6B, Chapter 76, 5549–5632. Elsevier. \url{https://doi.org/10.1016/S1573-4412(07)06076-X}.
+\bibitem{CizekSadikoglu2022} Čížek, P. and Sadıkoğlu, S. (2022). Misclassification-robust semiparametric estimation of single-index binary-choice models. The Econometrics Journal 25(2), 433–454. \url{https://doi.org/10.1093/ectj/utac005}.
+\bibitem{Hernan2010} Hernán, M. A. (2010). The hazards of hazard ratios. Epidemiology, 21, 13–15. \url{https://doi.org/10.1097/EDE.0b013e3181c1ea43}.
+\bibitem{Horiuchi2008} Horiuchi, S., Wilmoth, J. R., and Pletcher, S. D. (2008). A decomposition method based on a model of continuous change. Demography, 45, 785–801. \url{https://doi.org/10.1353/dem.0.0033}.
+\bibitem{JMbayes2Forms} Rizopoulos, D. and the JMbayes2 contributors. Univariate and Multivariate Joint Models, subsection “Functional forms”. Official JMbayes2 documentation, accessed December 28, 2026. \url{https://drizopoulos.github.io/JMbayes2/articles/JMbayes2.html}.
+\bibitem{Kang2022} Kang, H., Lee, Y., Cai, T. T., and Small, D. S. (2022). Two robust tools for inference about causal effects with invalid instruments. Biometrics, 78, 24–34. \url{https://doi.org/10.1111/biom.13415}.
+\bibitem{KonishiKitagawa1996} Konishi, S., and Kitagawa, G. (1996). Generalised information criteria in model selection. Biometrika, 83, 875–890. \url{https://doi.org/10.1093/biomet/83.4.875}.
+\bibitem{Liu2024} Liu, W., Zhang, Z., Hu, Z., Xu, P., and Cohen, C. J. (2024). A pseudo-response approach to constructing confidence intervals for the subset of patients expected to benefit from a new treatment. Journal of the Royal Statistical Society, Series C, 73, 522–539. \url{https://doi.org/10.1093/jrsssc/qlad108}.
+\bibitem{Louis1982} Louis, T. A. (1982). Finding the observed information matrix when using the EM algorithm. Journal of the Royal Statistical Society, Series B, 44, 226–233. \url{https://doi.org/10.1111/j.2517-6161.1982.tb01203.x}.
+\bibitem{Lu2011} Lu, X., and Tsiatis, A. A. (2011). Semiparametric estimation of treatment effect with time-lagged response in the presence of informative censoring. Lifetime Data Analysis, 17, 566–593. \url{https://doi.org/10.1007/s10985-011-9199-8}.
+\bibitem{McCall1996} McCall, B. P. (1996). The identifiability of the mixed proportional hazards model with time-varying coefficients. Econometric Theory, 12, 733–738. \url{https://doi.org/10.1017/S0266466600007015}.
+\bibitem{Ngo2020} Ngo, D., Baumgartner, R., Mt-Isa, S., Feng, D., Chen, J., and Schnell, P. (2020). Bayesian credible subgroup identification for treatment effectiveness in time-to-event data. PLOS ONE, 15(2), e0229336. \url{https://doi.org/10.1371/journal.pone.0229336}.
+\bibitem{Oudenhoven2020} van Oudenhoven, F. M., Swinkels, S. H. N., Ibrahim, J. G., and Rizopoulos, D. (2020). A marginal estimate for the overall treatment effect on a survival outcome within the joint modeling framework. Statistics in Medicine, 39, 4120–4132. \url{https://doi.org/10.1002/sim.8713}.
+\bibitem{Parast2014} Parast, L., Tian, L., and Cai, T. (2014). Landmark estimation of survival and treatment effect in a randomized clinical trial. Journal of the American Statistical Association, 109, 384–394. \url{https://doi.org/10.1080/01621459.2013.842488}.
+\bibitem{Park2020} Park, H., Petkova, E., Tarpey, T., and Ogden, R. T. (2020). A single-index model with multiple-links. Journal of Statistical Planning and Inference, 205, 115–128. \url{https://doi.org/10.1016/j.jspi.2019.05.008}.
+\bibitem{Qiao2020} Qiao, W. (2020). Asymptotics and optimal bandwidth for nonparametric estimation of density level sets. Electronic Journal of Statistics, 14, 302–344. \url{https://doi.org/10.1214/19-EJS1668}.
+\bibitem{RoystonParmar2013} Royston, P., and Parmar, M. K. B. (2013). Restricted mean survival time: An alternative to the hazard ratio for the design and analysis of randomized trials with a time-to-event outcome. BMC Medical Research Methodology, 13, 152. \url{https://doi.org/10.1186/1471-2288-13-152}.
+\bibitem{Schnell2016} Schnell, P. M., Tang, Q., Offen, W. W., and Carlin, B. P. (2016). A Bayesian credible subgroups approach to identifying patient subgroups with positive treatment effects. Biometrics, 72, 1026–1036. \url{https://doi.org/10.1111/biom.12522}.
+\bibitem{Schnell2020} Schnell, P. M., Fiecas, M., and Carlin, B. P. (2020). credsubs: Multiplicity-adjusted subset identification. Journal of Statistical Software, 94(7), 1–22. \url{https://doi.org/10.18637/jss.v094.i07}.
+\bibitem{Schnell2021} Schnell, P. M. (2021). Monte Carlo approaches to frequentist multiplicity-adjusted benefiting subgroup identification. Statistical Methods in Medical Research, 30, 1026–1041. \url{https://doi.org/10.1177/0962280220973705}.
+\bibitem{Vaupel2003} Vaupel, J. W., and Canudas-Romo, V. (2003). Decomposing change in life expectancy: a bouquet of formulas in honor of Nathan Keyfitz’s 90th birthday. Demography, 40, 201–216. \url{https://doi.org/10.1353/dem.2003.0018}.
+\bibitem{Voigtlaender2021} Voigtlaender, F. (2021). A general version of Price’s theorem: A tool for bounding the expectation of nonlinear functions of Gaussian random vectors. Journal of Theoretical Probability, 34, 1474–1485. \url{https://doi.org/10.1007/s10959-020-01017-w}.
+\bibitem{Wedin1972} Wedin, P.-Å. (1972). Perturbation bounds in connection with singular value decomposition. BIT, 12, 99–111. \url{https://doi.org/10.1007/BF01932678}.
+\bibitem{ZengCai2005} Zeng, D. and Cai, J. (2005). Asymptotic results for maximum likelihood estimators in joint analysis of repeated measurements and survival time. The Annals of Statistics 33(5), 2132–2163. \url{https://doi.org/10.1214/009053605000000480}.
+\bibitem{ZhangLiu2005} Zhang, J., and Liu, Y. (2005). SVM decision boundary based discriminative subspace induction. Pattern Recognition, 38, 1746–1758. \url{https://doi.org/10.1016/j.patcog.2005.01.016}.
+\bibitem{Zhao2022} Zhao, Q., Small, D. S., and Ertefaie, A. (2022). Selective inference for effect modification via the lasso. Journal of the Royal Statistical Society, Series B, 84, 382–413. \url{https://doi.org/10.1111/rssb.12483}.
+\end{thebibliography}

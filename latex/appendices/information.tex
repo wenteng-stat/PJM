@@ -801,7 +801,7 @@ At an interior stationary point in the free coordinates, \(\sum_i\psi_i=0\), so 
 \]
 The two factors of \(1/n\) cancel in the trace. Subtracting the same penalty gradient divided by \(n\) from every row leaves the centered matrix unchanged even away from stationarity. We center the observed likelihood scores directly and assess convergence separately.
 
-For PJM we use the full \(A_n\) in \eqref{eq:working}, including the association and covariance parameters, both tangent blocks, all baseline log jumps, the other free coordinates and every cross block. The general penalty contributes \(P_\tau\) and \(P_\lambda\). With an affine longitudinal interaction, only the \(\xi\) block receives a penalty, \(\kappa_\lambda R_\lambda\) for binary treatment. If \(A_n=R^\top R\) with \(R\) upper triangular, cyclic permutation under the trace gives
+For PJM we use the full matrix \(A_n=I_o+P\) whose inverse appears in \eqref{eq:working}, including the association and covariance parameters, both tangent blocks, all baseline log jumps, the other free coordinates and every cross block. The general penalty contributes \(P_\tau\) and \(P_\lambda\). With an affine longitudinal interaction, only the \(\xi\) block receives a penalty, \(\kappa_\lambda R_\lambda\) for binary treatment. If \(A_n=R^\top R\) with \(R\) upper triangular, cyclic permutation under the trace gives
 \begin{equation}
  p_{\rm GIC}=\norm{R^{-\top}U_c^\top}_F^2 .
  \label{eq:gic-cholesky}

@@ -54,8 +54,8 @@ All 800 paths across OP and OC and all 400 in ON yielded predictions. Re-evaluat
 With true supports at the working knots, we used cold and zero-function starts. One cold start in OP failed, but the other converged. Screening increased sign errors relative to these fits by 4.86 points in OP and 7.54 in OC (MCSEs .33 and .46). Initialization also differed between fits.
 
 \clearpage
-\subsection{Separating errors in sign and magnitude}\label{sim:anatomy}
-Why did the reduction in sign errors after screening in OC have so little effect on mean squared error? In a post hoc analysis we decomposed the original time-averaged squared error using the same fitted curves, profiles and complete pairs. For real numbers \(h,\widehat h\),
+\subsection{Contributions of different types of error}\label{sim:anatomy}
+After variable screening in OC, the estimated sign of the log hazard ratio was more often correct with two indices, although the mean squared error was similar for the two models. To examine this finding, we decomposed the time-averaged squared error in a post hoc analysis of the same fitted curves, profiles and complete pairs. For real numbers \(h,\widehat h\),
 \begin{equation}\label{eq:sim-decomp}
 (\widehat h-h)^2=(|\widehat h|-|h|)^2+4(-\widehat h h)_+ .
 \end{equation}
@@ -71,6 +71,9 @@ To integrate the two terms of \eqref{eq:sim-decomp} separately, we split the int
 \input{appendices/sim_decomposition}
 
 With the relevant variables supplied in OC, the reduction in the opposite-sign term accounted for almost all the reduction in squared error. After screening, that gain was smaller and the absolute sizes were less accurately estimated. The two changes nearly cancelled. The unweighted sign-error rate in Figure~\ref{fig:sim-dir}B refers to month 12 alone. Its change need not follow either integrated component. In screened OP, for example, the sign-error rate fell at month 12 while the integrated opposite-sign term changed little.
+
+\paragraph{Classification based on restricted mean survival.}
+In screened OC, the estimated RMST difference was within the half-month margin when the true difference was outside it for 31.20\% of all profiles under the shared model and 16.89\% under the dual model. The corresponding percentages for assignments to the opposite treatment were 12.84\% and 9.41\%. When the true difference was within the margin, an assignment to either treatment was incorrect. Such assignments accounted for 18.96\% and 22.86\% of all profiles, respectively. The paired changes are given in Table~\ref{tab:sim-changes}.
 
 \clearpage
 \subsection{Screening in nested samples}\label{sim:nested}

@@ -1,4 +1,4 @@
-\subsection{When can a reading change classification?}\label{ti:learn}
+\subsection{Information from longitudinal measurements and its effect on classification}\label{ti:learn}
 We compare the records M and J of Appendix~\ref{ti:id}. The analysis is conditional on a common, correctly specified experiment. The original joint fit, a smaller joint fit with a shared genetic direction and an ordinary clinical regression need not have the same attainable survival laws. A comparison of their performance reflects differences in the models as well as in the available measurements.
 
 \paragraph{Target-specific information.}
@@ -28,7 +28,7 @@ Let \(x\) be uniform on \([-1,1]\), with equal randomization \(a=0,1\). Measure 
 The death rate is \(\lambda_v\). If alive at .25, a patient has one reading
 \(Y^*=m_a(x)+v+e\), \(e\sim N(0,.4^2)\) independent, with unknown affine \(m_a\) in each arm. This is a random-intercept submodel with known loading and variances. Absorb the common intercept into the baseline rate, subtract the reference mean slope from the static prognostic coefficient, and take static interaction \(-(\theta_0+\theta_1x)-(m_1-m_0)\). Then \(D_\ell(t)=\theta_0+\theta_1 x\) at every time. The observed clock is determined by the event record. M estimates the same \((\beta,\theta_0,\theta_1)\) without estimating the separate shifts. The survival probability at one year is strictly decreasing in \(\eta\), with strictly negative derivative. Full design rank identifies these three parameters and gives positive information.
 
-Does the reading still supply information if we have to estimate its mean? Given M with observed time \(t\) and death indicator \(d\), the posterior density of \(v\) is proportional to \(\lambda_v^d e^{-t\lambda_v}\) times its normal density. The conditional derivative of \(\E(Y^*\mid M)\) with respect to \(\eta\) at fixed \(m_a\) is
+We now allow for estimation of the mean of the additional measurement. Given M with observed time \(t\) and death indicator \(d\), the posterior density of \(v\) is proportional to \(\lambda_v^d e^{-t\lambda_v}\) times its normal density. The conditional derivative of \(\E(Y^*\mid M)\) with respect to \(\eta\) at fixed \(m_a\) is
 \[
  D_t=\Cov(v,d-t\lambda_v\mid M)=-t\Cov(v,\lambda_v\mid M).
 \]

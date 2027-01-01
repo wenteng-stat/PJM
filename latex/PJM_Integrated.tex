@@ -1,0 +1,138 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage[T1,OT1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools,booktabs,tabularx,longtable,array,microtype,enumitem,xcolor}
+\colorlet{ink}{black}
+\colorlet{linkink}{black}
+\usepackage[space,noadjust]{cite}
+\usepackage[pdfdisplaydoctitle=true,bookmarksopen=true,bookmarksopenlevel=0,hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\navitem}[2]{\hyperref[#1]{#2}}
+\newcommand{\navsep}{\enspace\textperiodcentered\enspace}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\soft}{soft}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\Lip}{Lip}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Pn}{\mathbb P_n}
+\newcommand{\pto}{\xrightarrow{p}}
+\newcommand{\proofstep}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\emergencystretch}{3em}
+\setcounter{tocdepth}{2}
+\allowdisplaybreaks[1]
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\vecop}{\operatorname{vec}}
+\newcommand{\vech}{\operatorname{vech}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\asto}{\xrightarrow{\mathrm{a.s.}}}
+\newcommand{\D}{\mathsf D}
+\newcommand{\work}{\mathrm{work}}
+% Shared notation across the model, computation, proofs and inference
+\newcommand{\trdiff}{\mathcal{T}}
+\newcommand{\basehaz}{h_{\mathrm b}}
+\newcommand{\design}{\mathsf{A}}
+
+\clubpenalty=6000
+\widowpenalty=6000
+
+\hypersetup{bookmarksnumbered=true,pdftitle={A Personalized Joint Model with Two Genetic Indices for Tumor Response and Survival}}
+\newcounter{algorithm}
+\title{A Personalized Joint Model with Two Genetic Indices\\for Tumor Response and Survival}
+\newcommand{\pjmauthors}{Wen Teng, Laurent Briollais, and Bingshu E. Chen}
+\newcommand{\pjmemail}{laurent@lunenfeld.ca}
+\author{\pjmauthors}
+\date{}
+
+
+\begin{document}
+% Edit the article and its shared bibliography in PJM_Master_Revised.tex.
+\input{PJM_Master_Revised}
+\clearpage
+% Keep the original appendix settings and reading order.
+\linespread{1}\selectfont
+\renewcommand{\encodingdefault}{T1}
+\renewcommand{\rmdefault}{lmr}
+\renewcommand{\sfdefault}{lmss}
+\renewcommand{\ttdefault}{lmtt}
+\normalfont
+\captionsetup{font=small,labelfont=bf,format=plain,justification=raggedright,singlelinecheck=false,skip=6pt}
+\renewcommand{\topfraction}{.7}
+\renewcommand{\bottomfraction}{.3}
+\renewcommand{\textfraction}{.2}
+\renewcommand{\floatpagefraction}{.5}
+\setcounter{topnumber}{2}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{0pt plus .4pt}
+\clubpenalty=6000
+\widowpenalty=6000
+\displaywidowpenalty=6000
+\setlist[enumerate]{itemsep=3pt,topsep=5pt,parsep=2pt}
+\allowdisplaybreaks[1]
+\raggedbottom
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {2.5ex \@plus 0.7ex \@minus .2ex}{0.6ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\appendix
+\hypertarget{suppstart}{}
+\phantomsection
+\pdfbookmark[0]{Supplementary Material}{supplement}
+\input{appendices/contents}
+\clearpage
+
+\input{appendices/estimation}
+\clearpage
+\input{appendices/projection}
+\clearpage
+\input{appendices/information}
+\clearpage
+\input{appendices/consistency}
+\clearpage
+\input{appendices/structure}
+\input{appendices/identification}
+\input{appendices/boundary}
+\clearpage
+\input{appendices/survival}
+\input{appendices/time_weights}
+\clearpage
+\input{appendices/profile_inference}
+\input{appendices/auxiliary_information}
+\input{appendices/list_comparison}
+\clearpage
+\input{appendices/search}
+\clearpage
+\input{appendices/compass}
+\clearpage
+\input{appendices/fixed_inference}
+\clearpage
+\input{appendices/simulation_details}
+\end{document}

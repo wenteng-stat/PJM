@@ -1,14 +1,14 @@
 \clearpage
-\subsection{Would an equivalent feature coding change the fit?}\label{sim:coding}
+\subsection{Sensitivity to equivalent coding of the genetic variables}\label{sim:coding}
 
-After reviewing the results in Appendix~\ref{sim:active}, we reused all 1,000 training samples and 2,048 test profiles. We recoded the two survival features as \(Z_\pm=(G_1\pm G_3)/\sqrt{2}\), so that
+In a sensitivity analysis conducted after the comparison in Appendix~\ref{sim:active}, we used the same 1,000 training samples and 2,048 test profiles. We recoded the two survival features as \(Z_\pm=(G_1\pm G_3)/\sqrt{2}\), so that
 \[
  V=.8G_1-.6G_3=(.2Z_+ +1.4Z_-)/\sqrt{2}.
 \]
 With fixed supports and no directional penalty, the transformation preserves \(F\) at corresponding parameters and all true treatment contrasts. The three starts in Algorithm~\ref{alg:outer} now point along \(G_1,-G_3,G_3\), respectively. The coarse \(10^\circ\) search grid also shifts by \(5^\circ\) in the original plane, so this comparison cannot isolate the effect of starting distance.
 
-\paragraph{Initial competition.}
-By sweep 11 the leader was closer to the truth than the nearest start (\(36.87^\circ\)) in 956 samples. Its mean distance was \(12.81^\circ\). At convergence before search, the original and new codings gave mean distances of \(12.83^\circ\) and \(13.04^\circ\), respectively.
+\paragraph{Selection of the initial fit.}
+After 11 iterations, the selected direction was closer to the true axis than the nearest starting direction (\(36.87^\circ\)) in 956 samples. Its mean distance from the true axis was \(12.81^\circ\). At convergence, before the directional search, the mean distances for the original and alternative codings were \(12.83^\circ\) and \(13.04^\circ\), respectively.
 
 \input{appendices/coding_table}
 
