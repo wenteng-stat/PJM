@@ -1,0 +1,159 @@
+\section{Simulation methods and additional results}\label{app:simdesign}
+
+\subsection{Pairing, prediction and numerical checks}\label{sim:pairing}
+Except for the search experiment in Appendix~\ref{sim:active} and its recoding, we used the L'Ecuyer--CMRG generator with seed 131226031, normal inversion and rejection sampling for discrete draws. Streams 1 through 500 generated independent training samples. Stream 501 produced the 2,048 test profiles. The following two blocks of 500 streams supplied the Gaussian draws for intervals at \(n=245\) and 500. In each training stream we generated 500 rows of \(Y,G_1,\ldots,G_{14}\) by column, then treatment, two normal innovations, a unit exponential for death, an exponential censoring time and nine normal errors in scheduled visit order. Smaller samples used the first 245 rows. The interval study used OP. We reused the original draws for the additional screening and imaging experiments. Results with the same training identifiers in these experiments are therefore paired. The tuning comparison used the first 40 training samples. No evaluation profile entered fitting, tuning or numerical selection.
+
+\paragraph{Survival calculations.}
+Conditional on \(b\) and the baseline variables, write the hazard as \(\exp(a+qt)\). Its cumulative hazard is \(\exp(a)\{\exp(qt)-1\}/q\), with limit \(t\exp(a)\) at \(q=0\). We inverted this function to generate the death time and determined which scheduled visits we would observe in each setting. For the slope-only variant we transformed the mean and covariance by the same map as \((b_0,b_1)\mapsto(b_0,b_1^*)\).
+
+We evaluated true arm-specific restricted means with 31 Gauss--Hermite nodes per latent coordinate and 64 Gauss--Legendre nodes in time. An independent implementation at orders 45 and 128 differed by less than \(1.1\times10^{-13}\) months in either arm and by less than \(6\times10^{-15}\) in survival probability at months 6 and 12 across the six original settings. For A1 and the four disjoint-marker settings, the corresponding restricted means agreed to within \(10^{-12}\) month, using exact time integration in the slope-only checks. For fitted models with an unspecified baseline hazard we integrated the fitted step survival curve exactly in time and used 15 nodes per coordinate under the fitted prior. Checks with 21 nodes for the first 25 samples yielded no changes in the half-month classifications. The largest absolute change in \(D\) was below \(2.2\times10^{-6}\) months. These checks vary the quadrature used for prediction while keeping the fitted parameters fixed.
+
+\paragraph{Eligibility.}
+An ordinary path allowed 500 E-steps. Screening and refitting used outer tolerances .001 and .0001. The final proximal gradient residuals had to be below .001 and .02 for the longitudinal and survival directions, respectively, and below .001 for the shared direction with combined gradient. We required finite parameters and objective, positive error variance and hazard jumps, a positive definite latent covariance and full treated spline rank. Within a specification we kept the largest eligible penalized observed likelihood \(F\). Only comparable screening scores could enter a ranking.
+
+\paragraph{Precision.}
+For replication \(r\), let \(L_r\) be a loss averaged over the test profiles or a linear combination of such losses in that replication. We give complete replications equal weight. For \(R\ge2\), the MCSE of \(\bar L\) is \(\{\sum_r(L_r-\bar L)^2/[R(R-1)]\}^{1/2}\). It measures variation across training samples conditional on the common test panel. The pointwise and simultaneous intervals below quantify uncertainty within a fit.
+
+\clearpage
+\subsection{Intervals at fixed scores and profiles}\label{sim:fixed}
+For the OP interval study we supplied the longitudinal support \(\{1,2\}\), survival support \(\{1,3\}\) and true knots. We used the first coordinate of each estimated loading vector to determine its orientation, transforming coefficients and reflecting the fitted curves as needed. We used a cold start and a second start that set only the initial static treatment function to zero. Ties favored the former. All 2,000 primary starts were eligible. Repeating both starts with nine nodes per coordinate for the first 25 samples at each size did not change the month-12 signs or half-month classes. These 100 starts did not replace primary fits.
+
+The full working information included penalty curvature, sphere tangents, log hazard jumps and their cross blocks. We used total information without rescaling by sample size or adding a ridge. For \(D\) the gradient is the difference of the arm gradients. Derivatives were checked by finite differences. For simultaneous intervals we used the maximum absolute standardized value across three contrasts in 50,000 correlated Gaussian draws per fit. In addition to \(g_a\) we used \(g_b=(1,0,1,0,\ldots,0)\) and \(g_c=-g_b\), all at \(Y=0\). All 500 samples at each size supplied point estimates and intervals.
+
+\input{appendices/sim_fixed}
+
+At the smaller size, the angle error for the survival direction had empirical standard deviation .281 radians, compared with a mean local tangent standard error of .218. The corresponding values were .176 and .159 at the larger size. The intervals for the two coordinates of the survival direction both missed their true values in 40 and 30 samples, respectively. Coverage for a treatment contrast can differ appreciably from coverage for the loadings used to estimate it.
+
+\clearpage
+\subsection{Comparing the restrictions on the directions}\label{sim:paired}
+The structural comparison used the two starting rules in Appendix~\ref{sim:fixed} in both models. With nine unrestricted coefficients for the genetic main effects, the parameter spaces in OP and OC differ only in the interaction restrictions. T uses the standard index parameterization throughout. Its comparison includes the main-effect restrictions. The true direction and the spline breakpoints also differ from those in OP.
+
+The shared fit reached the iteration limit from both starts for OC sample 151. Of 2,640 starts including the diagnostics, 2,638 were eligible. The four-way comparison in Table~\ref{tab:sim-pair} uses 199 samples. The OP sign-error difference on those samples is \(-2.3494\) percentage points. The OP row includes all 200 eligible pairs and gives \(-2.3379\). Thus subtracting the two displayed rows would compare estimates based on different sets of samples.
+
+\input{appendices/sim_paired}
+
+\paragraph{Additional starts.}
+In the first 40 samples we added one start per model. We embedded the shared fit in the dual model, checking equality of \(F\), and started the shared model at a normalized alternating-sign vector with the cold initial functions. We kept the primary fits fixed. In these 40 samples the expanded fits showed no instance where the nested shared objective exceeded the dual objective by more than .1.
+
+Elsewhere, the shared objective exceeded the dual objective by more than .1 for OP sample 42 and OC samples 100, 111 and 196. The largest gap was 1.421. As a post hoc check, we allowed each of the four affected sign-error differences to vary from \(-1\) to \(1\) and the missing shared error in OC to range from 0 to 1. Taking the extremes with the appropriate signs over 200 samples gave \([-12.535,-8.035]\) percentage points for OC minus OP. This calculation addresses only the identified cases. It cannot rule out local optima elsewhere.
+
+\clearpage
+\subsection{Feature screening and refitting}\label{sim:screen}
+For separate directions we crossed longitudinal penalties \(\{5,15,40\}\) with survival penalties \(\{2.5,10,15,40\}\). For the shared direction we used total penalties
+\[
+  2.5,\ 5,\ 7.5,\ 10,\ 15,\ 17.5,\ 20,\ 25,\ 30,\ 40,\ 55,\ 80 .
+\]
+The two grids have the same number of points, although they need not impose the same degree of regularization. We completed all cold starts first. At each grid point we reranked distinct eligible cold solutions from the other points at the target penalty and used the leading solution as a warm start. Ties favored the earlier source and ultimately the cold fit at the target.
+
+We counted absolute loadings above \(10^{-4}\) as active. With active counts \(s_L,s_S\) for separate directions or \(s\) for one direction, the varying part of the degrees of freedom in \eqref{eq:psbic} was \(s_L+s_S-2\) or \(s-1\). We evaluated the unpenalized log likelihood at each penalized estimate, removed duplicate supports and broke exact ties by increasing longitudinal then survival penalty or increasing shared penalty. On the leading support we removed the directional penalties and used the cold and screening starts, favoring the latter in a tie. The primary analysis required all 12 screening points and a valid refit.
+
+\input{appendices/sim_support}
+
+All 800 paths across OP and OC and all 400 in ON yielded predictions. Re-evaluating feasible solutions at each target penalty found gaps in \(F\) above .1 on 28, 30 and 39 dual paths in OP, OC and ON and on 3, 2 and 1 shared paths. In the first 40 samples per setting, we tried one more start at the largest such gap on each affected path. The leading support changed in 3 of 10 checks in OP, 1 of 9 in OC and none of 12 in ON. We retained the original rankings and refits.
+
+With true supports at the working knots, we used cold and zero-function starts. One cold start in OP failed, but the other converged. Screening increased sign errors relative to these fits by 4.86 points in OP and 7.54 in OC (MCSEs .33 and .46). Initialization also differed between fits.
+
+\clearpage
+\subsection{Separating errors in sign and magnitude}\label{sim:anatomy}
+Why did the reduction in sign errors after screening in OC have so little effect on mean squared error? In a post hoc analysis we decomposed the original time-averaged squared error using the same fitted curves, profiles and complete pairs. For real numbers \(h,\widehat h\),
+\begin{equation}\label{eq:sim-decomp}
+(\widehat h-h)^2=(|\widehat h|-|h|)^2+4(-\widehat h h)_+ .
+\end{equation}
+The first term compares absolute sizes even when signs disagree. The second is zero for matching signs and at a tie. For opposite signs it gives more weight to pairs of large absolute values. A wrong sign close to a zero of either curve can contribute little to this term.
+
+For the models evaluated on the hazard scale, \(e(t)=\widehat H_t-H_t\) is affine in \(t\). Its integrated loss at a profile is
+\[
+ \frac{1}{12}\int_0^{12} e(t)^2\,dt
+   =e(6)^2+\tfrac13\{e(12)-e(6)\}^2 .
+\]
+To integrate the two terms of \eqref{eq:sim-decomp} separately, we split the interval at any interior zeros of \(H_t\) and \(\widehat H_t\). Each term is quadratic or zero on each resulting segment. For affine functions \(u,v\), the average of \(uv\) on a segment of length \(w\) centered at \(m\) is \(u(m)v(m)+w^2 u'v'/12\). We used this identity and checked that the two integrals summed to the original loss at every profile.
+
+\input{appendices/sim_decomposition}
+
+With the relevant variables supplied in OC, the reduction in the opposite-sign term accounted for almost all the reduction in squared error. After screening, that gain was smaller and the absolute sizes were less accurately estimated. The two changes nearly cancelled. The unweighted sign-error rate in Figure~\ref{fig:sim-dir}B refers to month 12 alone. Its change need not follow either integrated component. In screened OP, for example, the sign-error rate fell at month 12 while the integrated opposite-sign term changed little.
+
+\clearpage
+\subsection{Screening in nested samples}\label{sim:nested}
+We repeated the dual screen in OP using all 500 patients in each of the 200 training samples. The comparison at \(n=245\) uses the first 245 patients from the same sample and the screening results in Appendix~\ref{sim:screen}. At \(n=500\) we multiplied both \(L_1\) weights by \(\sqrt{500/245}\) at each of the 12 grid points and used \(\log(500)\) in PS-BIC. We retained the \(10^{-4}\) threshold for active loadings. All paths were complete. We stopped before refitting at the larger size.
+
+\input{appendices/sim_nested}
+
+\paragraph{Availability and ranking.}
+At \(n=500\), 83 paths lacked an exact candidate and 16 had one below first place. The selected supports became exactly correct in 92 pairs and ceased to be correct in seven (Table~\ref{tab:sim-nested}B). Only 15 pairs had an exact candidate at both sizes. Among these 15 it ranked first in 13 smaller and 11 larger samples. These counts give little information on how ranking changes when the correct supports are available at both sizes.
+
+\paragraph{Extra and omitted variables.}
+At \(n=500\), all 200 paths contained both true supports if extra variables were allowed. The selected pair omitted at least one survival variable in 55 samples. In 44 others it included all relevant variables along with extra ones. These two groups account for the same 99 unsuccessful selections, now classified by which variables were included. Summed over the two indices, mean numbers of extra and omitted variables fell by .880 and .605 (paired MCSEs .124 and .052). Of eight paths with an objective gap above .1, four fell in the first 40 samples. An additional start in each of these four left the selected supports unchanged.
+
+\clearpage
+\subsection{Class changes, empty groups and reproducibility}\label{sim:groups}
+For a given profile we distinguished a fitted value in the closed middle interval from an inconclusive interval estimate or a technical failure. We used point estimates for all classifications in this comparison. We averaged each side's predictive value only over samples assigning at least one profile to that side. Sensitivity is undefined for the true treatment 0 group in ON. Between-sample disagreement averages over distinct pairs of training samples. We deleted one training sample at a time for its jackknife standard error.
+
+\input{appendices/sim_sides}
+\input{appendices/sim_changes}
+
+In OC, classifications from two different training samples disagreed on 56.30\% of profiles with separate directions and 60.25\% with one. In OP these rates were 35.54\% and 29.43\%. Thus better agreement with the truth need not imply greater agreement between fits. In ON, 139 dual and 122 shared fits assigned at least one profile to treatment 0, although none truly favored 0 at the half-month margin. The corresponding 9.89\% and 8.86\% of all profiles include both reversals and assignments from the middle.
+
+\clearpage
+\subsection{Directional search on fixed supports}\label{sim:opt}
+In the original study we applied Algorithm~\ref{alg:outer} to the two slope experiments. Both used the true supports, estimated directions and working spline basis. We saved the three paths after 11 sweeps or earlier convergence and completed all three. For the strategy that chooses among short runs we counted only the cost of continuing the selected path after the initial competition. In OC sample 160 all three paths reached 500 E-steps without convergence. We kept this failure separate from the 395 eligible decisions to retain the original endpoint.
+
+\input{appendices/sim_search}
+\input{appendices/sim_restarts}
+
+Of 15,162 trial evaluations in 399 searches, 10 in three searches had \(\Delta Q_P<0\) and \(\Delta F>0\). Ranking by the observed objective changed the highest-ranked candidate once, for OP sample 37. The observed gain rose from 1.35350 to 1.35698 at the trial stage. Both exceeded .1. We did not observe the endpoint from continuing the alternative trial. The largest gap between a checked feasible value and the retained objective was below .000065.
+
+Over the 200 OP and 199 OC eligible pairs, adding the search changed integrated error by .00224 and .00035 (MCSEs .00146 and .00035). The changes in class error were .255 and .118 points (MCSEs .153 and .118). Among restarts alone, average sign errors increased by 12.81 points in OP and 22.36 points in OC. With only one restart in OC, we could not estimate the MCSE among restarts in that setting.
+
+\clearpage
+\subsection{Matched survival models}\label{sim:js}
+Let \(z=(1,Y,U,X,XU)^\top\) and \(w=(V,XV,X(V^2-1),X(|V|-.5)_+^3)^\top\). With \(s=(t-6)/6\) the conditional log hazard has fixed part
+\[
+ z^\top a+s z^\top b + w^\top c .
+\]
+For value and slope, the trajectory contributes .4 times its intercept and 3.9 times its slope to the level at month 6, and 2.4 times its slope to the coefficient of \(s\). J estimates the two trajectory regressions and their separate contributions. S integrates over the same known deviation law and estimates the 14 combined coefficients. In the slope-only variant the trajectory contributes only to the level, so only the intercept in \(b\) remains free. S then estimates ten coefficients.
+
+With disjoint markers, \(V=.8G_4+.6G_3\) replaces \(.8G_1+.6G_3\) throughout the survival model. We used the same parameter map and starting hazard of .10 at zero deviation in all settings. All eight comparisons had 200 complete pairs with identical survival and censoring records within each pair. Only J used the tumor measurements during fitting.
+
+\input{appendices/sim_imaging}
+
+\paragraph{Numerical checks.}
+We checked derivatives and fitted at 9 then 15 nodes per coordinate for value and slope, and at 11 then 21 for slope alone, retaining the higher orders. The largest changes in \(H_t\) between orders were .028 for the original settings and .043 for disjoint markers. In the original four settings, paired sign-error differences changed by less than .008 percentage points.
+
+For restricted means we used 11 nodes per coordinate and 24 in time, checking at 19 and 40 on selected profiles and predictor extrema. For slope alone we used order 25 for both the latent deviation and time, checking at 41. Discrepancies in \(D\) on checked profiles were below \(2.7\times10^{-6}\) month in the original settings and \(3.2\times10^{-7}\) with disjoint markers.
+
+\clearpage
+\subsection{Practical prediction procedures}\label{sim:practical}
+Within a sample, all three procedures used the same five treatment-stratified folds. For sample index \(j\), we initialized NumPy's default random generator using a seed sequence with entries \(131226032,j\). We permuted patient indices within treatment 0 and then within treatment 1, allocating patients to folds cyclically. The training part of each fold determined transformations, any estimated genetic direction and the pooled reverse Kaplan--Meier estimate \(\widehat K\) of censoring survival. For observed follow-up \(T_i\) the response for RMST regression and validation was
+\[
+ Z_i=\int_0^{\min(T_i,12)}\frac{du}{\widehat K(u-)} .
+\]
+We required training follow-up through month 12, positive censoring survival before the horizon and five usable folds. We minimized total validation squared error under the observed treatment using unclipped predictions. Final arm predictions were restricted to \([0,12]\).
+
+\paragraph{Direct prediction (\(M_{\rm CV}\)).}
+We minimized residual sum of squares per subject plus a ridge penalty on standardized predictors. The intercept and \(X\) were unpenalized. A first model included \(Y,G\) and their products with \(X-.5\). A second added centered squares of the individual covariates and their treatment interactions. Ridge weights were \(10^j\), \(j=-4,\ldots,2\). Ties favored the first model and then the larger penalty.
+
+\paragraph{Survival regression (\(C_{\rm CV}\)).}
+We used full follow-up for a ridge Cox regression. Let \(p\) count the original predictors. We standardized first-order terms before forming all squares and pairwise products. We standardized the second-order terms again and multiplied them by \(\sqrt{2/(p+1)}\). Both sets entered with treatment interactions coded using \(2X-1\). Treatment was unpenalized. The loss was negative partial log likelihood per subject with Breslow ties plus \(\lambda\|\beta\|_2^2/2\) on the penalized block, for \(\lambda=.0025(4^j)\), \(j=0,\ldots,7\). Ties favored the larger penalty. The training baseline hazard supplied the arm predictions. We required successful L-BFGS-B termination and maximum absolute gradient at most \(10^{-4}\) within 300 iterations, with one retry from zero allowing 600 iterations.
+
+\paragraph{An imaging-informed penalty (\(B_{\rm long}\)).}
+We used the response, tuning and covariates of \(M_{\rm CV}\). Within each arm we regressed the first measurement and, separately, the individual least squares slope on \(Y,G\). For slopes we weighted subjects by \(S_{tt}/(S_{tt}+\operatorname{median}_{\rm arm} S_{tt})\), where \(S_{tt}\) is the within-patient sum of squared time deviations. Subjects with one reading contributed only to the first regression. We summed the outer products of the four genetic coefficient vectors using inverse mean diagonal HC2 variances as weights. In each of the two linear genetic blocks we transformed the leading eigenvector to the block's scale using its standard deviations and normalized it to a unit vector \(d\). The resulting penalty replaced the identity in that block by \((.5I+.5\times14\,dd^\top)^{-1}\).
+
+\clearpage
+\subsection{Comparisons of decisions based on restricted survival}\label{sim:regret}
+Each of the three procedures supplied an estimate in all 200 samples in each of OP, OC and ON. There were two Cox retries, both in OP. We counted each final procedure once, including its tuning, and evaluated it on the same baseline profiles as the two screened models. Table~\ref{tab:sim-baselines} gives the paired changes. A direct reversal assigns a profile to the opposite treatment at the half-month margin. Regret measures months lost using a zero margin.
+
+\input{appendices/sim_practical}
+
+\paragraph{Assigning the same treatment to everyone.}
+Assigning treatment 1 to every profile gives regrets of .626, .291 and 0 months in OP, OC and ON. The corresponding rates of a wrong month-12 hazard direction are 41.06\%, 39.89\% and 0\%. These are fixed properties of the panel. The rule yields neither an estimate of \(D\) nor a decision about whether the benefit exceeds half a month.
+
+\paragraph{Interpretation.}
+Under cancellation, mean regret for the dual procedure was .058 months lower than for ridge Cox regression (MCSE .008). Using the scans to guide the ridge penalty gave a smaller absolute error in \(D\) than direct regression but more class errors and greater regret. These measures weight errors near the decision thresholds differently. In ON, all estimated procedures incurred positive regret. The half-month margin is exploratory throughout.
+
+\input{appendices/initialization}
+
+\input{appendices/active_checks}
+
+\input{appendices/coding}
+
+\input{appendices/screening_checks}

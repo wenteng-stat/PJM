@@ -1,0 +1,58 @@
+\section{Directional search within a fixed specification}\label{app:search}
+
+\subsection{Profiling, evaluation and a numerical safeguard}
+Let \(A\) denote the current fit and \(B\) a trial. We take all conditional expectations under the posterior at \(A\). For fixed regression coefficients and direction, the jump contribution is \(\sum_l(n_l\log a_l-a_lD_l)\). Replacing \(a_l\) by \(a_l^*=n_l/D_l\) gives \eqref{eq:search-profile}. After we refresh the posterior, the jumps at the current fit may no longer maximize the conditional objective. To measure the gain from \(A\) we must use its actual jumps. Equivalently, subtract
+\[
+  \sum_l n_l(u_l-1-\log u_l),\qquad u_l=a_l(A)/a_l^*(A),
+\]
+from the profiled value at the current regression coefficients and direction. Direct subtraction gives this nonnegative correction.
+
+Let \(p_{ik}^A,p_{ik}^B\) be positive, unnormalized joint masses including quadrature weights on common nodes. Write \(q_{ik}^A=p_{ik}^A/\sum_h p_{ih}^A\), and define \(q^B\) analogously. With \(r_{ik}=\log(p_{ik}^B/p_{ik}^A)\), the normalizer ratio is \(\sum_k q_{ik}^A\exp(r_{ik})\). Consequently
+\begin{align}
+ \Delta F
+ &=\sum_i\log\sum_k q_{ik}^A e^{r_{ik}}-\Delta P \notag\\
+ &=\underbrace{\sum_{i,k}q_{ik}^A r_{ik}-\Delta P}_{\Delta Q_P}
+       +\sum_i\KL(q_i^A\,\|\,q_i^B). \label{eq:search-kl}
+\end{align}
+The second equality follows by substituting the two normalized weights into the divergence. In the search of Section~\ref{sec:search}, all factors other than the survival contribution cancel from \(r_{ik}\). We retain log weights and calculate the log of each sum by first subtracting its largest log term. Equation~\eqref{eq:search-kl} is exact for this discrete calculation. It does not bound the quadrature error relative to the continuous likelihood or prove monotonicity of subsequent finite-quadrature sweeps.
+
+\subsection{A conditional optimum can conceal a better direction}\label{app:example-search}
+Consider a restricted example with one risk set, four failures and four survivors at a single jump \(h\). Take four rows
+\[
+ (\delta,s,t)=(1,a,d),\ (1,-a,d),\ (0,0,b),\ (0,0,-b),
+ \qquad a=0.7,\quad b=1.5,\quad d=b\tanh b .
+\]
+Duplicate each row with \(\epsilon=1,-1\). In this example only, put \(A=2,\ B=4\), \(x=\sqrt{A+s}\), \(y=\epsilon\sqrt{B+t}\) and
+\[
+ \eta=\beta(x\cos\theta+y\sin\theta)^2 .
+\]
+After conditioning on measurements, take the random risk multiplier to be \(e^{-s}Z\), with \(Z=\exp(m+N)\) and \(N\) standard normal. The event factor is \((he^{\eta-s}Z)^\delta\exp(-he^{\eta-s}Z)\). Only \((\log h,\beta,\theta)\) may change. There is no penalty.
+
+Write \(I_j(m)=\E[Z^j e^{-Z}]\) and choose \(m\) so that \(R=I_2/I_1\) and \(C=I_1/I_0\) satisfy \(R+C=1\). Numerically \(m\simeq-1.06802204\) and \(R\simeq0.65259269\). At \(\theta=0,\ \beta=1,\ h=e^{-A}\) the log multipliers \(l_i=\log h+\eta_i-s_i\) are zero. The posterior means \(z_i\) of \(Z\) are \(R\) for failures and \(C\) otherwise. Their sum is four.
+
+To examine the conditional objective over \emph{all} directions in this example, write
+\[
+ U=\beta\cos^2\theta,\qquad V=\beta\sin^2\theta,\qquad
+ W=\beta\sin\theta\cos\theta,\qquad W^2=UV.
+\]
+The failure mean of \(\eta-s\) is \(k=AU+(B+d)V\). Put
+\(J=\tfrac14\sum_i z_i\exp(\eta_i-s_i-k)\).
+Profiling gives \(h=e^{-k}/J\) and \(\Delta Q=-4\log J\). Combining the two signs of \(y\) and using \(\cosh u\ge 1+u^2/2\) for failures and \(\cosh u\ge1\) otherwise yields
+\[
+ J\ \ge\ R\cosh\{a(U-1)\}\{1+2(A-a)(B+d)UV\}
+           +Ce^{-dV}\cosh(bV).
+\]
+For \(\beta\le0\) the bound is at least one. For \(\beta>0\) put \(c_*=Cd/\{2R(A-a)(B+d)\}\). If \(U\ge c_*\), the cross term offsets the maximum possible drop \(CdV\) in the second summand. If \(U<c_*\), use the tangent of the first hyperbolic cosine at \(U=0\) and minimize \(e^{-dV}\cosh(bV)\) at \(V=1\). The resulting bound is \(R(\cosh a-a c_*\sinh a)+Ce^{-d}\cosh b\simeq1.01137\). Thus the starting point maximizes the conditional criterion in this family.
+
+At the alternative direction \(\theta=\pi/2\), the profiled calculation gives \(J=R\cosh a+Ce^{-dV}\cosh(bV)\), minimized at \(V=\beta=1\) since \(d=b\tanh b\). The corresponding jump is \(h=e^{-B-d}/(R\cosh a+Ce^{-d}\cosh b)\). The observed gain is
+\[
+ \sum_i\log\{I_{\delta_i}(m+l_i)/I_{\delta_i}(m)\}
+ \simeq 0.31387 ,
+ \qquad \Delta Q\simeq -0.11570 .
+\]
+The sum of posterior divergences is approximately \(0.42956\). At the starting point the observed score \(\sum_i(\delta_i-z_i)\nabla l_i\) vanishes by symmetry and \(R+C=1\). The largest eigenvalue of the observed log likelihood Hessian
+\[
+ \sum_i\{\Var(Z\mid\delta_i)-z_i\}\nabla l_i\nabla l_i^\top
+       +\sum_i(\delta_i-z_i)\nabla^2 l_i
+\]
+is approximately \(-0.13843\) in the stated coordinates. The negative largest eigenvalue supports a strict local maximum of the observed log likelihood at the starting point. We evaluated the root, integrals and eigenvalue numerically. The example shows how the two objectives can favor different directions for a restricted quadratic link. It gives no estimate of how often a search will improve an unrestricted spline fit.

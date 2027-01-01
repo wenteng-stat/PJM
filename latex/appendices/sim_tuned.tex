@@ -1,0 +1,25 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Test losses with the two supports selected by PS-BIC held fixed. Each setting uses the same 40 training samples for the working and minimum-GIC fits.}\label{tab:sim-tuned}
+\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Loss & Working & Tuned & Change (MCSE) & Lower & Higher \\
+\midrule
+\addlinespace[3pt]\multicolumn{6}{@{}l}{\textit{OP}}\\[1pt]
+$H$ iMSE & $.2022$ & $.2288$ & $+.0266$\,($.0162$) & 18 & 21 \\
+$H_{12}$ sign (\%) & $12.830$ & $12.979$ & $+.149$\,($.140$) & 19 & 16 \\
+$D$ MAE (mo) & $.9274$ & $.9383$ & $+.0108$\,($.0105$) & 19 & 20 \\
+Regret (mo) & $.1156$ & $.1207$ & $+.0051$\,($.0029$) & 16 & 22 \\
+Class error (\%) & $27.203$ & $27.231$ & $+.028$\,($.235$) & 21 & 17 \\
+\addlinespace[3pt]\multicolumn{6}{@{}l}{\textit{OC}}\\[1pt]
+$H$ iMSE & $.1786$ & $.1898$ & $+.0112$\,($.0056$) & 17 & 21 \\
+$H_{12}$ sign (\%) & $26.190$ & $26.324$ & $+.134$\,($.180$) & 19 & 18 \\
+$D$ MAE (mo) & $.9045$ & $.9191$ & $+.0147$\,($.0102$) & 16 & 22 \\
+Regret (mo) & $.2059$ & $.2104$ & $+.0045$\,($.0022$) & 16 & 22 \\
+Class error (\%) & $48.391$ & $48.660$ & $+.269$\,($.382$) & 17 & 20 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Changes are tuned minus working, in percentage points for rates. Lower and Higher count samples with strictly lower and higher test losses after tuning. Ties account for the remaining samples.\par}
+\end{minipage}
+\end{center}

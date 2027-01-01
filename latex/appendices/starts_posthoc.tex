@@ -1,0 +1,38 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Comparison of individual starts on the same training samples. Panel A describes ordinary GEM fits. Panel B gives the mean changes over all eligible pairs after one search at each endpoint.}\label{tab:single-search}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{A. Before the search}}\\[2pt]
+Start & Gap & Axis error & $H$ iMSE & Sign (\%) & $D$ MAE & Regret & Class (\%)\\
+\midrule
+OP $45^\circ$ & 0 & $12.86$ & $.0974$ & $9.37$ & $.656$ & $.050$ & $17.73$ \\
+OP $-45^\circ$ & 4 & $14.07$ & $.0995$ & $9.58$ & $.664$ & $.053$ & $17.96$ \\
+OP $135^\circ$ & 4 & $14.07$ & $.0995$ & $9.58$ & $.664$ & $.053$ & $17.96$ \\
+\addlinespace[2pt]
+OC $45^\circ$ & 0 & $12.40$ & $.1002$ & $20.44$ & $.671$ & $.097$ & $35.07$ \\
+OC $-45^\circ$ & 9 & $14.97$ & $.1047$ & $21.25$ & $.685$ & $.107$ & $35.90$ \\
+OC $135^\circ$ & 9 & $14.97$ & $.1047$ & $21.25$ & $.685$ & $.107$ & $35.90$ \\
+\bottomrule
+\end{tabular*}
+\par\medskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{B. Paired changes after the search, with MCSE in parentheses}}\\[2pt]
+Start & Restarts & $H$ iMSE & Sign (pp) & Regret & Class (pp)\\
+\midrule
+OP $45^\circ$ & 3/200 & $+.0022$\,($.0015$) & $+.19$\,($.12$) & $+.0024$\,($.0015$) & $+.26$\,($.15$) \\
+OP $-45^\circ$ & 6/200 & $+.0001$\,($.0018$) & $-.02$\,($.16$) & $-.0005$\,($.0021$) & $+.03$\,($.19$) \\
+OP $135^\circ$ & 6/200 & $+.0001$\,($.0018$) & $-.02$\,($.16$) & $-.0005$\,($.0021$) & $+.03$\,($.19$) \\
+OP contrast & --- & $-.0021$\,($.0011$) & $-.22$\,($.12$) & $-.0029$\,($.0016$) & $-.23$\,($.14$) \\
+\addlinespace[3pt]
+OC $45^\circ$ & 1/199 & $+.0003$\,($.0003$) & $+.11$\,($.11$) & $+.0010$\,($.0010$) & $+.12$\,($.12$) \\
+OC $-45^\circ$ & 9/199 & $-.0042$\,($.0016$) & $-.70$\,($.25$) & $-.0091$\,($.0032$) & $-.72$\,($.27$) \\
+OC $135^\circ$ & 9/199 & $-.0042$\,($.0016$) & $-.70$\,($.25$) & $-.0091$\,($.0032$) & $-.72$\,($.27$) \\
+OC contrast & --- & $-.0045$\,($.0017$) & $-.81$\,($.28$) & $-.0101$\,($.0034$) & $-.83$\,($.30$) \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize OP has 200 eligible samples and OC has 199. Gap counts fits with \(F\) more than .1 below the \(45^\circ\) fit. Axis error is in degrees. Sign refers to \(H_{12}\). Class uses \(D\) at the half-month margin. MAE and regret are in months. The contrast subtracts the change at \(45^\circ\) from that at \(-45^\circ\). Changes use unrounded values. Negative changes indicate smaller losses.\par}
+\end{minipage}
+\end{center}

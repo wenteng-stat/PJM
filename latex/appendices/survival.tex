@@ -1,0 +1,718 @@
+\section{Survival, restricted means, and decision bounds}\label{app:survival-targets}
+
+A comparison at a common latent deviation has a simple additive form on the log hazard scale. To obtain survival at a baseline profile, we must first integrate the hazard over time and then average the resulting survival over that deviation. An ordering of the hazards at one time need not agree with the ordering of the resulting survival probabilities.
+
+The cumulative baseline \(H\) may have jumps. We use \(H_0\) for the true continuous baseline in the consistency argument. Throughout, \(T\le L\) denotes the restriction horizon and \(v\) the residual in the latent coefficient vector.
+
+\subsection{Survival targets obtained from the fitted PJM}
+\label{str:sec:survival-targets-notes}
+
+For the binary comparison (\(q=1\)), let $w_1=\chi^\top g$, $w_2=\alpha^\top g$, and
+\[
+ k(t)=\D(t)\gamma,\qquad
+ u_0(g,y)=\mu+\phi w_1+\rho^\top y,\qquad
+ \trdiff(g)=\tau(w_1)^\top.
+\]
+Thus $u_x=u_0+x\trdiff(g)$ and $b_x=u_x+v$, where
+$v\sim N_p(0,\Sigma)$. Define
+\[
+ m_0(t,g,y)=\eta w_2+\beta^\top y+k(t)^\top u_0(g,y),\qquad
+ \ell(t,g)=\lambda(w_2)+k(t)^\top \trdiff(g).
+\]
+Writing \(d_x=x\lambda(w_2)+\eta w_2+\beta^\top y\) as in \eqref{eq:static}, we have \(m_0(t,g,y)+x\ell(t,g)=d_x+k(t)^\top u_x\). Hence
+\begin{equation}\label{str:eq:notes-hx}
+ h_x(t\mid g,y,v)
+ =\basehaz(t)\exp\{m_0(t,g,y)+k(t)^\top v+x\ell(t,g)\}.
+\end{equation}
+The conditional hazard ratio at the same residual $v$ is $e^{\ell(t,g)}$.
+If instead the complete longitudinal coefficient $b$ is held fixed, the
+ratio is $e^{\lambda(w_2)}$. These are different statistical comparisons.
+Neither definition alone supplies a causal interpretation.
+
+The treatment-specific cumulative hazard conditional on $v$ is
+\begin{equation}\label{str:eq:notes-Ax}
+ C_x(t,g,y,v)=\int_{(0,t]}
+ \exp\{m_0(s,g,y)+k(s)^\top v+x\ell(s,g)\}\,dH(s).
+\end{equation}
+We take \(H(0)=0\) and integrate with respect to its increments. An atom at the origin would require a separate convention. When \(H\) has density \(\basehaz\), the integral uses \(\basehaz(s)\,ds\). Let \(\varphi_\Sigma\) denote the \(N_p(0,\Sigma)\) density. Conditional on the baseline profile and averaging over the latent residual, survival is
+\begin{equation}\label{str:eq:notes-Sx}
+ S_x(t\mid g,y)=\int_{\mathbb R^p} e^{-C_x(t,g,y,v)}
+                    \varphi_\Sigma(v)\,dv.
+\end{equation}
+This averages over the baseline residual distribution, without selecting
+survivors and without using the patient's post-treatment measurements.
+The associated targets are
+\begin{align}
+ \Delta_S(t\mid g,y)&=S_1(t\mid g,y)-S_0(t\mid g,y),\\
+ R_x(T\mid g,y)&=\int_0^T S_x(t\mid g,y)\,dt,\\
+ D_R(T\mid g,y)&=R_1(T\mid g,y)-R_0(T\mid g,y).
+\end{align}
+Tonelli's theorem gives $R_x=E_v\int_0^T e^{-C_x(t,v)}dt$.
+Consequently $|\Delta_S|\le1$ and $|D_R|\le T$.
+
+We calculate the survival and RMST differences \cite{RoystonParmar2013} directly from the fitted PJM.
+For event times \(s_j=t_j^e\) and baseline jumps $\widehat a_j=\Delta\widehat H(s_j)$,
+\[
+ \widehat C_x(t,g,y,v)=\sum_{s_j\le t}\widehat a_j
+ \exp\{\widehat m_0(s_j,g,y)+\widehat k(s_j)^\top v
+                          +x\widehat\ell(s_j,g)\}.
+\]
+We integrate $e^{-\widehat C_x}$ over
+$N_p(0,\widehat\Sigma)$. Prior Gaussian quadrature or Monte Carlo draws
+can be shared across treatments. Subject-specific posterior weights from
+the E-step must not be substituted for this prior distribution. Since fitted survival is constant between jumps, we obtain the restricted mean by multiplying each interval length by the survival probability at its left endpoint and summing. Only the Gaussian integral requires numerical approximation.
+
+\paragraph{Prediction from a landmark.}
+At a landmark $u$, the distribution of $v$ conditional on observed
+longitudinal history $\mathcal H_u$, treatment $x$, and survival through
+$u$ is proportional to
+\[
+ \varphi_\Sigma(v)\,
+ p(\mathcal H_u\mid x,g,y,v)\,e^{-C_x(u,g,y,v)}.
+\]
+Prediction under the same treatment integrates
+$\exp\{-[C_x(t,v)-C_x(u,v)]\}$ over this posterior distribution.
+This differs from \eqref{str:eq:notes-Sx}. Changing the treatment label in
+that formula after conditioning on a treated patient's history does not
+define a valid treatment-switch policy: the present model assigns a
+treatment at baseline and changes the whole mean trajectory through
+$u_x$. A switching intervention would require an additional model.
+
+\subsubsection{Event-grid computation and Gaussian dimension reduction}
+
+For the profile \((g,y)\) and arm \(x\), at a prior draw \(v\) calculate
+\[
+ C_x(t,v)=\sum_{l:t_l^e\le t} a_l\exp\{d_x+k(t_l^e)^\top(u_x+v)\}.
+\]
+Integrate \(\exp\{-C_x(t,v)\}\) against \(N(0,\Sigma)\). The Hermite rule of \eqref{eq:main-quadrature}, applied here to the prior, uses weights \(\pi^{-p/2}w_k^{\rm GH}\) and nodes \(\sqrt 2\Sigma^{1/2}z_k\). Common nodes for both arms preserve the common prior in the comparison. If \(0=t_0<t_1<\cdots<t_r<T=t_{r+1}\) augments the interior jump times with the endpoints, then
+\[
+ D_R(T\mid g,y)=\sum_{j=0}^{r}(t_{j+1}-t_j)\,\Delta_S(t_j\mid g,y).
+\]
+The value at a jump is the value immediately after it. A jump at \(T\) has no effect on that integral. If the origin precedes all jumps, initial survival equals one in both arms.
+
+For integration up to a given horizon, let \(U\) span the vectors \(k(t_l^e)\) for the included jumps, with orthonormal columns. The conditional survival depends on the prior draw only through \(U^\top v\sim N(0,U^\top\Sigma U)\). The Gaussian integral can therefore be computed in this smaller space. A zero-dimensional span removes this integration. The same reasoning holds for continuous \(k\) using the span over the relevant time support of the baseline measure. The reduction is made at a fixed fit. If the association span itself varies with parameters, the full-coordinate derivatives in Appendix~\ref{app:profile-inference} account for that dependence.
+\subsection{Survival ordering, selection among survivors and treatment rankings}
+
+A sign restriction on the conditional log hazard ratio orders the cumulative hazards for every common \(v\). This is enough to order marginal survival probabilities, even though marginal hazards are calculated among different sets of survivors.
+
+\begin{proposition}[Conditional ordering and survival ordering]
+Fix $(g,y)$ and a horizon $T$ with finite $H(T)$. If
+$\ell(s,g)\le0$ for $dH$-almost every $s\le T$, then
+$S_1(t\mid g,y)\ge S_0(t\mid g,y)$ for every $t\le T$, and
+$D_R(T\mid g,y)\ge0$. At a time $t$, strict survival inequality holds
+if $\ell<0$ on a set of positive $H$ measure before $t$.
+The reversed inequalities hold when $\ell\ge0$.
+\end{proposition}
+\begin{proof}
+Equation \eqref{str:eq:notes-hx} gives $C_1(t,v)\le C_0(t,v)$ for every
+$v$. Exponentiation, integration over the same Gaussian distribution,
+and then integration over time preserve the inequalities. If the
+specified set has positive $H$ measure, the integrands in the cumulative
+hazard difference are strictly negative there and positive weights are
+finite at every finite $v$. Thus $C_1(t,v)<C_0(t,v)$ for every $v$,
+which gives strict survival inequality. Strict RMST inequality needs
+strict survival inequality on a set of times with positive Lebesgue
+measure; an effect confined to a terminal hazard atom need not change RMST.
+\end{proof}
+
+Using a common residual couples the fitted distributions and lets us compare the two cumulative hazards pointwise. This mathematical construction does not establish that a patient's two potential trajectories share the same residual. Pointwise hazard ordering is sufficient but not
+necessary for survival ordering.
+
+\begin{proposition}[A constant residual-conditional hazard ratio]
+Suppose $\ell(s,g)=\log r$ for $dH$-almost every $s\le T$, with
+$r>0$. At any $t\le T$, put $U=\exp\{-C_0(t,g,y,v)\}$. Then
+\[
+ S_0(t)=EU,\qquad S_1(t)=EU^r.
+\]
+For $0<r<1$,
+\begin{equation}\label{str:eq:notes-jensen}
+ S_0(t)\le S_1(t)\le S_0(t)^r,
+\end{equation}
+whereas for $r>1$,
+$S_0(t)^r\le S_1(t)\le S_0(t)$.
+For $r\ne1$ and $0<S_0(t)<1$, equality in the Jensen bound holds if
+and only if $C_0(t,g,y,v)$ is almost surely constant.
+\end{proposition}
+\begin{proof}
+$C_1=rC_0$. On $[0,1]$, $u^r\ge u$ and $u\mapsto u^r$ is strictly
+concave for $r<1$. Jensen's inequality proves
+\eqref{str:eq:notes-jensen}, including its equality condition. For $r>1$,
+use $u^r\le u$ and strict convexity.
+\end{proof}
+
+This bound does not require a time-constant random-effect loading $k(t)$.
+It shows precisely why the conversion $S_1=S_0^r$ from a proportional
+hazards model usually fails after random-effect marginalization. A
+special case with constant $k(t)=k$ has
+\[
+ C_x(t,v)=e^{k^\top v}B_x(t),\qquad
+ B_x(t)=\int_{(0,t]}e^{m_0(s,g,y)+x\ell(g)}dH(s).
+\]
+Here $\ell(g)$ is necessarily time-constant in PJM,
+$B_1=e^{\ell(g)}B_0$, and $S_x$ is the Laplace transform of a common
+lognormal frailty evaluated at $B_x$. In particular, this submodel
+cannot generate a time crossing of its conditional treatment hazard
+ratio. Linear trajectories with a slope-only association have constant
+$k(t)$ and belong to this case.
+
+\subsubsection{The marginal hazard ratio}
+Suppose $H$ is absolutely continuous near $t$ and $\basehaz(t)>0$.
+Gaussian exponential moments and bounded $k$ justify differentiation
+under the integral. Write $Q_{x,t}$ for the distribution of $v$ among
+survivors under arm $x$:
+\[
+ Q_{x,t}(dv)=\frac{e^{-C_x(t,v)}\varphi_\Sigma(v)\,dv}{S_x(t)}.
+\]
+Then
+\begin{equation}\label{str:eq:notes-margHR}
+ \frac{\bar h_1(t\mid g,y)}{\bar h_0(t\mid g,y)}
+ =e^{\ell(t,g)}
+ \frac{E_{Q_{1,t}}e^{k(t)^\top v}}
+      {E_{Q_{0,t}}e^{k(t)^\top v}}.
+\end{equation}
+This follows directly by differentiating \eqref{str:eq:notes-Sx} and using
+$\bar h_x=-S_x'/S_x$. The conditional ratio equals the marginal ratio
+only when the survivor-selection factor is one. No general attenuation
+or sign rule follows from \eqref{str:eq:notes-margHR}. At a baseline jump,
+an ordinary density hazard need not exist; use survival or cumulative
+hazard increments instead of applying this derivative formula to an atom.
+
+\begin{example}[Marginal hazard reversal in a Gaussian PJM]
+Let $p=m=1$, $v\sim N(0,1)$, and use the current-value operator with
+$\gamma=1$. Choose a continuous time basis $c_K(t)$ equal to $1$ on
+$[0,1]$, increasing continuously from $1$ to a finite $K$ on $[1,2]$,
+and equal to $K$ immediately after $2$. Put all mean predictors equal
+to zero at the profile under consideration, $\tau=0$, and
+$\lambda=\log r$ with $0<r<1$. Let the baseline accumulate mass $a>0$
+over $[0,1]$, be constant over $(1,2)$, and have positive density just
+after $2$. The same-residual conditional hazard ratio is always $r$.
+
+When the baseline hazard becomes positive again, $C_0(2,v)=ae^v$ and $C_1(2,v)=rae^v$. Define
+\[
+ Z(a)=E e^{-ae^v},\qquad I_K(a)=E e^{Kv-ae^v}.
+\]
+The right-limit marginal hazard ratio is
+\begin{equation}\label{str:eq:notes-reversal}
+ r\frac{Z(a)}{Z(ra)}\frac{I_K(ra)}{I_K(a)}.
+\end{equation}
+This exceeds one for a sufficiently large finite $K$, although
+$S_1(t)>S_0(t)$ at every positive time with positive cumulative baseline
+hazard. To prove it, let $\mu_a(dv)=e^{-ae^v}\varphi(v)dv$ and let
+$P_{a,K}$ be its probability tilt proportional to $e^{Kv}$. For every
+real $M$ and $K>0$,
+\[
+ P_{a,K}(v\le M)
+ \le \frac{e^{KM}\mu_a(\mathbb R)}
+ {e^{K(M+1)}\mu_a([M+1,M+2])}\longrightarrow0.
+\]
+Therefore $v\to+\infty$ in probability under $P_{a,K}$, and
+\[
+ \frac{I_K(ra)}{I_K(a)}
+   =E_{P_{a,K}}\exp\{(1-r)ae^v\}\longrightarrow\infty.
+\]
+Indeed, its liminf exceeds $\exp\{(1-r)ae^M\}$ for every $M$.
+The other factor in \eqref{str:eq:notes-reversal} is positive and independent
+of $K$. This proves the claim.
+
+These examples can also have identified genetic directions: embed the
+displayed profile at $g=0$ in a compact continuous support and add
+nonzero genetic main-effect coefficients $\phi,\eta$. Their values
+at $g=0$ leave the calculation unchanged.
+
+For illustration, Gaussian quadrature with $a=1$, $r=1/2$, and $K=3$
+gives $S_0(2)\simeq0.381756$, $S_1(2)\simeq0.561707$, and marginal
+hazard ratio $\simeq1.440365$. The existence argument is independent of this numerical calculation. After selecting a finite
+$K$ with a strict reversal, one may add a sufficiently small positive
+baseline density over the ramp and smooth the baseline transitions.
+Dominated convergence, using finite Gaussian exponential moments at this
+fixed $K$, preserves the strict inequality. Thus a flat baseline is not
+essential, and the counterexample can satisfy the positive-baseline
+conditions of Appendix~\ref{app:consistency}. The example gives no estimate of the size of survivor selection in COMPASS.
+\end{example}
+
+\subsubsection{When do the survival curves cross?}
+For any profile and residual, let
+\[
+ B(t,v)=C_1(t,v)-C_0(t,v)
+ =\int_{(0,t]}e^{m_0(s)+k(s)^\top v}
+                    \{e^{\ell(s,g)}-1\}\,dH(s).
+\]
+Then
+\begin{equation}\label{str:eq:notes-crossing}
+ \Delta_S(t\mid g,y)
+ =E\left[e^{-C_0(t,v)}\{e^{-B(t,v)}-1\}\right].
+\end{equation}
+A zero of $\ell(t,g)$ concerns the hazards at one time. A crossing of the survival curves depends on the entire history of hazard differences, weighted by the reference risk. If
+$B(t,v)\le0$ almost surely, survival benefit is nonnegative even if
+the current conditional hazard ratio exceeds one. If $B(t,v)$ takes
+both signs, its unweighted expectation is insufficient to determine the
+sign of \eqref{str:eq:notes-crossing}. RMST additionally integrates this
+survival difference over time.
+
+Consider a linear tumor trajectory.
+Use $c(t)=(1,t)^\top$, current-value association $\gamma=1$,
+$\tau=(-1,1)$, $\lambda=0$, $u_0=0$, and baseline density $q>0$.
+Then $\ell(t)=t-1$. First calculate at the zero-variance limit:
+\[
+ C_0(t)=qt,\qquad C_1(t)=q(e^{t-1}-e^{-1}).
+\]
+The hazard ratio crosses one at $t=1$. Yet
+$C_1(1.5)<C_0(1.5)$, while $C_1(2)>C_0(2)$. Thus it need not
+produce any survival crossing over a horizon ending at $1.5$, and the
+eventual survival crossing occurs strictly later than the hazard crossing.
+At $T=2$, the endpoint survival difference is negative for every $q>0$.
+Nevertheless,
+\[
+ D_R(2)\ge
+ q(2+3e^{-1}-e)-\frac43q^2>0
+ \quad\text{if}\quad
+ 0<q<\frac34(2+3e^{-1}-e).
+\]
+For the bound, use $e^{-z}\ge1-z$ for $C_1$ and
+$e^{-z}\le1-z+z^2/2$ for $C_0$, then integrate over $[0,2]$.
+The displayed constant is positive, and $q=0.1$ is one choice.
+
+These strict inequalities also hold in an admissible nondegenerate
+Gaussian PJM. Set $\Sigma=\varepsilon^2I_2$ with sufficiently small
+$\varepsilon>0$ and couple $v=\varepsilon Z$ for $Z\sim N_2(0,I_2)$.
+Conditional survival converges pointwise to the calculation above and
+is bounded by one, giving convergence of survival and RMST by dominated
+convergence. For absence of a survival crossing up to $1.5$, ordering
+is automatic before $1$; the positive zero-variance survival difference
+has a positive minimum on $[1,1.5]$, and the same dominated argument is
+uniform there. Hence positive covariance does not remove the example.
+
+\subsubsection{Absolute benefit rankings depend on prognosis and horizon}
+In the submodel $\gamma=0$ we retain a positive-definite longitudinal random-effect covariance. The hazards reduce to
+$h_x=q r^x$ for an individual profile. At $T=1$,
+\[
+ \Delta_S=e^{-qr}-e^{-q},\qquad
+ D_R=\frac{1-e^{-qr}}{qr}-\frac{1-e^{-q}}{q}.
+\]
+Both $q$ and $r$ are realizable through baseline covariates and the
+survival genetic link. Consider the following exact-model calculations:
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Profile & $q$ & $r$ & $\Delta_S(1)$ & $D_R(1)$\\
+\midrule
+A & $0.01$ & $0.2$ & $0.007952$ & $0.003984$\\
+B & $1$    & $0.5$ & $0.238651$ & $0.154818$\\
+C & $5$    & $0.5$ & $0.075347$ & $0.168514$\\
+D & $0.5$  & $0.5$ & $0.172270$ & $0.097858$\\
+E & $0.01$ & $0.5$ & $0.004963$ & $0.002488$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Profile A has the strongest relative hazard reduction, but B has much
+larger survival and RMST gains. B and E have identical conditional hazard
+ratios but very different absolute gains. C has smaller endpoint survival
+benefit than D and larger RMST benefit. Thus all three proposed rankings
+can disagree in a submodel without random-effect selection.
+
+For a fixed $0<r<1$, differentiating $e^{-qrT}-e^{-qT}$ shows that
+its maximum over $q>0$ occurs at
+$qT=-\log r/(1-r)$. Absolute endpoint benefit tends to zero at both
+very low and very high baseline risks. Thus a larger baseline risk
+does not imply a larger absolute survival benefit at every horizon.
+
+Under what conditions does the hazard comparison determine the ranking by absolute benefit? If two profiles have the
+same reference-arm hazard path for every $v$, the same residual law, and
+$\ell_A(s)\le\ell_B(s)$ throughout the horizon, then profile A has at
+least as large survival and RMST benefit. This follows by ordering the treated hazards at each time and using equality of the reference survival functions. Patients with different prognoses need not have the same reference survival.
+
+\subsection{Gaussian integration and the structure of marginal survival}
+
+To average over the latent deviation we need only the distribution of the random log relative hazard over time. Under the Gaussian model its mean and covariance determine this distribution.
+
+\begin{proposition}[Gaussian path invariance and integration dimension]
+For fixed $(g,y)$, $H$, and horizon $T$, define
+\[
+ m_x(t,g,y)=m_0(t,g,y)+x\ell(t,g),\qquad
+ K(s,t)=k(s)^\top\Sigma k(t).
+\]
+The entire pair of fitted survival curves is determined by the two mean
+functions $m_x$, the baseline measure $H$, and the covariance kernel
+$K$. Let
+\[
+ \mathcal B_T=\operatorname{span}\{\Sigma^{1/2}k(s):0\le s\le T\},
+ \qquad r_T=\dim\mathcal B_T.
+\]
+The Gaussian integration in \eqref{str:eq:notes-Sx} can be performed exactly
+in $r_T\le p$ dimensions. If $r_T=0$, there is no random-effect
+integration in the survival target.
+\end{proposition}
+\begin{proof}
+The process $k(t)^\top v$ is a centered Gaussian process with covariance
+$K$, and it has continuous paths because $k$ is continuous. Its law is
+therefore determined by $K$. The bounded measurable survival functional
+of this process is determined by that law and $m_x,H$. Alternatively,
+write $v=\Sigma^{1/2}Z$ for $Z\sim N_p(0,I_p)$ and let $B$ have
+orthonormal columns spanning $\mathcal B_T$. Then
+\[
+ k(s)^\top v=\{B^\top\Sigma^{1/2}k(s)\}^\top B^\top Z,
+ \qquad B^\top Z\sim N_{r_T}(0,I_{r_T}).
+\]
+The orthogonal component of $Z$ drops out at every time. This proves the
+dimension reduction and also gives a direct finite-dimensional argument
+for the path-law statement.
+\end{proof}
+
+For a fitted jump baseline, it is enough to span the loadings at its
+positive jump times through $T$; this can give an even smaller integration
+space. A slope-only link with a linear trajectory needs at most one
+Gaussian integration coordinate, despite a two-dimensional latent vector.
+
+Thus survival predictions depend on the associated longitudinal path,
+not every independently estimable feature of the longitudinal process.
+Two parameter descriptions that preserve these mean paths, covariance
+kernel, and baseline measure give identical survival targets, even if
+their internal coordinates differ. This is a predictive invariance;
+it does not assert observational equivalence of the full longitudinal
+joint laws.
+
+For fixed $y$, all of these fitted survival and RMST targets depend on
+$g$ through at most $(\chi^\top g,\alpha^\top g)$. Marginalization
+therefore preserves the two-index upper bound. It does not preserve
+the low time-by-genetic-profile rank of the conditional log hazard
+contrast. Even the submodel $\gamma=0$, reference hazard one, and
+treated hazard $r(g)$ gives
+\[
+ \Delta_S(t\mid g)=e^{-t r(g)}-e^{-t}.
+\]
+If $r(g)$ ranges over an interval, the family has infinite linear rank
+as functions of $t$: for distinct $r_1,\ldots,r_N\ne1$, a linear
+relation among $e^{-r_jt}-e^{-t}$ would be a relation among $N+1$
+exponentials with distinct rates. Differentiating at zero gives a
+Vandermonde system, so every coefficient is zero. As $N$ is arbitrary,
+the claim follows. Thus the rank restriction on the conditional log hazard contrast need not carry over to absolute differences in survival.
+
+The genetic dimension of a benefit surface may also exceed that of the
+conditional hazard ratio. A constant $r\ne1$ can coexist with
+genetically varying reference-arm risk through $\phi\chi^\top g$ and
+$\eta\alpha^\top g$. The conditional log hazard contrast then has
+genetic dimension zero, while absolute benefits still vary across
+genetic profiles. Reporting the reference risk helps interpret such differences in absolute benefit.
+
+\subsection{Sensitivity, consistency, and threshold-based treatment assessment}
+\label{str:sec:transfer}
+
+\subsubsection{A bounded-sensitivity result for survival targets}
+
+The composite-error bounds in Section~\ref{str:sec:TS-stability} control
+\(\ell\). A separate question is how such an error affects a survival
+target. It has a particularly simple answer when the reference-arm
+hazard field is kept fixed.
+
+\begin{proposition}[Survival sensitivity to log hazard predictors]
+\label{str:prop:survival-sensitivity}
+Let \(H\) be any finite nonnegative baseline measure, let \(Z\) have
+any fixed probability law, and suppose two conditional cumulative
+hazards are
+\[
+ A(t,Z)=\int_{(0,t]}e^{q(s,Z)}dH(s),\qquad
+ \widetilde A(t,Z)=\int_{(0,t]}e^{\widetilde q(s,Z)}dH(s).
+\]
+If \(d(Z)=\sup_{s\le T}|q(s,Z)-\widetilde q(s,Z)|\) is integrable,
+and the cumulative hazards are finite almost surely, then
+\begin{equation}
+ \sup_{t\le T}|E e^{-A(t,Z)}-E e^{-\widetilde A(t,Z)}|
+ \le \min\{1,E d(Z)/e\}.
+ \label{str:eq:survival-sensitivity}
+\end{equation}
+In particular, two PJM treatment contrasts evaluated with the same
+reference-arm conditional hazard field and the same residual law obey
+\begin{align}
+ \|\Delta_S^{\ell}-\Delta_S^{\widetilde\ell}\|_\infty
+   &\le \|\ell-\widetilde\ell\|_\infty/e,\notag\\
+ \|D_R^{\ell}(T)-D_R^{\widetilde\ell}(T)\|_\infty
+   &\le T\|\ell-\widetilde\ell\|_\infty/e.
+ \label{str:eq:contrast-survival-sensitivity}
+\end{align}
+The suprema also range over the specified covariate support when the
+predictor bound is uniform there.
+\end{proposition}
+\begin{proof}
+For each \(Z\), \(e^{-d(Z)}A\le\widetilde A\le e^{d(Z)}A\).
+If \(A>0\), the two log cumulative hazards differ by at most \(d(Z)\).
+The map \(z\mapsto\exp(-e^z)\) has derivative bounded in absolute
+value by \(1/e\), because \(u e^{-u}\le1/e\) for \(u\ge0\).
+Thus the conditional survivals differ by at most \(d(Z)/e\).
+If \(A=0\), the same baseline measure gives \(\widetilde A=0\),
+and the inequality still holds. Integrate and use the trivial bound
+one. When the reference field is fixed, only the treatment-one
+predictor changes, by \(\widetilde\ell-\ell\). Finally integrate
+over time to obtain the RMST bound.
+\end{proof}
+
+The common reference risk, baseline measure and residual law are important here. As the examples with equal hazard ratios show, accurate estimation of a relative contrast alone does not guarantee accurate estimation of absolute benefit.
+
+There is also a useful direct PJM bound. Couple the random effects by
+\(v=\Sigma^{1/2}Z\) and \(\widetilde v=\widetilde\Sigma^{1/2}Z\),
+where \(Z\sim N_p(0,I)\), and use the same \(H\). The full conditional
+log relative hazard in arm \(x\) is
+\[
+ q_x(s,g,y,Z)=d_x(g,y)+k(s)^\top u_x(g,y)
+                         +k(s)^\top\Sigma^{1/2}Z.
+\]
+Suppose \(\|u_x\|\le U\), \(\|\widetilde k\|\le K\), and
+\(\|\Sigma^{1/2}\|\le C_\Sigma\) uniformly. With uniform errors
+\(\delta_u,\delta_d,\delta_k,\delta_C\) denoting the suprema of the differences between the two specifications in \(u_x,d_x,k,\Sigma^{1/2}\), respectively, using the Euclidean norm for vectors and operator norm for matrices, we obtain
+\begin{equation}
+ \sup_{x,t,g,y}|\widetilde S_x-S_x|
+ \le\frac{\delta_d+K\delta_u+U\delta_k
+       +(K\delta_C+C_\Sigma\delta_k)E\|Z\|}{e}.
+ \label{str:eq:full-predictor-S-bound}
+\end{equation}
+Indeed, expand each product using the fitted loading on the predictor
+and covariance-root errors, and the true mean and covariance root on
+the loading error, then apply Proposition~\ref{str:prop:survival-sensitivity}.
+There is no inverse identification-signal factor.
+
+\subsubsection{Uniform consistency from the identifiable predictors}
+
+The preceding bound compares predictors under a common baseline. A fitted baseline also changes with the sample and typically has jumps. We now allow both sources of variation. In this proof unmarked predictors are evaluated at truth, whereas hats indicate fitted quantities.
+
+Write \(\mathcal S=\supp(G,Y)\), as in Assumption~\ref{cons:ass:design}, without replacing
+it by the product of its marginal supports. The conclusions needed from
+Corollary~\ref{cons:cor:predictors} are
+\begin{align}
+ \max_{x=0,1}\sup_{(g,y)\in\mathcal S}
+  \{\|\widehat u_x-u_x\|+|\widehat d_x-d_x|\}&\longrightarrow0,
+  \notag\\
+ \|\widehat\Sigma-\Sigma\|+\|\widehat\gamma-\gamma\|
+       +\|\widehat H-H_0\|_\infty&\longrightarrow0.
+ \label{str:eq:needed-invariants}
+\end{align}
+They hold almost surely for the theoretical constrained exact maximizer
+under Assumptions~\ref{cons:ass:design}--\ref{cons:ass:functions} and~\ref{cons:ass:sieve}, without the index-signal Assumption~\ref{cons:ass:signal}. Corollary~\ref{cons:cor:approx} gives the corresponding
+in-probability conclusion under the stated objective error and exact
+baseline maximization conditions. Those restrictions on the estimator
+are retained here; these consequences do not cover a generic GEM
+stationary point or fixed-accuracy numerical integration.
+
+\begin{theorem}[Uniform consistency of baseline survival and RMST contrasts]
+\label{str:thm:survival-consistency}
+Assume \eqref{str:eq:needed-invariants}, compact \(\mathcal S\), continuous
+fixed \(\D\) on \([0,L]\), a positive-definite true \(\Sigma\),
+and finite continuous \(H_0\) with \(H_0(0)=0\). The fitted baselines
+are nonnegative cumulative measures with the same origin convention,
+and the true \(u_x,d_x\) are uniformly bounded, as guaranteed by the
+PJM parameter space on compact support. Then
+\begin{equation}
+ \max_{x=0,1}\sup_{t\le L,(g,y)\in\mathcal S}
+  |\widehat S_x(t\mid g,y)-S_x(t\mid g,y)|\longrightarrow0.
+ \label{str:eq:uniform-S}
+\end{equation}
+Consequently, uniformly over the same support and all horizons
+\(T\in[0,L]\), the survival differences and RMST differences are
+consistent. If the left side of \eqref{str:eq:uniform-S} is \(\epsilon_n\),
+their uniform errors are at most \(2\epsilon_n\) and
+\(2L\epsilon_n\), respectively. The mode of convergence is inherited
+from \eqref{str:eq:needed-invariants}. No separate convergence of either
+genetic direction is required.
+\end{theorem}
+\begin{proof}
+It suffices to prove a deterministic continuity statement along a
+convergent sequence. Use the common Gaussian vector \(Z\) and the
+positive-definite square roots \(C_n=\widehat\Sigma^{1/2}\to
+C=\Sigma^{1/2}\). On \(\|Z\|\le R\), the log hazard fields
+\(q_{x,n}\) converge uniformly in time, covariates, and \(Z\), because
+the predictors converge uniformly, \(k_n=\D\widehat\gamma\)
+converges uniformly, and every factor is bounded on this set. Their
+exponentials \(f_{x,n}\) therefore converge uniformly to \(f_x\).
+Also \(\widehat H(L)\) is eventually bounded.
+
+The remaining difficulty is that uniform convergence of cumulative hazards need not imply convergence of the corresponding measures in total variation. On the compact set in question, the true integrands
+\(f_x(s,g,y,Z)\) are uniformly bounded by some \(B_R\) and have a
+common time modulus of continuity \(\omega_R(h)\to0\). Approximate
+each integrand by its value at a partition endpoint on intervals of
+length at most \(h\), splitting the last interval at \(t\).
+For a partition with \(N\) intervals, the integral errors satisfy
+\[
+ \sup_{x,t,g,y,\|Z\|\le R}
+ \left|\int_{(0,t]} f_x\,d(\widehat H-H_0)\right|
+ \le 2B_R(N+1)\|\widehat H-H_0\|_\infty
+       +\{\widehat H(L)+H_0(L)\}\omega_R(h).
+\]
+Each interval's measure difference is bounded by twice the uniform
+cumulative error; this proves the displayed bound even when
+\(\widehat H\) is atomic. First let \(n\to\infty\) for fixed
+partition, then let \(h\downarrow0\). Together with the
+\(f_{x,n}-f_x\) error this proves uniform cumulative-hazard
+convergence on the truncated Gaussian set. Since
+\(|e^{-a}-e^{-b}|\le |a-b|\) for nonnegative \(a,b\), conditional
+survival converges uniformly there.
+
+On \(\|Z\|>R\), the difference of two conditional survivals is
+bounded by one, so its expectation is at most
+\(\Pr(\|Z\|>R)\), independently of time or covariates. Let
+\(R\to\infty\) after taking the limit in \(n\). This proves
+\eqref{str:eq:uniform-S}. Subtraction and ordinary time integration give
+the two contrast bounds. For convergence in probability, apply the
+deterministic argument to almost surely convergent further subsequences.
+\end{proof}
+
+This argument uses continuity of the operator outputs.
+If the true \(k\) has bounded variation, integration by parts also gives a linear bound for baseline perturbations. For fixed \(Z\),
+\(f_x(s)=\exp\{d_x+k(s)^\top(u_x+\Sigma^{1/2}Z)\}\) has
+\[
+ \|f_x\|_\infty+\operatorname{TV}(f_x)
+ \le C e^{C\|Z\|}(1+\|Z\|).
+\]
+Integration by parts bounds \(\int f_x\,d(\widehat H-H_0)\) by
+this quantity times a constant multiple of
+\(\|\widehat H-H_0\|_\infty\). Gaussian exponential moments are
+finite. Combining this fact with \eqref{str:eq:full-predictor-S-bound},
+and comparing predictors first at a common baseline, gives a locally
+uniform survival error bounded by a constant times
+\(\delta_u+\delta_d+\delta_k+\delta_C+
+\|\widehat H-H_0\|_\infty\). This refinement holds for the usual
+polynomial operator outputs; it is not needed by the theorem.
+
+Treatment positivity in Assumption~\ref{cons:ass:design} ensures that both arm predictions
+are identified on \(\mathcal S\). Without it, merely evaluating the
+fitted formulas in an unsupported treatment stratum does not supply
+identification. The theorem asserts neither extrapolation to new genetic
+support nor consistency beyond the follow-up interval. Numerical
+quadrature or Monte Carlo errors must also vanish if the implemented
+targets are to inherit this asymptotic assertion.
+
+\subsubsection{Subgroup membership and regret at a decision threshold}
+
+Fix a clinically specified horizon \(T\le L\), write
+\(z=(g,y)\), and put \(D(z)=D_R(T\mid g,y)\). The threshold
+\(c\) has the same time units as RMST. Let
+\[
+ A=\{z:D(z)>c\},\qquad \widehat A=\{z:\widehat D(z)>c\},
+ \qquad \epsilon=\|\widehat D-D\|_\infty.
+\]
+The probability \(P_Z\) below is the specified target population law
+of baseline covariates (\(Q\) in Section~\ref{sec:inference}). For a fitted rule we evaluate probabilities conditionally
+on the training sample.
+
+\begin{proposition}[Subgroup error and model-based regret]
+\label{str:prop:subgroup}
+For every fitted function,
+\begin{equation}
+ P_Z(\widehat A\triangle A)
+       \le P_Z(|D-c|\le\epsilon).
+ \label{str:eq:subgroup-error}
+\end{equation}
+Thus uniform consistency implies subgroup consistency if
+\(P_Z(D=c)=0\). Under the margin condition
+\(P_Z(|D-c|\le s)\le C s^\kappa\) for small \(s>0\), with
+\(\kappa>0\), this error is at most \(C\epsilon^\kappa\) for small
+\(\epsilon\).
+
+Define the model utility of a rule \(d(z)\in\{0,1\}\) as
+\[
+ V_c(d)=E_Z\{R_0(T,Z)+d(Z)[D(Z)-c]\}.
+\]
+The rule \(d^*=\ind(D>c)\) maximizes this utility. For
+\(\widehat d=\ind(\widehat D>c)\),
+\begin{equation}
+ V_c(d^*)-V_c(\widehat d)
+ =E_Z\{|D-c|\ind(\widehat d\ne d^*)\}
+ \le\epsilon\,P_Z(0<|D-c|\le\epsilon)\le\epsilon.
+ \label{str:eq:regret}
+\end{equation}
+If \(P_Z(0<|D-c|\le s)\le C s^\kappa\), the regret is at most
+\(C\epsilon^{\kappa+1}\), even when there is probability mass at
+\(D=c\).
+\end{proposition}
+\begin{proof}
+If the decisions disagree and \(D>c\), then
+\(D-c\le D-\widehat D\le\epsilon\). If they disagree and
+\(D\le c\), then \(c-D<\widehat D-D\le\epsilon\), with equality
+at the true threshold allowed. This gives
+\eqref{str:eq:subgroup-error}; continuity of probability from above yields
+the no-tie conclusion. Pointwise maximization of a binary linear
+utility gives \(d^*\). Subtracting the two utilities gives the exact
+regret identity. Only erroneous decisions away from the threshold
+have positive regret, and their loss is at most \(\epsilon\).
+The two margin bounds follow by applying the corresponding probability inequalities at \(s=\epsilon\).
+\end{proof}
+
+Uniform consistency alone does not imply subgroup consistency when
+threshold ties have positive probability. For example, if \(D\equiv c\)
+and \(\widehat D=c+1/n\), the true strict-threshold subgroup is empty
+and the estimated subgroup is the entire population for every \(n\).
+The regret is nevertheless zero. This distinction can be important on
+finite genetic supports, where exact ties may have positive mass.
+
+If only prediction-norm error is available, for any \(s>0\) and
+\(q\ge1\), the same disagreement argument and Markov's inequality give
+\[
+ P_Z(\widehat A\triangle A)
+ \le P_Z(|D-c|\le s)+\frac{\|\widehat D-D\|_{L^q(P_Z)}^q}{s^q}.
+\]
+Under the margin condition, optimizing the two powers gives a bound
+of order \(\|\widehat D-D\|_q^{q\kappa/(q+\kappa)}\).
+This is a deterministic classification bound, not an asserted new
+estimation rate. The margin principle is standard; see
+Audibert and Tsybakov~\cite{AudibertTsybakov2007}.
+
+For a fixed subgroup \(B\) with positive target probability, uniform
+consistency also gives consistency of \(E(D\mid B)\). If
+\(P_Z(\widehat A\triangle A)\to0\), \(P_Z(A)>0\), and
+\(\epsilon\to0\), then
+\(E[\widehat D\ind(\widehat A)]/P_Z(\widehat A)\to E(D\mid A)\):
+the numerator error is at most
+\(\epsilon+T P_Z(\widehat A\triangle A)\), and denominators converge
+to a positive number. Empirical evaluation on an independent target
+sample adds an ordinary sampling error. This conclusion does not give
+post-selection confidence intervals or justify optimistic evaluation of
+a rule on the data used to select it.
+
+For the two-sided benefit classification in Section~\ref{sec:inference},
+let $e_n=\|\widehat D-D\|_\infty$ and let $\delta$ be the clinical
+threshold. Apply the first bound to $D$ at $\delta$ and to $-D$ at
+$\delta$. The two symmetric difference errors are bounded respectively
+by $P_Z(|D-\delta|\le e_n)$ and $P_Z(|D+\delta|\le e_n)$. For a
+threshold with positive tie mass, the regret bound still applies to its
+corresponding rule.
+
+\subsection{Statistical and causal interpretation}
+
+Under a correctly specified PJM, \eqref{str:eq:notes-Sx} describes
+$P(S>t\mid X=x,G=g,Y=y)$. Its estimation needs both treatments on the
+covariate support on which predictions are reported. A model may supply
+numerical extrapolations outside that common support, but those are not
+identified comparisons from the observed law.
+
+To identify these conditional survival distributions with
+$P(S^x>t\mid G=g,Y=y)$ requires, in addition, well-defined treatment
+interventions and consistency, conditional exchangeability of the
+potential outcomes given the pretreatment $(G,Y)$, and treatment
+positivity. Appropriate observation/censoring assumptions are also
+needed for estimation. Model fit alone cannot establish these assumptions. Under them, $\Delta_S$ and
+$D_R$ are conditional causal survival and RMST effects, and
+population averaging over a specified baseline-covariate distribution
+gives corresponding standardized effects.
+
+The same-residual conditional hazard ratio requires further care. Its
+statistical definition compares model paths using the same numerical
+$v$. A causal interpretation of that latent comparison requires a
+structural meaning for the residual under both treatments; observed
+joint distributions alone do not identify the cross-treatment pairing.
+The survivor-selection issue is well established; see
+Hern\'an~\cite{Hernan2010}. A marginal hazard ratio can be defined as a functional of identified
+causal survival distributions, but it still compares treatment-specific
+survivor populations. It is not an average of individual causal hazard
+multipliers and does not by itself establish absolute benefit.
+
+The terms $\lambda(\alpha^\top g)$ and
+$k(t)^\top\tau(\chi^\top g)^\top$ are an algebraic decomposition of
+the residual-conditional log hazard contrast. They must not be labeled
+causal direct and indirect effects without separate mediation
+assumptions and suitable interventions on the mediator trajectory.
+Holding $b$ fixed in a statistical model does not establish that such
+a mediator intervention is well-defined or identified.
+
+A rule choosing treatment 1 when $D_R(T\mid g,y)>c$ is a
+model-based rule for a specified horizon and threshold. It is causally
+optimal for that utility only if the survival curves have the required
+causal interpretation and $c$ encodes the intended treatment cost or
+burden in the same time units. Otherwise it is a fitted conditional
+survival rule whose clinical use needs further validation.

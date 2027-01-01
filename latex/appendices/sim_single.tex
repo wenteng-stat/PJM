@@ -1,0 +1,29 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Variable selection and prediction with one active survival marker (A1).}\label{tab:sim-single}
+\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{A. Recovery} & \multicolumn{2}{c}{Any grid point} & \multicolumn{2}{c}{Selected point}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Support & All & Exact & All & Exact\\
+\midrule
+Longitudinal & 200 & 159 & 196 & 133 \\
+Survival & 194 & 150 & 156 & 136 \\
+Both & 194 & 114 & 154 & 90 \\
+\midrule
+\textbf{B. After refitting} & \multicolumn{2}{c}{Estimate} & \multicolumn{2}{c}{MCSE}\\
+\midrule
+$H$ iMSE & \multicolumn{2}{c}{$.1436$} & \multicolumn{2}{c}{$.0095$} \\
+$H_{12}$ sign error (\%) & \multicolumn{2}{c}{$24.79$} & \multicolumn{2}{c}{$.69$} \\
+$D$ MAE (mo) & \multicolumn{2}{c}{$.765$} & \multicolumn{2}{c}{$.026$} \\
+Regret (mo) & \multicolumn{2}{c}{$.140$} & \multicolumn{2}{c}{$.009$} \\
+Class error (\%) & \multicolumn{2}{c}{$45.15$} & \multicolumn{2}{c}{$1.27$} \\
+\quad Opposite (\%) & \multicolumn{2}{c}{$5.84$} & \multicolumn{2}{c}{$.54$} \\
+\quad Missed (\%) & \multicolumn{2}{c}{$14.20$} & \multicolumn{2}{c}{$.58$} \\
+\quad Excess (\%) & \multicolumn{2}{c}{$25.10$} & \multicolumn{2}{c}{$.58$} \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Panel A counts samples out of 200. All permits additional variables. In the row labeled Both, the two supports must meet the criterion at the same grid point. Panel B uses all test profiles. The last three rows partition the class error as in Table~\ref{tab:sim-read}B. MCSEs for percentages are in percentage points.\par}
+\end{minipage}
+\end{center}

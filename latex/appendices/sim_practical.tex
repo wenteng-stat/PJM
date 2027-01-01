@@ -1,0 +1,31 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Paired differences in prediction loss between procedures (first minus second).}\label{tab:sim-baselines}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Methods & $D$ MAE & Regret & Class error & Opposite \\
+\midrule
+\addlinespace[3pt]\multicolumn{5}{@{}l}{\textit{OP (200 pairs)}}\\[1pt]
+Dual vs. $M_{\rm CV}$ & $-.351$\,($.021$) & $-.216$\,($.010$) & $-16.82$\,($.75$) & $-7.26$\,($.46$) \\
+Dual vs. $C_{\rm CV}$ & $-.355$\,($.019$) & $-.210$\,($.009$) & $-17.22$\,($.70$) & $-6.46$\,($.41$) \\
+Dual vs. $B_{\rm long}$ & $-.200$\,($.022$) & $-.102$\,($.010$) & $-9.54$\,($.76$) & $-3.22$\,($.39$) \\
+$B_{\rm long}$ vs. $M_{\rm CV}$ & $-.152$\,($.011$) & $-.114$\,($.005$) & $-7.28$\,($.35$) & $-4.03$\,($.26$) \\
+Shared vs. $B_{\rm long}$ & $-.149$\,($.015$) & $-.083$\,($.008$) & $-6.61$\,($.62$) & $-2.99$\,($.32$) \\
+\addlinespace[3pt]\multicolumn{5}{@{}l}{\textit{OC (200 pairs)}}\\[1pt]
+Dual vs. $M_{\rm CV}$ & $-.104$\,($.022$) & $-.070$\,($.009$) & $-7.14$\,($.89$) & $-3.53$\,($.57$) \\
+Dual vs. $C_{\rm CV}$ & $-.060$\,($.022$) & $-.058$\,($.008$) & $-5.94$\,($.82$) & $-1.77$\,($.51$) \\
+Dual vs. $B_{\rm long}$ & $-.051$\,($.021$) & $-.084$\,($.009$) & $-8.41$\,($.90$) & $-2.92$\,($.55$) \\
+$B_{\rm long}$ vs. $M_{\rm CV}$ & $-.053$\,($.009$) & $.014$\,($.002$) & $1.26$\,($.22$) & $-.62$\,($.26$) \\
+Shared vs. $B_{\rm long}$ & $-.022$\,($.013$) & $.071$\,($.006$) & $5.44$\,($.59$) & $.52$\,($.54$) \\
+\addlinespace[3pt]\multicolumn{5}{@{}l}{\textit{ON (200 pairs)}}\\[1pt]
+Dual vs. $M_{\rm CV}$ & $-.376$\,($.022$) & $-.051$\,($.006$) & $-7.19$\,($.91$) & $-7.79$\,($.55$) \\
+Dual vs. $C_{\rm CV}$ & $-.366$\,($.022$) & $-.050$\,($.006$) & $-6.03$\,($.88$) & $-7.57$\,($.53$) \\
+Dual vs. $B_{\rm long}$ & $-.272$\,($.025$) & $-.039$\,($.006$) & $-6.16$\,($.94$) & $-5.45$\,($.57$) \\
+$B_{\rm long}$ vs. $M_{\rm CV}$ & $-.104$\,($.016$) & $-.012$\,($.002$) & $-1.03$\,($.30$) & $-2.34$\,($.29$) \\
+Shared vs. $B_{\rm long}$ & $-.311$\,($.023$) & $-.041$\,($.007$) & $-5.87$\,($1.04$) & $-6.27$\,($.62$) \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Entries give paired estimates (MCSE) in months for absolute error and regret and percentage points for class error and opposite treatment assignments. Each comparison uses the same test profiles and training identifiers within that setting.\par}
+\end{minipage}
+\end{center}

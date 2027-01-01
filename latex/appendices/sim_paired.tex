@@ -1,0 +1,26 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Paired differences in loss (separate directions minus a shared direction). The second block uses complete screening paths only.}\label{tab:sim-pair}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Setting & $H$ iMSE & $H_{12}$ sign & $D$ MAE & Regret & Class error \\
+\midrule
+\addlinespace[3pt]\multicolumn{6}{@{}l}{\textit{Specified variables}}\\[1pt]
+OP (200) & $-.0354$\,($.0064$) & $-2.34$\,($.43$) & $-.120$\,($.017$) & $-.048$\,($.008$) & $-4.41$\,($.73$) \\
+OC (199) & $-.0536$\,($.0047$) & $-12.57$\,($.63$) & $-.156$\,($.014$) & $-.168$\,($.007$) & $-17.42$\,($.85$) \\
+OC$-$OP (199) & $-.0181$\,($.0069$) & $-10.22$\,($.71$) & $-.036$\,($.019$) & $-.120$\,($.011$) & $-13.00$\,($1.03$) \\
+T (200) & $.0334$\,($.0037$) & $1.53$\,($.22$) & $.105$\,($.011$) & $.026$\,($.004$) & $3.35$\,($.45$) \\
+\addlinespace[3pt]\multicolumn{6}{@{}l}{\textit{Screened variables}}\\[1pt]
+OP (200) & $-.0004$\,($.0082$) & $-1.01$\,($.41$) & $-.051$\,($.019$) & $-.019$\,($.008$) & $-2.94$\,($.71$) \\
+OC (200) & $.0045$\,($.0079$) & $-8.64$\,($.75$) & $-.029$\,($.019$) & $-.154$\,($.010$) & $-13.84$\,($1.00$) \\
+OC$-$OP (200) & $.0049$\,($.0080$) & $-7.62$\,($.75$) & $.021$\,($.017$) & $-.135$\,($.011$) & $-10.91$\,($.98$) \\
+ON (200) & $.0207$\,($.0067$) & $1.88$\,($1.02$) & $.039$\,($.016$) & $.002$\,($.006$) & $-.29$\,($.96$) \\
+\addlinespace[3pt]\multicolumn{6}{@{}l}{\textit{First 40 samples, OC minus OP}}\\[1pt]
+Original & $-.0340$\,($.0140$) & $-11.62$\,($1.47$) & $-.060$\,($.037$) & $-.118$\,($.022$) & $-12.07$\,($2.16$) \\
+Extra starts & $-.0360$\,($.0139$) & $-11.65$\,($1.47$) & $-.069$\,($.037$) & $-.120$\,($.022$) & $-12.18$\,($2.18$) \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Counts beside the settings give the numbers of complete pairs. Loss differences use months for \(D\) and regret, percentage points for sign and class errors, and squared log hazard units for iMSE. Parentheses after estimates give MCSEs. OC minus OP uses all four fits for each contributing sample.\par}
+\end{minipage}
+\end{center}

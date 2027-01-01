@@ -1,0 +1,505 @@
+\section{Original-profile inference and finite-domain subgroups}\label{app:profile-inference}
+
+We compare treatments for a patient with baseline profile \(z=(g,y)\). The coded features \(g_L=G_1(g)\) and \(g_S=G_2(g)\) remain fixed as the directions vary. Evaluating both scores at the same profile lets us follow the effect of a change in either direction through to the estimated benefit.
+
+\subsection{Treatment benefit targets}
+
+\subsubsection{Orientation of the contrasts}
+
+For treatment \(x\in\{0,1\}\), let \(b_x=u_x+v\), where \(v\sim N_p(0,\Sigma)\), and let \(k(t)=\D(t)\gamma\). At the given profile,
+\[
+\begin{aligned}
+ u_x&=\mu+x\tau(\chi^\top g_L)^\top+\phi\chi^\top g_L+\rho^\top y,\\
+ d_x&=x\lambda(\alpha^\top g_S)+\eta\alpha^\top g_S+\beta^\top y,\\
+ h_x(t\mid v)&=\basehaz(t)e^{d_x+k(t)^\top(u_x+v)} .
+\end{aligned}
+\]
+The conditional log hazard ratio at a common residual is
+\[
+ \ell(t,g)=\lambda(\alpha^\top g_S)+k(t)^\top\tau(\chi^\top g_L)^\top.
+\]
+Use the baseline residual law to obtain $S_x$, and write
+\[
+ R_x(T\mid z)=\int_0^T S_x(t\mid z)\,dt,\qquad
+ D_R(T\mid z)=R_1(T\mid z)-R_0(T\mid z),\qquad z=(g,y).
+\]
+Positive $D_R$ favors treatment one. The analogous endpoint contrast is
+$\Delta_S(t\mid z)=S_1(t\mid z)-S_0(t\mid z)$. For a relative-benefit target use
+$D_\ell(t\mid z)=-\ell(t,g)$, so the same sign convention applies. These
+baseline targets are distinct from prediction conditional on a patient's
+observed longitudinal history and survival. For the affine implementation,
+$\tau(w)^\top=\tau_0+w\tau_1$ with column vectors
+$\tau_0=A^\top$ and $\tau_1=B^\top$.
+
+\subsubsection{Individual benefit, prevalence and treatment decisions}
+
+When death is the event, the RMST difference compares expected survival times restricted to a common horizon. It remains interpretable when the hazards cross. A relative
+target $D_\ell$ and a survival difference $\Delta_S$ address distinct scientific
+questions. The estimand, horizon and threshold are part of the
+scientific specification for an analysis.
+
+For a specified target distribution $Q$, distinguish the following.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{35mm}Y@{}}
+\toprule
+Scientific objective & Mathematical target\\
+\midrule
+Individual minimum benefit &
+$A_1=\{z:D(z)>\delta\}$ and $A_0=\{z:D(z)<-\delta\}$.\\
+Group average benefit &
+$\overline D(A)=\int_A D\,dQ/Q(A)$, with a stated group definition.\\
+Treatment-rule value &
+$V_c(d)=\E_Q[R_0+d(D_R-c)]$, with the arm mean and RMST difference at the same horizon and an offset $c$ in months.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The group average describes a set already defined by the individual rule, provided its weight is positive. If we must choose one of the two treatments for every patient and the offset is appropriate, pointwise maximization gives \(d^*(z)=\ind\{D_R(T\mid z)>c\}\) for the displayed utility. That binary choice has a different interpretation from evidence for either direction. An interval contained in \([-\delta,\delta]\) supports a contrast within the specified margin. An interval extending beyond the margin but failing to establish a direction leaves membership unresolved.
+
+\subsubsection{Genetic-only and clinical subgroups}
+
+A clinical subgroup based on $D_R(T\mid g,y)$ can depend on both genetics
+and pretreatment clinical risk. A genetic-only absolute target requires
+standardization. Two examples are
+\[
+ D_G^{\rm cond}(g)=\int D_R(T\mid g,y)\,Q(dy\mid g),\qquad
+ D_G^{\rm std}(g)=\int D_R(T\mid g,y)\,Q^*(dy).
+\]
+The first describes the clinical mix actually associated with that
+genotype. The second compares genotypes under a common clinical
+distribution. These averages answer different questions whenever the clinical mix varies across genotypes and matters for benefit. Either choice requires specifying the clinical distribution and checking that both arms are represented on the profiles being averaged. A common standard may otherwise introduce unsupported combinations of genetic and clinical features.
+
+For an interpretable genetic category $B$, another useful target is
+$\E_Q[D_R(T\mid G,Y)\mid G\in B]$. This is an average effect for a
+genetically defined group; it does not assert minimum benefit for every
+member. Its gradient is
+a weighted average of the individual target gradients when the weights
+are treated as fixed. For estimated population weights or an estimated
+standardization distribution, additional sampling variation must be
+included or the inference explicitly conditioned on that distribution.
+
+All these quantities are model-based contrasts for COMPASS. Causal
+interpretation needs consistency, treatment overlap, justified
+exchangeability given measured pretreatment covariates, and appropriate
+outcome/censoring assumptions. Variable selection, resampling, and
+subgroup stability do not establish these conditions.
+
+\subsection{Uncertainty in contrasts at fixed profiles}
+\label{sub:sec:inf-information}
+
+\subsubsection{Working covariance and coordinate map}
+
+The full Louis calculation in Appendix~\ref{app:information} includes
+the random-effect covariance, measurement variance, baseline log jumps,
+projection tangent coordinates, sphere curvature and cross-block
+missing-information terms \cite{Louis1982}. In the implementation with
+an affine longitudinal interaction, the corresponding covariance is
+obtained by inverting the full observed information plus the
+survival-spline roughness curvature.
+\begin{equation}
+ V_{\rm work}=(I_o+P)^{-1}.
+ \label{sub:eq:inf-working}
+\end{equation}
+Here information is on the total-log-likelihood scale; there is no
+additional factor $1/n$. We treat the fitted specification as fixed and omit both directional penalties in the refit.
+
+For binary treatment the implementation stores the two columns \(\tau_0=A^\top\) and \(\tau_1=B^\top\) separately. These are the vectorizations of the two one-row matrices in Section~\ref{est:app:linear}. In contrast, using the basis \((1,w)^\top\) in the general spline design places an intercept and slope next to each other for every trajectory coordinate. Both orders describe the same function. We must use the same order for the gradient and the covariance matrix.
+
+The affine implementation's \texttt{effect\_grid} evaluates
+fixed-score contrasts at $(w_1,w_2,t)$ using the covariance submatrix
+for $(\tau_0,\tau_1,\gamma,\xi)$. Evaluating the contrast at a fixed
+patient profile uses the chain-rule terms in
+\eqref{est:eq:fixed-profile-gradients} and the fitted feature map.
+For the affine longitudinal link, put $k(t)=\D(t)\gamma$,
+$w_1=\chi^\top g_L$, $w_2=\alpha^\top g_S$, and
+$\tau(w_1)^\top=\tau_0+w_1\tau_1$, with column trajectory
+coefficients. In the implementation order, the gradient at fixed scores is the row vector
+\[
+ \left(k(t)^\top,\ w_1 k(t)^\top,\
+       \tau(w_1)\D(t),\ B_\lambda(w_2)^\top\right).
+\]
+For a fixed patient, append the two tangent-coordinate blocks
+\begin{equation}
+ \nabla_{r_\chi}\ell=(k(t)^\top\tau_1)U_\chi^\top g_L,
+ \qquad
+ \nabla_{r_\alpha}\ell=
+    \{\xi^\top B'_\lambda(w_2)\}U_\alpha^\top g_S.
+ \label{sub:eq:inf-profile-gradient}
+\end{equation}
+Use this complete gradient with \texttt{full\_cov}. Adding a separate
+score-estimation variance to a fixed-score variance would omit cross
+terms. Use the same raw-score spline continuation and derivatives as
+the fitted model. The vectors $g_L,g_S$ must use the fitting column
+dictionary, reference categories, centers, and scales.
+
+\paragraph{Matching the fitted coordinates.}
+The implementation's covariance coordinates are raw entries of
+$\Sigma$, not Cholesky coefficients. Table~\ref{sub:tab:inf-coordinates}
+records the required map. The tangent bases are constructed internally
+by QR but are not returned with \texttt{full\_cov}. They should be
+saved with it, or reproduced by exactly the same construction; a
+different basis requires transforming both covariance and gradients.
+The direct derivative with respect to measurement variance is zero
+for a baseline survival target, but that nuisance coordinate remains
+in the full information inversion.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Block order in \texttt{full\_cov} & Convention\\
+\midrule
+$\mu,\tau_0,\tau_1,\phi$ & Each has $p$ coordinates.\\
+$\rho$ & Clinical coordinate varies within each trajectory coordinate.\\
+$\Sigma$ & Column $j=1,\ldots,p$, then row $i=1,\ldots,j$;
+an off-diagonal coordinate perturbs both symmetric entries.\\
+$\log\sigma^2,\eta,\beta$ & The stored \texttt{params\$sigma} is a
+standard deviation; information uses log variance.\\
+$\gamma,\xi$ & Association order follows \texttt{association\$link};
+then the survival-spline coefficients.\\
+$\zeta,r_\chi,r_\alpha$ & $\zeta_j=\log a_j$ in event-time order;
+projection charts use the tangent bases from the fit.\\
+\bottomrule
+\end{tabularx}
+\caption{Order of the free coordinates in the affine PJM implementation. We match the entries of each gradient to the covariance matrix by parameter name.}
+\label{sub:tab:inf-coordinates}
+\end{table}
+
+\subsubsection{Complete gradients for survival and RMST}
+\label{sub:sec:inf-survival-gradients}
+
+The event times are fixed in the differentiation. For the fitted event grid \(t_j^e\), \(j=1,\ldots,J\), and jumps
+$a_j=e^{\zeta_j}$, define, for baseline residual $v\sim N(0,\Sigma)$,
+\begin{align}
+ q_{xj}(v)&=\zeta_j+d_x+k_j^\top(u_x+v),\qquad k_j=k(t_j^e),\notag\\
+ C_x(t,v)&=\sum_{j:t_j^e\le t} e^{q_{xj}(v)},\qquad
+ S_x(t)=\E e^{-C_x(t,v)}.
+ \label{sub:eq:inf-survival-functional}
+\end{align}
+Covariates are suppressed. This expectation uses the baseline Gaussian
+law, not a subject's posterior distribution after observing outcomes.
+For a parameter perturbation other than $\Sigma$, with $v$ held fixed,
+\begin{align}
+ \dot q_{xj}(v)&=\dot\zeta_j+\dot d_x+
+       \dot k_j^\top(u_x+v)+k_j^\top\dot u_x,\notag\\
+ \dot S_x(t)&=-\E\left[e^{-C_x(t,v)}
+              \sum_{j:t_j^e\le t}e^{q_{xj}(v)}\dot q_{xj}(v)\right].
+ \label{sub:eq:inf-survival-derivative}
+\end{align}
+Thus baseline log-jump uncertainty is included explicitly. In the
+affine model, the mean and static-predictor derivatives needed here are
+\begin{align*}
+ \dot u_x={}&\dot\mu+x\dot\tau_0+xw_1\dot\tau_1+
+      w_1\dot\phi+\dot\rho^\top y+
+      (x\tau_1+\phi)\,g_L^\top U_\chi\dot r_\chi,\\
+ \dot d_x={}&xB_\lambda(w_2)^\top\dot\xi+
+      w_2\dot\eta+y^\top\dot\beta+
+      \{x\lambda'(w_2)+\eta\}\,g_S^\top U_\alpha\dot r_\alpha,\\
+ \dot k_j={}&\D(t_j^e)\dot\gamma.
+\end{align*}
+
+To account for \(\Sigma\), differentiate the Gaussian expectation with respect to the covariance itself. The gradient and Hessian of \(C_x\) in \(v\) give the vector \(m_x^*\in\R^p\) and matrix \(N_x^*\in\R^{p\times p}\) used below.
+
+\begin{proposition}[Gaussian covariance derivative]
+\label{sub:prop:inf-stein}
+For a positive-definite $\Sigma$, let
+\[
+ m_x^*(t,v)=\sum_{j:t_j^e\le t}e^{q_{xj}(v)}k_j,
+ \qquad
+ N_x^*(t,v)=\sum_{j:t_j^e\le t}e^{q_{xj}(v)}k_jk_j^\top.
+\]
+Holding the other model coordinates fixed, the directional derivative
+in a symmetric covariance direction $\dot\Sigma$ is
+\begin{equation}
+ \dot S_x(t)[\dot\Sigma]
+ =\frac12\E\left[e^{-C_x(t,v)}
+ \{m_x^*(t,v)^\top\dot\Sigma m_x^*(t,v)
+                 -\operatorname{tr}(\dot\Sigma N_x^*(t,v))\}\right].
+ \label{sub:eq:inf-covariance-derivative}
+\end{equation}
+\end{proposition}
+\begin{proof}
+For $f(v)=e^{-C_x(t,v)}$, direct differentiation gives
+$\nabla_v^2 f=e^{-C_x}(m_x^*m_x^{*\top}-N_x^*)$.
+Gaussian differentiation yields
+$\dot\E_\Sigma f[\dot\Sigma]
+=\tfrac12\E_\Sigma\operatorname{tr}(\dot\Sigma\nabla_v^2f)$
+\cite{Voigtlaender2021}. Substitution gives the formula. For the finite jump
+sum and finite parameters considered here, the required derivatives
+are dominated by finite sums of Gaussian exponential moments, so
+differentiation and integration are justified.
+\end{proof}
+
+For an off-diagonal covariance coordinate insert
+$\dot\Sigma=e_ie_j^\top+e_je_i^\top$; for a diagonal coordinate insert
+$e_ie_i^\top$. Combine \eqref{sub:eq:inf-survival-derivative} and
+\eqref{sub:eq:inf-covariance-derivative} to obtain the full gradient. Use
+common quadrature nodes for both arms and subtract their gradients.
+For the jump-baseline fit, survival is constant between event times.
+Consequently RMST and its gradient are interval-length-weighted sums
+of survival values and gradients; only Gaussian integration is
+numerical. Check quadrature accuracy against a tighter rule on a small
+set of profiles. The Gaussian dimension reduction in Appendix~\ref{app:survival-targets} can reduce this cost, particularly for
+slope-only association with a linear trajectory.
+
+\subsubsection{Differentials for general spline interactions}
+Use dots to denote differentials along a free-coordinate perturbation. At a fixed original profile, compute \(\dot W_1=G_1(g)^\top U_\chi\dot r_\chi\) and \(\dot W_2=G_2(g)^\top U_\alpha\dot r_\alpha\). All coded features and fitted preprocessing constants are fixed in these differentiations. The notation \(J_\tau(x)=\mathbb H(x,W_1)\) abbreviates the longitudinal design. Use $J_\tau(x)=I_p\otimes\{x\otimes B_\tau(W_1)\}^\top$
+and $h_\lambda(x)=x\otimes B_\lambda(W_2)$ for the designs in the two
+interaction blocks. The predictor differentials at that arm are
+\begin{align}
+ \dot u_x&=\dot\mu+J_\tau(x)\dot C+W_1\dot\phi+\dot\rho^\top y
+                  +\{\tau'(W_1)^\top x+\phi\}\dot W_1,\\
+ \dot d_x&=h_\lambda(x)^\top\dot\xi+W_2\dot\eta+y^\top\dot\beta
+                  +\{\lambda'(W_2)^\top x+\eta\}\dot W_2,\\
+ \dot k(t)&=\D(t)\dot\gamma .
+\end{align}
+For an affine fit the corresponding design and coefficient map replace \(J_\tau(x)\dot C\). In particular at binary \(x=1\), this term is \(\dot A^\top+W_1\dot B^\top\). The conditional log hazard ratio differential is
+\[
+ \dot\ell(t,g)=\dot d_1-\dot d_0+\dot k(t)^\top \trdiff(g)
+                             +k(t)^\top(\dot u_1-\dot u_0).
+\]
+Here the genetic main effects and common clinical and mean terms cancel. The tangent contributions are \(k(t)^\top\tau'(W_1)^\top\dot W_1\) and \(\lambda'(W_2)\dot W_2\) for binary treatment. Exponentiating gives the derivative of the hazard ratio as \(e^\ell\dot\ell\). Its interval can be calculated on the log ratio scale and exponentiated.
+
+For absolute targets, set \(b_x=u_x+v\), \(k_l=k(t_l^e)\), and \(q_{xl}(v)=\zeta_l+d_x+k_l^\top b_x\). With \(C_x(t,v)=\sum_{l:t_l^e\le t}e^{q_{xl}(v)}\) as in Appendix~\ref{app:survival-targets}, variation at a fixed prior draw is
+\[
+ \begin{aligned}\dot q_{xl}&=\dot\zeta_l+\dot d_x+\dot k_l^\top(u_x+v)+k_l^\top\dot u_x,
+ \\ \dot S_x\big|_{\Sigma}
+ &=-\E\left[e^{-C_x(t,v)}\sum_{l:t_l^e\le t}e^{q_{xl}(v)}\dot q_{xl}\right].\end{aligned}
+\]
+The expectation is under $N(0,\Sigma)$, with log-jump uncertainty
+explicit. Proposition~\ref{sub:prop:inf-stein} supplies the remaining
+covariance differential. In the raw-entry coordinates one uses
+$\dot\Sigma=E_s$ for each covariance entry, with both symmetric
+positions perturbed for an off-diagonal entry. This avoids
+differentiating the quadrature factorization. The measurement variance
+has zero direct derivative for baseline prediction and remains in
+the full information inversion.
+Subtract the arm derivatives for \(\Delta_S\), and sum them with the interval lengths from the event grid for RMST. For a fixed standardization measure, integrate the profile gradients against the same measure. These operations produce full gradient rows in \eqref{est:eq:E-order}, to be multiplied by the full covariance, including the cross blocks.
+
+\subsubsection{Finite-target Gaussian simulation}
+\label{sub:sec:inf-finite-targets}
+
+For \(M\) prespecified benefit targets \(D_1,\ldots,D_M\), let \(A_D\) have one row per target, equal to its transposed full gradient. Their working covariance and marginal variances are
+\begin{equation}
+ C_D=A_DV_{\rm work}A_D^\top,
+ \qquad s_j^2=(C_D)_{jj}.
+ \label{sub:eq:inf-target-covariance}
+\end{equation}
+Simulate $Z\sim N(0,C_D)$ and estimate the desired quantile of
+$\max_{j:s_j>0}|Z_j|/s_j$. The resulting intervals use the estimated dependence
+between targets. Equivalently, simulate $A_D L_V Z^*$, where
+$L_VL_V^\top=V_{\rm work}$ and $Z^*$ is standard Gaussian.
+This calculation simulates linearized target errors directly. It avoids drawing variance parameters outside the positive-definite cone or directions off the sphere. If a standard error is zero or nearly zero, we check for degeneracy before forming standardized errors. A zero estimate alone does not imply that the benefit is known.
+
+The inference domain must be stated on the original covariate scale.
+Exactly repeated targets may be collapsed. For example, a slope-only association with a linear time basis gives a time-constant conditional contrast, and categorical genomic profiles may produce a small finite family. Clinical absolute-benefit
+targets generally remain distinct. Corollary~\ref{cor:fixed-targets} concerns a prespecified finite family under a prespecified model. For an empirically selected fit, simulating the maximum alone does not account for selection or smoothing bias.
+
+\subsection{Finite-domain confidence subgroups}
+\label{sub:sec:sub-procedure}
+
+The finite-domain procedure constructs joint intervals for a
+specified collection of treatment contrasts and uses them to bound
+the corresponding subgroup sets and their weighted prevalence
+\cite{Schnell2021,Schnell2020}.
+
+\subsubsection{The evaluation domain and working joint distribution}
+\label{sub:sec:sub-domain}
+
+Specify profiles \(z_1,\ldots,z_M\), an estimand \(D\), a horizon where
+needed, and a clinical threshold \(\delta\geq0\). Positive \(D\) favors
+treatment one. The profiles are fixed in the original covariate
+coordinates; estimated genetic scores must be recomputed within every
+parameter perturbation or refit. Let
+\[
+ D_j=D(z_j),\qquad
+ \boldsymbol D=(D_1,\ldots,D_M)^\top,
+ \qquad
+ Q_M=\sum_{j=1}^M w_j\delta_{z_j},
+ \quad w_j\geq0,\quad \sum_jw_j=1.
+\]
+Let \(\widehat{\boldsymbol D}=(\widehat D_1,\ldots,\widehat D_M)^\top\) denote the fitted vector. Here \(\delta_z\) denotes a point mass, distinct from the benefit
+threshold. The weights specify the target profile distribution.
+Equal weights on observed patients describe the empirical cohort;
+equal weights on an artificial grid generally do not describe patient
+prevalence. Inference below concerns \(Q_M\), with the profiles and
+weights treated as fixed. A population interpretation requires an
+additional justification for this target measure. Repeated profiles
+may be collapsed with their weights added.
+
+In the free coordinates \(\vartheta\) of \eqref{eq:main-coordinates}, the \(j\)th row of \(A_D\) is evaluated at fixed \(z_j\). The working covariance and standard errors are
+\begin{equation}\label{sub:eq:sub-cov}
+\begin{aligned}
+ (A_D)_{j\cdot}&=
+ \left.\frac{\partial D(z_j;\vartheta)}
+ {\partial\vartheta^\top}\right|_{\widehat\vartheta},\\
+ C_D&=A_D V_{\work}A_D^\top,\qquad s_j=\sqrt{(C_D)_{jj}}.
+\end{aligned}
+\end{equation}
+This derivative includes the dependence of the scores on the directions. For survival and RMST, the relevant baseline
+hazard and covariance parameters must also be included. Any omission
+defines a more limited working calculation.
+
+Let \(r=\rank(C_D)\). For a factor \(B_D\in\R^{M\times r}\) satisfying \(C_D=B_DB_D^\top\), use \(B\) independent draws
+\(\epsilon^{(b)}\sim N_r(0,I_r)\) to generate
+\(E^{(b)}=B_D\epsilon^{(b)}\). With \(s_j>0\), calculate
+\[
+ M^{(b)}=\max_{1\leq j\leq M}\frac{|E_j^{(b)}|}{s_j},
+ \qquad
+ c_{1-\varepsilon}=\text{empirical }(1-\varepsilon)\text{ quantile of }
+ \{M^{(b)}\}_{b=1}^B,
+\]
+and set
+\begin{equation}
+ L_j=\widehat D_j-c_{1-\varepsilon} s_j,\qquad
+ U_j=\widehat D_j+c_{1-\varepsilon} s_j.
+ \label{sub:eq:sub-bands}
+\end{equation}
+The factorization can retain only nonzero eigenvalues; the method does
+not require an inverse of \(C_D\). A genuinely deterministic
+target can be treated separately. An apparent zero variance caused by
+failed information inversion should instead be reported as unavailable.
+Materially negative covariance eigenvalues require investigation.
+
+The same Gaussian draw contributes to every profile. Independent draws for different profiles would discard the correlations that can make joint calibration less conservative than Bonferroni adjustment.
+After the covariance is available, \(B\) draws cost approximately
+\(O(BMr)\). Include all horizons or contrasts intended for a joint
+claim in the same family. The stability of the critical quantile should be checked with the fitted covariance.
+
+\paragraph{Coverage under a Gaussian model.}
+In the Gaussian mean problem
+\(\widehat{\boldsymbol D}-\boldsymbol D\sim N_M(0,C)\), with known
+\(C\), the exact maximum quantile gives simultaneous coverage at least
+\(1-\varepsilon\). Finite Monte Carlo introduces quantile approximation.
+For PJM the repeated-sampling argument for an estimated covariance is given in Appendix~\ref{fix:target}. Conditioning the Gaussian draws on the fit does not yield coverage conditional on a model selection event.
+
+\subsubsection{Directional evidence, the specified margin and uncertainty}
+\label{sub:sec:sub-labels}
+
+The interval for each profile gives one of four conclusions.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Label & Interval condition\\
+\midrule
+Treatment-one benefit & \(L_j>\delta\)\\
+Treatment-zero benefit & \(U_j<-\delta\)\\
+Within the specified margin & \(L_j\geq-\delta,\ U_j\leq\delta\)\\
+Unresolved & None of the preceding conditions\\
+\bottomrule
+\end{tabular}
+\end{center}
+At zero margin only a singleton interval at zero is entirely within the margin. Failure to establish a direction alone does not imply a small effect.
+
+These are statements about the chosen profile-specific
+contrast, which for RMST is a difference in conditional expected
+restricted survival. They do not assert that every actual patient
+with the profile has the same individual treatment effect.
+
+Define the true finite-domain sets
+\[
+ A_1(d)=\{j:D_j>d\},\qquad A_0(d)=\{j:D_j<-d\},
+\]
+and their inner and outer estimates
+\[
+\begin{array}{ll}
+ I_1(d)=\{j:L_j>d\},&O_1(d)=\{j:U_j>d\},\\
+ I_0(d)=\{j:U_j<-d\},&O_0(d)=\{j:L_j<-d\}.
+\end{array}
+\]
+For example, \(O_1(\delta)\setminus I_1(\delta)\) comprises profiles
+whose membership in the treatment-one benefiting set remains uncertain.
+
+\begin{proposition}[Subgroup and prevalence bounds]
+\label{sub:prop:sub-envelope}
+Suppose
+\(\mathbb P\{L_j\leq D_j\leq U_j\text{ for all }j\}\geq1-\varepsilon\).
+With probability at least \(1-\varepsilon\),
+\[
+ I_x(d)\subseteq A_x(d)\subseteq O_x(d),
+ \qquad x=0,1,
+\]
+simultaneously for every \(d\geq0\). In particular, defining
+\[
+ p_L(d)=\sum_jw_j1\{L_j>d\},\quad
+ p(d)=\sum_jw_j1\{D_j>d\},\quad
+ p_U(d)=\sum_jw_j1\{U_j>d\},
+\]
+gives \(p_L(d)\leq p(d)\leq p_U(d)\) simultaneously for every real \(d\).
+\end{proposition}
+
+\begin{proof}
+On the simultaneous coverage event, \(L_j>d\) implies \(D_j>d\),
+and \(D_j>d\) implies \(U_j>d\), for every \(j\) and every \(d\).
+The negative-benefit inclusions follow in the same way. Summing the
+indicator inequalities with nonnegative weights proves the prevalence
+bounds. All conclusions use the same event.
+\end{proof}
+
+For an RMST comparison, plotting \(p_L(d)\), the plug-in prevalence and \(p_U(d)\) against \(d\) in months shows how the size of the supported group changes as the required benefit increases. All thresholds use the same coverage event, so the plot requires neither additional fits nor a further multiplicity adjustment over thresholds. The primary clinical threshold
+should nevertheless be chosen for scientific reasons. The
+proposition does not supply inference between the evaluated profiles.
+
+For any possibly data-selected set \(S\) with positive total weight, the same event
+also bounds its weighted average benefit:
+\begin{equation}
+ \frac{\sum_{j\in S}w_jL_j}{\sum_{j\in S}w_j}
+ \leq
+ \frac{\sum_{j\in S}w_jD_j}{\sum_{j\in S}w_j}
+ \leq
+ \frac{\sum_{j\in S}w_jU_j}{\sum_{j\in S}w_j}.
+ \label{sub:eq:sub-average}
+\end{equation}
+These bounds can be conservative. Direct covariance-based intervals
+for a small prespecified collection of group averages can be narrower. Ordinary fixed-group intervals are not justified after
+searching the same data for a favorable group.
+
+\paragraph{Reference procedures and an optional refinement.}
+Report the plug-in sets \(\{\widehat D_j>\delta\}\) as candidate sets
+and pointwise-interval classifications as a simple reference.
+They answer useful descriptive questions but lack the simultaneous
+set-inclusion guarantee. Evaluate error rates together with correctly
+identified prevalence and the unresolved fraction.
+
+For a fixed treatment-one threshold, an optional one-sided step-down
+procedure can reuse the same centered joint draws: calibrate the
+maximum over the remaining hypotheses \(H_j:D_j\leq\delta\),
+remove rejections, and repeat. This is an established refinement
+\cite{Schnell2020,Schnell2021}. If both treatment directions are tested,
+they must be included in a joint family or receive a stated error
+allocation. Such fixed-threshold rejections do not automatically
+produce the all-threshold interval envelope above; the single-step
+procedure remains the primary recommendation.
+
+\subsection{Stability across refits}
+\label{sub:sec:sub-bootstrap-frequency}
+
+Let \(D_j^{(b)}\) denote the fitted benefit at \(z_j\) in resample \(b\), using that fit's preprocessing and estimated directions. When all \(B\) resampling fits succeed, the frequency
+\[
+ \widehat p_1(z_j)=
+ B^{-1}\sum_{b=1}^B1\{D_j^{(b)}>\delta\}
+\]
+describes how often the resampling-and-fitting procedure places the
+same original profile above the threshold. It is not automatically
+a posterior probability or a calibrated local false-discovery
+probability. Under a symmetric normal location approximation its
+complement can coincide numerically with a one-sided Wald \(p\)-value;
+that coincidence is not general. Centered bootstrap errors, rather
+than an interpretation of raw frequencies as probabilities of truth,
+are needed for a bootstrap confidence-subgroup construction
+\cite{Schnell2021}.
+
+Report which modeling choices were repeated in each resample, together with the numbers of attempted fits and numerical failures. If \(B\) resamples were attempted, \(F\) failed, and \(k\)
+successful fits classified a profile as benefiting, report
+\(k/(B-F)\) when $B>F$, together with
+\[
+ \left[\frac{k}{B},\,\frac{k+F}{B}\right].
+\]
+The endpoints assign all failed classifications to nonbenefit and to benefit, respectively. This gives a descriptive range with no confidence level attached. Stability addresses reproducibility of the fitted procedure. External validation and causal identification require separate evidence.
+
+\paragraph{Sensitivity to model specification.}
+Across candidate fits, evaluate the same benefit target at common original
+profiles and with the same standardization. The envelope
+$[\min_j L_{ij},\max_j U_{ij}]$ for profile $i$ summarizes the sensitivity
+of its working interval to the candidate specifications indexed by $j$.
+Changing the latent structure can change the target \(D_\ell(t)\) itself. A range of predictions then describes structural sensitivity. For a comparison of classification errors on a common target, Appendix~\ref{app:list} requires a valid simultaneous reference and takes the envelope only after the errors have been summed within each model.

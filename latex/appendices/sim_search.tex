@@ -1,0 +1,23 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Mean computation time and E-steps per scheduled sample and mean loss per eligible sample in the slope experiment.}\label{tab:sim-search}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Strategy & CPU (s) & E-steps & $H$ iMSE & $H_{12}$ sign & $D$ MAE & Regret & Class error \\
+\midrule
+\addlinespace[3pt]\multicolumn{8}{@{}l}{\textit{OP (200 eligible)}}\\[1pt]
+$45^\circ$ & $8.76$ & $71.3$ & $.0974$ & $9.37$ & $.656$ & $.050$ & $17.73$ \\
+Three full runs & $23.91$ & $217.3$ & $.0974$ & $9.37$ & $.656$ & $.050$ & $17.73$ \\
+Short runs & $12.05$ & $93.5$ & $.0974$ & $9.37$ & $.656$ & $.050$ & $17.73$ \\
+Short runs + search & $13.04$ & $94.5$ & $.0997$ & $9.56$ & $.663$ & $.052$ & $17.98$ \\
+\addlinespace[3pt]\multicolumn{8}{@{}l}{\textit{OC (199 eligible)}}\\[1pt]
+$45^\circ$ & $9.02$ & $72.9$ & $.1002$ & $20.44$ & $.671$ & $.097$ & $35.07$ \\
+Three full runs & $24.49$ & $219.5$ & $.1002$ & $20.44$ & $.671$ & $.097$ & $35.07$ \\
+Short runs & $12.08$ & $94.5$ & $.1002$ & $20.44$ & $.671$ & $.097$ & $35.07$ \\
+Short runs + search & $12.98$ & $94.7$ & $.1006$ & $20.55$ & $.672$ & $.098$ & $35.19$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize The short-run strategy continues the best prefix. Costs use the required path segments out of three completed runs. An iteration limit still incurs cost. Rates are percentages and time losses are in months.\par}
+\end{minipage}
+\end{center}

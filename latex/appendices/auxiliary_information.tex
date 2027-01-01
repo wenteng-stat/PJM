@@ -1,0 +1,104 @@
+\subsection{When can a reading change classification?}\label{ti:learn}
+We compare the records M and J of Appendix~\ref{ti:id}. The analysis is conditional on a common, correctly specified experiment. The original joint fit, a smaller joint fit with a shared genetic direction and an ordinary clinical regression need not have the same attainable survival laws. A comparison of their performance reflects differences in the models as well as in the available measurements.
+
+\paragraph{Target-specific information.}
+For a vector of pathwise differentiable functionals of the marginal law of M, let \(\psi_M\) be its efficient influence function. Suppose every regular joint path induces an admissible marginal path with score \(\E(S_J\mid M)\), and take derivatives of the same target in both experiments. Then
+\(\E[\psi_M S_J]=\E[\psi_M\E(S_J\mid M)]\)
+is the joint path derivative. Projection onto the closed joint tangent space gives the efficient influence function \(\psi_J\), componentwise. Orthogonality gives
+\[
+ V_M-V_J=\E[(\psi_M-\psi_J)(\psi_M-\psi_J)^\top]\succeq0
+\]
+for the two efficient covariances. Strict reduction requires a nonzero residual for the specific target. To attribute a reduction to the readings alone, we require the same attainable marginal model and comparable regular paths, with no other restrictions favoring J.
+
+For example, let the identifiable finite-dimensional parameter \(\theta\) include all marginal nuisance parameters and have nonsingular information \(I_M\). Assume variation independence of the additional conditional nuisance parameters. The scores for the conditional law of the readings have mean zero given M. After projection off the conditional nuisance scores they remain orthogonal to the marginal score. If their residual covariance is \(K\), \(I_J=I_M+K\). For a target gradient row \(G\), subtraction of the inverse information matrices gives
+\begin{equation}\label{ti:K}
+ \sigma_M^2-\sigma_J^2
+ =v^\top(I+K^{1/2}I_M^{-1}K^{1/2})^{-1}v,
+ \qquad v=K^{1/2}I_M^{-1}G^\top .
+\end{equation}
+Indeed, multiplying the corresponding inverse update by \(I_M+K\) gives the identity. The middle factor is positive definite. A prognostic increment orthogonal in this sense gives no improvement. An unrestricted conditional law can absorb all the extra score. In PJM the baseline hazard is a nuisance function. Applying this formula to the finite parameter block alone would omit the projection needed to account for its estimation. Neither argument establishes efficiency after selection.
+
+\paragraph{A shared latent example allowing unknown shifts in the readings.}
+Let \(x\) be uniform on \([-1,1]\), with equal randomization \(a=0,1\). Measure time in years, with administrative censoring at one year. Set
+\[
+ \eta=\beta-a(\theta_0+\theta_1x),\quad
+ l=(1,-a,-ax)^\top,\quad
+ \lambda_v=e^{\eta+v},\qquad v\sim N(0,.6^2).
+\]
+The death rate is \(\lambda_v\). If alive at .25, a patient has one reading
+\(Y^*=m_a(x)+v+e\), \(e\sim N(0,.4^2)\) independent, with unknown affine \(m_a\) in each arm. This is a random-intercept submodel with known loading and variances. Absorb the common intercept into the baseline rate, subtract the reference mean slope from the static prognostic coefficient, and take static interaction \(-(\theta_0+\theta_1x)-(m_1-m_0)\). Then \(D_\ell(t)=\theta_0+\theta_1 x\) at every time. The observed clock is determined by the event record. M estimates the same \((\beta,\theta_0,\theta_1)\) without estimating the separate shifts. The survival probability at one year is strictly decreasing in \(\eta\), with strictly negative derivative. Full design rank identifies these three parameters and gives positive information.
+
+Does the reading still supply information if we have to estimate its mean? Given M with observed time \(t\) and death indicator \(d\), the posterior density of \(v\) is proportional to \(\lambda_v^d e^{-t\lambda_v}\) times its normal density. The conditional derivative of \(\E(Y^*\mid M)\) with respect to \(\eta\) at fixed \(m_a\) is
+\[
+ D_t=\Cov(v,d-t\lambda_v\mid M)=-t\Cov(v,\lambda_v\mid M).
+\]
+The covariance formula defines \(D_t\) for every \(t>0\) via the latent reading, including deaths before the visit. Only patients alive at the visit supply a reading. In a parameter direction \(u\), allowing a nuisance adjustment \(b_a(x)\), the derivative becomes \(l^\top u D_t-b_a(x)\). Conditional Cauchy--Schwarz bounds the information for that direction below by the squared derivative divided by \(\Var(Y^*\mid M)\). Allowing even an unrestricted \(b_a(x)\) in this minimization gives a lower bound. Writing \(w=\ind\{t\ge.25\}/\{\Var(v\mid M)+.4^2\}\), this yields
+\begin{equation}\label{ti:low}
+ K\succeq K_0=\E\!\left[w(D_t-\overline D)^2ll^\top\right],
+ \qquad \overline D=\frac{\E(wD_t\mid a,x)}{\E(w\mid a,x)} .
+\end{equation}
+For patients who die, strict monotonicity gives \(D_t<0\) at all positive times. It tends to zero as \(t\downarrow0\). As a function of positive \(t\) it is real analytic, since each required Laplace integral admits a complex neighborhood with positive real time and integrable derivatives. It cannot be constant on \((.25,1)\). Deaths there have positive density at every \(a,x\). Full design rank now gives \(K_0\succ0\). The conditional mean score identity uses differentiation under a normal mixture with finite complete-score second moments. This argument would fail with a freely varying measurement shift conditional on death time.
+
+For \(r(y)=(1-e^{-y})/y\), the restricted contrast in months is
+\(12\E[r(\lambda_{v,1})-r(\lambda_{v,0})]\), with
+\(yr'(y)=e^{-y}-r(y)<0\). Both contrasts have nonzero gradients. The marginal score is \(l\,\E(d-t\lambda_v\mid M)\). Integrating its square and \eqref{ti:low} at \((\beta,\theta_0,\theta_1)=(-.2,0,.6)\) gives the following population illustrations. The last column uses \((I_M+K_0)^{-1}\), an upper bound for the efficient covariance in J. The entries are standard deviations of root-\(n\) limits, in each row's own units.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Threshold surface & \(x\) & M & J upper bound\\
+\midrule
+\(D_\ell(t)=0\)&0&3.0150&3.0091\\
+\(D_\ell(t)=.15\)&.2500&3.2462&3.2405\\
+\(D_\ell(t)=-.15\)&$-.2500$&3.0628&3.0562\\
+\(D_R=0\)&0&8.3232&8.3071\\
+\(D_R=.5\)&.3133&8.8254&8.8102\\
+\(D_R=-.5\)&$-.2928$&8.8327&8.8133\\
+\bottomrule
+\end{tabular}
+\end{center}
+The margins are illustrative. This bound demonstrates a mechanism, without measuring the attainable gain in a selected model. At zero, dividing each standard deviation by the corresponding absolute profile derivative gives the same numbers on both scales, by the positive factor in \eqref{ti:centroid}.
+
+\paragraph{A contrasting prognosis experiment.}
+For an exponential model with complete death times, equal randomization and log rate \(\beta-\theta(a-1/2)\), the marginal information in these coordinates is \(\diag(1,1/4)\). A reading with independent unit normal noise about \(\beta\), obtained only if alive at a fixed visit, adds the visit probability to the first diagonal entry alone. The variance for \(D_\ell(t)=\theta\) is unchanged, as is the first-order variance for \(D_R\) at \(\theta=0\) because its derivative in \(\beta\) vanishes there. With an unknown free offset in that reading even this prognosis increment disappears. This is an auxiliary-data control. A parameter-free noise law given M adds no efficient information.
+
+\paragraph{Finite profiles and simultaneous evidence.}
+For each sign \(s\), use \(u=sD-\delta_D\), and let \(Z_n=\sqrt n\,s(\widehat D-D)\Rightarrow N(b,\sigma^2)\), with \(\sigma>0\). If \(\sqrt n\,u\to h\) and the scaled half-width tends in probability to \(c\sigma\), the probability of passing the signed lower limit tends to
+\(\Phi((h+b)/\sigma-c)\). Set \(c=0\) for the point classification. These follow by subtraction and continuity, proving \eqref{ti:point} under its stated centering. For \(h<0\) this is a false inclusion, and for an exact tie the truth also excludes the profile. For one specified direction a centered point estimate at a tie has a limiting false inclusion probability of one half. At zero margin and a true tie, either nonzero label is wrong, so the error probability of the three-state point rule tends to one under the stated continuous limit. A fixed nonzero gap is eventually classified correctly under consistency and shrinking widths. For the opposite direction replace \(s\) by \(-s\) and recompute the margin. At a positive threshold, a small crossing of one boundary is generally a move to or from the middle. Wrong direction requires crossing the other boundary too.
+
+Take two normal location estimates with root-\(n\) covariance matrices
+\[
+ V_M=\begin{pmatrix}1&.9\\.9&1\end{pmatrix},\qquad V_J=.09I_2 .
+\]
+This is a nested Gaussian experiment since \(V_J^{-1}-V_M^{-1}\succ0\) can be supplied by independent observations. For two-sided .95 coverage of the two means the respective maximum critical values are 2.108143 and 2.236477. The first solves
+\[
+ \int_{-c}^c\varphi(x)\left\{\Phi\left(\frac{c-.9x}{\sqrt{.19}}\right)
+ -\Phi\left(\frac{-c-.9x}{\sqrt{.19}}\right)\right\}dx=.95,
+\]
+where \(\varphi\) is the standard normal density. The second satisfies \((2\Phi(c)-1)^2=.95\). At zero threshold and two equal positive local distances .03, point exclusions decrease from .48803 to .46017 but correct inner inclusions per profile decrease from .01885 to .01632. False opposite declarations decrease from .01625 to .00973. The two procedures have the same simultaneous coverage but different probabilities of false inclusion. This difference concerns the reporting procedure. We could always ignore the additional observations in the richer experiment.
+
+\paragraph{Continuous thresholds.}
+For a single oriented boundary define \(A=\{u>0\}\) and \(I=\{\widehat u>\widehat w\}\) with nonnegative half-width \(\widehat w\). Near zero suppose the target distribution has coordinates \((u,y)\) with bounded density \(f(u,y)\) relative to \(du\,dP(y)\), continuous at zero uniformly in \(y\). This coordinate choice requires a regular transverse crossing. Put \(d\nu=f(0,y)dP(y)\). Assume the scaled error and half-width processes converge jointly in the uniform norm on a fixed strip to processes continuous uniformly across the surface with restrictions \(Z(y),c\sigma(y)\) there, and there are no errors outside it with probability tending to one. Then
+\[
+ \sqrt n\big(Q(A\setminus I),Q(I\setminus A)\big)
+ \Rightarrow
+ \left(\int(c\sigma-Z)_+\,d\nu,\ \int(Z-c\sigma)_+\,d\nu\right).
+\]
+Indeed, by tightness one may first restrict to \(|\sqrt n\,u|\le B\) with arbitrarily high probability for large \(B\). Substitute \(r=\sqrt n\,u\). At a uniformly convergent sequence of processes with the stated limit, the indicators converge except at \(r=0\) and \(r=c\sigma(y)-Z(y)\) for each \(y\). Dominated convergence, then removal of the truncation, gives the two lengths. For a smooth profile density \(p\), the corresponding surface weight is \(p/\|\nabla D\|\) by the change of variables in the normal direction. Related level-set approximations appear in \cite{Qiao2020}.
+
+If the scaled masses are uniformly integrable and \(Z(y)\) is marginally centered normal with standard deviation \(\sigma(y)\), integrate the two normal positive parts. The expected limits are
+\[
+ \{c\Phi(c)+\varphi(c)\}\int\sigma\,d\nu,\quad
+ \{\varphi(c)-c\Phi(-c)\}\int\sigma\,d\nu .
+\]
+For the point set, \(c=0\) gives expected symmetric difference to first order \(\sqrt{2/(\pi n)}\int\sigma\,d\nu\). In the common efficient experiment this leading constant decreases strictly if and only if the variance decreases on a set of positive surface measure. For a single oriented group at zero this already counts a sign flip once. Adding both group errors would count it twice. Comparing misses with simultaneous bands requires the full first constant. Neither expression is a familywise error probability. A finite list of intervals does not establish these process conditions or cover a continuum.
+
+If the limiting process is biased, retain its mean in \(Z\). For \(D=2X\) with \(X\) uniform on \([-1,1]\), a common additive normal estimation error of scale \(n^{-1/2}\) yields point constant \(\E|Z|/4\) at zero. Moving from \(N(0,1)\) to \(N(1,.3^2)\) increases this constant from .19947 to .25002. Rare complete failures can also dominate the expectation even if the local limit is unchanged. For example a probability \(n^{-1/2}\) of missing an entire positive-mass group contributes its mass to the scaled expectation. Boundary atoms, fixed rounding and vanishing gradients call for separate analysis.
+
+\subsection{A paired display after reselection}\label{ti:repeat}
+At a fixed profile, time, scale and margin, code the point state \(+1,0,-1\). Among \(m\ge2\) comparable fits with counts \(n_j\) per state, the fraction of ordered pairs disagreeing is
+\(1-\sum_j n_j(n_j-1)/\{m(m-1)\}\).
+Report the denominator and average over the prespecified original profiles. The rate is undefined when fewer than two fits are comparable. With \(k\) changes and \(r\) unavailable comparisons among \(N\) planned pairs, the arithmetic range over assignments of missing states is bounded by \([k/N,(k+r)/N]\). These bounds cannot restore identification outside the support. Report both inner sets, intervals within the margin, unresolved cases and failures separately. If two patients exchange fitted gains of .8 and .2 months, neither the mean nor the signs change, yet both patients change groups at .5 month.
+
+For a pair of successful fits, the change in the half-width equals
+\(\bar c\,\Delta\widehat{\rm se}+\overline{\widehat{\rm se}}\,\Delta c\).
+Keep the indexed family fixed for this diagnostic. Separate unsupported profiles and account for attempts before conditioning on success. A fresh independent sample for estimation after specification choice can justify conditional use of Appendix~\ref{app:fixed} only for specifications meeting its assumptions, including correct specification, supported targets and the required control of numerical and smoothing errors. Uniform validity over the random specifications or a fixed finite list of valid choices is required. Stability alone establishes none of these conditions.

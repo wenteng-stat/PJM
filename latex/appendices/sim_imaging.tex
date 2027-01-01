@@ -1,0 +1,37 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Mean losses with (J) and without (S) tumor measurements during training. Each row uses 200 samples.}\label{tab:sim-js}
+\centering\footnotesize\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{1.07}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Setting & Fit & $H$ iMSE & $H_{12}$ sign & $D$ MAE & Regret & Class error \\
+\midrule
+\addlinespace[3pt]\multicolumn{7}{@{}l}{\textit{Current value and slope}}\\[1pt]
+OP & J & $.0852$\,($.0052$) & $8.17$\,($.40$) & $.585$\,($.017$) & $.046$\,($.004$) & $17.05$\,($.70$) \\
+ & S & $.1612$\,($.0077$) & $12.34$\,($.61$) & $.795$\,($.021$) & $.087$\,($.008$) & $22.59$\,($.79$) \\
+\addlinespace[1.5pt]
+OC & J & $.0843$\,($.0050$) & $17.49$\,($.53$) & $.583$\,($.018$) & $.078$\,($.005$) & $32.11$\,($.94$) \\
+ & S & $.1549$\,($.0068$) & $23.46$\,($.75$) & $.784$\,($.020$) & $.118$\,($.008$) & $39.11$\,($.97$) \\
+\addlinespace[1.5pt]
+DP & J & $.0793$\,($.0045$) & $12.36$\,($.43$) & $.592$\,($.018$) & $.063$\,($.004$) & $24.28$\,($.83$) \\
+ & S & $.1485$\,($.0080$) & $16.49$\,($.70$) & $.773$\,($.023$) & $.100$\,($.008$) & $29.32$\,($.89$) \\
+\addlinespace[1.5pt]
+DC & J & $.0773$\,($.0043$) & $11.57$\,($.43$) & $.576$\,($.017$) & $.058$\,($.005$) & $22.36$\,($.82$) \\
+ & S & $.1453$\,($.0069$) & $16.28$\,($.71$) & $.765$\,($.021$) & $.095$\,($.007$) & $27.69$\,($.85$) \\
+\addlinespace[3pt]\multicolumn{7}{@{}l}{\textit{Transformed slope alone}}\\[1pt]
+OP & J & $.0862$\,($.0055$) & $8.69$\,($.40$) & $.616$\,($.018$) & $.046$\,($.004$) & $16.56$\,($.65$) \\
+ & S & $.1211$\,($.0065$) & $10.68$\,($.46$) & $.738$\,($.019$) & $.068$\,($.006$) & $19.59$\,($.68$) \\
+\addlinespace[1.5pt]
+OC & J & $.0877$\,($.0053$) & $18.84$\,($.60$) & $.618$\,($.018$) & $.084$\,($.005$) & $33.06$\,($.87$) \\
+ & S & $.1230$\,($.0062$) & $20.99$\,($.70$) & $.743$\,($.019$) & $.105$\,($.006$) & $36.44$\,($.91$) \\
+\addlinespace[1.5pt]
+DP & J & $.0803$\,($.0044$) & $13.64$\,($.48$) & $.620$\,($.018$) & $.066$\,($.004$) & $24.18$\,($.78$) \\
+ & S & $.1110$\,($.0061$) & $15.32$\,($.58$) & $.721$\,($.020$) & $.086$\,($.007$) & $26.65$\,($.84$) \\
+\addlinespace[1.5pt]
+DC & J & $.0789$\,($.0042$) & $12.27$\,($.47$) & $.608$\,($.017$) & $.060$\,($.004$) & $22.40$\,($.75$) \\
+ & S & $.1096$\,($.0056$) & $13.90$\,($.50$) & $.714$\,($.018$) & $.077$\,($.005$) & $25.15$\,($.76$) \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Parentheses give MCSEs. Sign and class errors are percentages. Absolute error and regret are in months. See Table~\ref{tab:sim-read}A for paired differences.\par}
+\end{minipage}
+\end{center}

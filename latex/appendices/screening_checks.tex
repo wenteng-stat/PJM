@@ -1,0 +1,26 @@
+\clearpage
+\subsection{Choosing a specification after screening}\label{sim:tuned}
+
+In the main screening comparison we chose the variables for each index and kept the rest of the specification fixed. Would choosing the remaining model components by GIC improve prediction? We examined this question in the first 40 training samples in each of OP and OC. Within each sample and setting we held the two supports selected by PS-BIC fixed and used GIC in \eqref{eq:gic} to choose the association, spline dimension and smoothing weight. Only the dual model entered this comparison.
+
+We crossed three associations (current value, slope or both) with two cubic spline bases for the static interaction and three roughness weights \(\kappa_\lambda=.1,1,30\). Both bases had boundary knots at \(\pm3.5\). The four-function basis had no interior knots and the six-function basis had knots at \(\pm.75\). The working fit used both association terms, six functions and weight one. We reused this fit. For each of the other 17 specifications, we removed the directional penalties and fitted from a cold start and from the screening solution adapted to the specification. We kept the eligible fit with higher \(F\) within each specification and then selected the lowest GIC across specifications. We did not apply the search in Algorithm~\ref{alg:outer}.
+
+\input{appendices/sim_tuned}
+
+All 18 candidates were available in every sample (Table~\ref{tab:sim-tuned}). Including the working fit ensured that the selected GIC could be no larger than its working value. It decreased in 39 OP and 38 OC samples. The median changes in integrated mean squared error were .00142 and .00095, respectively. In a post hoc check, the two largest increases in OP accounted for 78\% of the net increase. Both fits used current value and slope, six functions and weight .1.
+
+GIC evaluates the fitted joint distribution. A lower value need not give a more accurate treatment contrast on a new profile. Here we held the supports selected by screening fixed throughout the comparison. We did not compare fully tuned dual and shared models or evaluate the full selection procedure used in COMPASS.
+
+\clearpage
+\subsection{A single active survival marker}\label{sim:single}
+
+In setting A1 we retained the OC coefficients and longitudinal index \(U=.8G_1+.6G_2\) and set \(V=G_1\). We asked how often the fitted survival index would include other markers when only one was needed. We started with all 14 features and used the dual procedure in Appendix~\ref{sim:screen} in 200 training samples of 245 patients. Every sample supplied a complete screening path and a refit.
+
+The selected survival index contained \(G_1\) alone in 136 samples and \(G_1\) with additional markers in 20. It omitted \(G_1\) in 44 samples. In 38 of these 44 samples at least one candidate had retained \(G_1\). In the other six no candidate had done so. Exact recovery of both supports at the same grid point was possible in 114 samples and achieved by the selected pair in 90 (Table~\ref{tab:sim-single}A).
+
+\input{appendices/sim_single}
+
+\paragraph{Classification and reproducibility.}
+More than half of all errors were assignments to a treatment when the true RMST difference was within the exploratory half-month margin. Six fits assigned no profile to treatment 0. All assigned at least one to treatment 1. Mean positive predictive values over nonempty groups were 38.93\% for treatment 0 and 69.26\% for treatment 1, based on 194 and 200 fits, respectively.
+
+Comparing each fit with the truth, we found that the fitted class was incorrect for 45.15\% of profiles on average. For the same profile evaluated under two different training samples, the classifications disagreed in 54.53\% of comparisons (delete-one jackknife standard error .97 percentage points). The second percentage measures reproducibility across training samples. Both the selected variables and their fitted coefficients can change.

@@ -1,0 +1,20 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Effect of one directional search after path selection under two codings of the same 1,000 training samples.}\label{tab:coding}
+\centering\footnotesize\setlength{\tabcolsep}{1.2pt}\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Coding & Search & $H$ iMSE & Sign (\%) & Class (\%) & Regret (mo)\\
+\midrule
+Original & Before & $.104133$ & $20.576$ & $35.358$ & $.100896$ \\
+ & After & $.103812$ & $20.523$ & $35.302$ & $.100314$ \\
+ & Change & $-.000321$\,($.000278$) & $-.053$\,($.032$) & $-.056$\,($.039$) & $-.000581$\,($.000376$) \\
+\midrule
+Sum and difference & Before & $.104529$ & $20.619$ & $35.434$ & $.101460$ \\
+ & After & $.104145$ & $20.546$ & $35.336$ & $.100563$ \\
+ & Change & $-.000385$\,($.000536$) & $-.073$\,($.055$) & $-.098$\,($.065$) & $-.000897$\,($.000692$) \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Changes are paired means (after minus before) with paired MCSEs, including unchanged fits. Error rates change in percentage points. Class error uses a half-month margin and regret a zero threshold.\par}
+\end{minipage}
+\end{center}

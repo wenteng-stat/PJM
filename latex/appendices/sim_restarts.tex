@@ -1,0 +1,17 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Changes after directional search in the four samples in which the search led to a restart.}\label{tab:sim-restarts}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Sample & Extra E & $\Delta F$ & $H$ iMSE & $H_{12}$ sign & $D$ MAE & Regret & Class error \\
+\midrule
+OP 26 & 27 & $.527$ & $.0683$ & $7.96$ & $.2685$ & $.0985$ & $10.35$ \\
+OC 26 & 46 & $.655$ & $.0692$ & $22.36$ & $.2804$ & $.1913$ & $23.39$ \\
+OP 37 & 86 & $2.448$ & $.2581$ & $17.53$ & $.7525$ & $.2479$ & $22.22$ \\
+OP 59 & 86 & $.944$ & $.1221$ & $12.94$ & $.4400$ & $.1424$ & $18.46$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Changes are relative to the retained fit before search. The two rows for sample 26 use common random draws. Sign and class errors are in percentage points. A positive \(\Delta F\) improves the fitted objective. A positive loss difference means worse prediction.\par}
+\end{minipage}
+\end{center}

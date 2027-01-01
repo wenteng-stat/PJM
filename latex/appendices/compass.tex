@@ -1,0 +1,112 @@
+\section{Additional analyses of COMPASS}\label{app:compass}
+
+\subsection{Time origin, coding and model comparison}\label{comp:time}
+
+From enrollment we observed 137 deaths in the FFX group and 97 in the GA group. We used a month of 30.4375 days. All 21 records flagged for an experimental agent were in the GA group. After excluding five undated scans, we had 930 readings corresponding to 924 distinct combinations of patient and scan date (555 FFX, 369 GA). The designated baseline scan preceded enrollment in 183 patients, coincided with it in nine and followed it in 53. We used \(c(t)=(1,t)^\top\) for all 184 pre-enrollment readings. This extension makes no assumption about the date of first dose, which was unavailable.
+
+The DNA features were HRDetect, ploidy, log variant count, double-strand break and mismatch repair scores, KRAS mutation and subtype indicators, and gHRD indicators. KRAS mutation and subtype shared a wild-type indicator and used G12D and balanced as their respective references. Within training samples we pooled rare mutation levels, imputed HRDetect by its median (seven missing in the full cohort) and standardized age and each usable DNA column, including indicators, by its mean and sample standard deviation. We kept ECOG numerical and applied the training transformations to evaluation profiles.
+
+For slope, current value and both, the screening roughness weights were \(0.5,0.05,0.1\) and the eligible path counts were 48, 54 and 48. Within each path we used unrounded \(\Delta\mathrm{PS\text{-}BIC}\le2\), completed factors separately for each score and deduplicated the resulting support pairs. A lone KRAS wild-type indicator permits either factor completion. At seven Gauss--Hermite nodes per latent coordinate, the 22 refits per association comprised a linear interaction and cubic splines with 4, 6 or 10 basis functions at weights \(0.05,0.1,0.5,1,5,10,50\). We rechecked 10, 12 and 8 settings at nine nodes. The best GICs differed from the overall minimum by \(0,7.78,14.36\). Nine slope settings lay within two units of the minimum, all with the same supports.
+
+\begin{table}[!htb]
+\centering
+\caption{Loadings on standardized columns in the primary slope model. Completion denotes a nonreference level included because another level of the same factor was selected.}\label{tab:loadings}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Yllrr@{}}
+\toprule
+Feature & Reference & Entered by & Longitudinal & Survival\\
+\midrule
+KRAS wild type & Balanced & Completion & \(+.241\) & \\
+KRAS major & Balanced & Screening & \(+.857\) & \\
+KRAS minor & Balanced & Completion & \(+.325\) & \\
+No gHRD & BRCA2(g) & Completion & \(+.122\) & \\
+Other gHRD & BRCA2(g) & Screening & \(-.296\) & \\
+Log variant count & & Screening & & \(+.827\)\\
+Mismatch repair score & & Screening & & \(-.562\)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The longitudinal score correlated \(0.828\) with the major indicator and \(-0.044\) with the survival score. These correlations depend on coding and do not establish independence.
+
+\subsection{Sensitivity to clinical adjustment, support and the margin}\label{comp:sensitivity}
+
+Liver metastases were recorded for 23 of 23 FFX patients and 15 of 17 GA patients with KRAS major. In a separate comparison using the same two starting strategies in each cell, adding liver metastases to the primary specification changed the mean RMST difference in the major group from \(-1.873\) to \(-1.223\) months. Using a reselected specification instead gave \(+0.251\) without adjustment and \(+0.351\) with adjustment. The reselected fit used the two gHRD indicators for the longitudinal score, log variant count for the survival score, four spline terms and a roughness weight of five. The change in specification involved the supports, spline dimension and smoothing together. Neither of these two starts was the warm start that gave the primary estimate of \(-2.042\) months.
+
+Table~\ref{tab:shared} holds the association, spline basis, roughness penalty and quadrature fixed. Excluding BRCA2(g) and restricting both survival scores to their spline boundaries and respective ranges common to the two arms left 230 patients. Shared and six-start dual fits then differed in 57 log hazard signs and 104 RMST classes, with two direct exchanges.
+
+Two further comparisons distinguish optimization from model selection. An alternative shared solution changed 114 of 245 classifications. Its GIC was lower (4013.70 versus 4019.48), but within a specification we retained the higher penalized observed likelihood (\(-1750.65\) versus \(-1756.25\)). Across specifications, dropping gHRD from the primary longitudinal score gave a major mean RMST difference of \(-1.666\) months and GIC 4006.05, only 0.341 below the seven-feature dual GIC before rounding. Moving from this smaller model to the seven-feature dual changed 25 log hazard signs and 67 RMST labels. Of these 67, 48 left the middle, 18 entered it and one switched sides.
+
+\begin{table}[!htb]
+\caption{Sensitivity of 12-month RMST classifications to the individual margin. An inner set requires the whole working interval to lie beyond the margin in the specified direction.}\label{tab:margin}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Point classification} & \multicolumn{2}{c}{95\% inner sets, FFX / GA}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Margin (months) & FFX & GA & Undecided & Pointwise & Simultaneous\\
+\midrule
+0.00 & 173 & 72 & 0 & 49 / 25 & 1 / 0\\
+0.25 & 158 & 60 & 27 & 36 / 12 & 0 / 0\\
+0.50 & 130 & 52 & 63 & 19 / 9 & 0 / 0\\
+1.00 & 85 & 43 & 117 & 1 / 0 & 0 / 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The simultaneous RMST intervals in Table~\ref{tab:margin} use the original Gaussian maximum critical value \(3.2260\) for 245 profiles. A check with 200,000 draws gave \(3.2403\), removing the one FFX inclusion at zero margin. Both calibrations gave empty inner sets at half a month. These intervals differ from the Bonferroni intervals for the conditional log hazard ratio even when the point classifications agree.
+
+At half a month no interval lay wholly inside the middle band. Thus, even when the point estimate lay in the middle, the interval did not establish that the difference was small. Keeping this margin but changing the horizon moved 123 profiles between 6 and 12 months and 22 between 12 and 18 months, without a sign change.
+
+\subsection{Repeated training and variable selection}\label{comp:reselect}
+
+We kept each patient's entire record together. Across three fivefold partitions 44 of 45 association-specific fits were usable. In fold five of the second partition, all 48 slope screening fits failed (40 rank failures and eight iteration limits). Before factor completion, the 14 usable slope fits selected KRAS major ten times and other gHRD four times for the longitudinal score. The two primary survival features appeared together three times. KRAS wild type entered the longitudinal support 11 times, always through completion. Across the two complete slope partitions, 127 of 245 profiles differed in RMST class and 32 favored opposite regimens.
+
+Full reselection in 20 patient bootstrap samples yielded 57 usable fits out of 60 and 17 complete comparisons. GIC selection across associations reproduced the primary pair of supports in none of the 14 complete training folds or 17 complete bootstrap samples. Of the latter, 14 selected at least ten survival columns, at least seven reaching ten through factor completion. Fifteen chose the smallest roughness weight. Across the same 17 samples, the original fixed and reselected procedures differed on 125.76 classifications on average, including 30.59 direct reversals. This comparison includes both fitting and selection changes and predates the directional search.
+
+We clipped direct regression predictions to \([0,12]\) months and required all three joint candidates before selecting by training GIC. The 686 assessments covered all 245 patients. Intervals use the 2.5th and 97.5th percentiles of 2,000 patient bootstrap samples at fixed predictions. Omitting partition three left 441 assessments.
+
+\subsection{Fixed-specification optimization and paired comparisons}\label{comp:fixed}
+
+The original procedure used a warm start in the full sample and compared two starts in each bootstrap sample. Algorithm~\ref{alg:outer} used neither the warm start nor the original endpoint. Each resample supplied its own transformations, event jumps and directions. We fixed the supports in Table~\ref{tab:loadings}, ten spline coefficients, total roughness weight \(0.1\) and nine nodes per latent coordinate. Boundary knots were approximately \((-4.41449,4.92219)\) and interior knots were
+\[
+ (-0.89967,-0.53536,-0.19611,0.13693,0.51605,0.94307).
+\]
+Negating the score need not preserve this fixed spline space. We distinguished a change in orientation from rotation of the unoriented axis.
+
+\paragraph{Initialization and continuation.}
+We used the ordering of the two survival features in Table~\ref{tab:loadings}. The \(135^\circ\) and \(-45^\circ\) starts give opposite orientations of the same axis. After 11 ordinary E-steps per path, \(45^\circ\) led in 27 of the 200 samples, \(135^\circ\) in 120 and \(-45^\circ\) in 53. The full cohort selected \(-45^\circ\). An eligible endpoint required finite parameters and objective, admissible variances and positive jumps, full rank of the FFX spline design and convergence of the outer updates at tolerance \(10^{-4}\). We required the last inner proximal gradient residuals to be below \(0.001\) and \(0.02\) for the longitudinal and survival directions, respectively, and direct rescoring to agree to within \(10^{-7}\). These residuals assess the two inner problems. They do not measure the full tangent score at the endpoint. Two selected paths reached the limit of 500 E-steps without an eligible endpoint.
+
+\paragraph{Checking candidates and retained endpoints.}
+For every trial in \eqref{eq:search-profile} we required a treated spline design of rank ten, positive jumps and maximum absolute conditional regression gradient at most \(10^{-4}\) within 35 steps. We checked the divergence and identity in \eqref{eq:search-kl}. Of 7,562 trial positions across the 199 searches including the full cohort, 399 failed the rank check. Every search retained at least 35 valid positions. Of 198 eligible resampled fits, 164 kept the initial endpoint and all 34 restarts returned eligible improvements. All eligible fits had a computable GIC and complete predictions.
+
+For each search we compared the highest recorded feasible \(F\), including prefixes and trials, with the retained eligible \(F\). The gap exceeded \(10^{-7}\) in 132 of 199 searches. The largest gap was \(0.09845\), below the threshold for a restart. This comparison covers only the directions evaluated. Across the full cohort and 200 resamples, the procedure used 25,709 ordinary E-steps before the search and 1,469 in restarts. The directional evaluations, including the posterior refresh and ranking, took about 73 CPU seconds in total, and the restarts about 194. These timings describe the particular implementation and exclude prediction.
+
+\paragraph{Paired comparisons.}
+The original full-sample fit had \(F=-1747.9591\) and GIC 4007.41. The revised fit had \(F=-1748.2203\) and GIC 4009.61. The best full-cohort trial gained \(0.06926\). In the major subtype the revised mean static and trajectory terms were \(-0.452\) and \(+1.280\), giving a total of \(+0.828\) and a mean RMST difference of \(-1.912\) months. Across all patients, 15 log hazard signs and 38 RMST classifications changed. Fourteen profiles entered and 24 left the undecided class. No profile switched directly and all 40 major classifications were unchanged. Among the 197 bootstrap samples available to both procedures the revised objective was higher by more than 0.1 in 167, lower by more than 0.1 in six and within 0.1 in 24. The survival loadings had opposite signs in 20 of the common samples under the original procedure, 172 before the final search and 174 after it. These are properties of fitted directions at fixed support. The difference across procedures cautions against interpreting the original frequencies as evidence about the genetic association.
+
+\paragraph{Disagreement across training samples.}
+For a profile classified \(f,g,u\) times as FFX, GA and undecided among \(B\) eligible fits, the counts of discordant unordered pairs are \(fg\) direct exchanges and \(u(f+g)\) moves across the middle band. We sum each over profiles and divide by \(\binom B2\). For paired Monte Carlo standard errors we delete the same bootstrap sample under both procedures. Across the 19,306 common pairs the mean number of direct exchanges fell from 25.68 to 20.85. The paired change in overall disagreement was \(-14.31\) (MCSE 1.61), using unrounded values. Allowing each missing pair among the 19,900 planned pairs any difference in \([-245,245]\) gives bounds of \([-21.19,-6.57]\) for overall change and \([-12.00,2.62]\) for direct exchanges. These bounds concern missing fits. They do not account for sampling uncertainty in the original cohort.
+
+\begin{table}[!htb]
+\caption{Mean number of patients classified differently by two fits to different bootstrap samples. The first comparison uses 198 eligible samples (19,503 pairs). The second uses the 197 common samples (19,306 pairs). Differences use unrounded estimates.}\label{tab:paired-search}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Measure & Earlier & Later & Change & Paired MCSE\\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Before and after the directional search}}\\[2pt]
+Log hazard sign & 60.27 & 61.03 & \(+0.76\) & 0.44\\
+RMST class & 99.21 & 99.31 & \(+0.10\) & 0.44\\
+Direct exchange & 20.25 & 20.76 & \(+0.51\) & 0.21\\
+\addlinespace
+\multicolumn{5}{@{}l}{\textit{Original and revised procedures}}\\[2pt]
+Log hazard sign & 74.73 & 61.19 & \(-13.55\) & 1.67\\
+RMST class & 113.77 & 99.47 & \(-14.31\) & 1.61\\
+Direct exchange & 25.68 & 20.85 & \(-4.83\) & 1.18\\
+Via undecided & 88.09 & 78.62 & \(-9.47\) & 1.44\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On the common 197 samples in Table~\ref{tab:paired-search}, RMST disagreement averaged 113.77, 99.36 and 99.47 for the original, pre-search and final fits. Under the final procedure 221 of 245 patients appeared in all three classes at least once, possibly with very different frequencies.

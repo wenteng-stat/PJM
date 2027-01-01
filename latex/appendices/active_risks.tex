@@ -1,0 +1,17 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Prediction losses and fitting times in the independent experiment with partial cancellation. Each entry is a mean over all 1,000 samples with its MCSE in parentheses.}\label{tab:activerisk}
+\centering\footnotesize\setlength{\tabcolsep}{1.2pt}\renewcommand{\arraystretch}{1.25}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Path & $H$ iMSE & Sign (\%) & Class (\%) & Regret (mo) & CPU (s)\\
+\midrule
+Single start & $.11065$\,($.00272$) & $21.51$\,($.30$) & $36.46$\,($.40$) & $.11137$\,($.00290$) & $3.076$\,($.040$) \\
+Single + search & $.10411$\,($.00252$) & $20.56$\,($.27$) & $35.35$\,($.37$) & $.10072$\,($.00246$) & $3.598$\,($.050$) \\
+Selection & $.10413$\,($.00253$) & $20.58$\,($.27$) & $35.36$\,($.37$) & $.10090$\,($.00249$) & $4.106$\,($.051$) \\
+Selection + search & $.10381$\,($.00251$) & $20.52$\,($.27$) & $35.30$\,($.37$) & $.10031$\,($.00245$) & $4.503$\,($.054$) \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize The time average defining iMSE equals squared error at any one time in this slope model. The two error columns are percentages of the test panel. CPU times count the path segments required by each strategy, including the search when used. Timing comparisons are confined to this experiment.\par}
+\end{minipage}
+\end{center}

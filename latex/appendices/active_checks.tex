@@ -1,0 +1,40 @@
+\clearpage
+\subsection{Separating the search from the choice of start}\label{sim:active}
+For the single-start comparison in Section~\ref{sim:search}, we fixed the design and sample count after the exploratory comparison in Appendix~\ref{sim:starts} and before generating the new samples. We used the draw order in Appendix~\ref{sim:pairing} with seed 311226014. Streams 1--1,000 supplied the training samples and stream 1,001 supplied the test panel. We used fresh covariates in both. The second loading in the survival direction was \(-.6\) in both the main effect and the treatment interaction. We generated new event times and observed visits. No training sample or test profile was paired with a record from the original slope experiments.
+
+In this slope model with partial cancellation,
+\[
+ H=f(.8G_1-.6G_3)-.079+.354(.8G_1+.6G_2).
+\]
+The two contributions can have opposite signs. The survival axis was \(81.87^\circ\) from the initial \(45^\circ\) axis and \(8.13^\circ\) from the axis shared by the other two starts. Thus the competition included a favorable axis. The experiment measures how much a search can improve on this particular start. It cannot determine how the gain varies with the initial angle in general.
+
+\input{appendices/active_risks}
+
+\paragraph{Shared calculations.}
+All 3,000 paths reached sweep 11. The \(45^\circ\), \(135^\circ\) and \(-45^\circ\) paths led in 143, 753 and 104 samples. We continued the \(45^\circ\) path and the leader, reusing a common path and its search whenever the two coincided. The 1,857 distinct endpoints all passed the checks. All 57 restarts increased \(F\) and yielded eligible fits. We evaluated each of the resulting 1,914 distinct fits on all test profiles. The single-start search reduced squared error in \(H\) in 49 samples and increased it in three. It reduced sign and class errors in 51 samples each and increased both in one.
+
+\paragraph{Overlap in the gains.}
+In the 47 samples with a restart only from the single start, search alone and selection alone lowered integrated squared error in the same 45 samples. These 47 samples accounted for reductions of 1.0586 percentage points in class error from search and 1.0584 points from selection alone, both averaged over the full 1,000. The five samples with restarts under both strategies used different starting paths. The other 948 had no restart. These groups were defined after fitting.
+
+Searching from a single start took .508 fewer CPU seconds on average than selecting a path without searching (paired MCSE .031). The corresponding difference in integrated mean squared error was \(-.000020\) (MCSE .000352). The two strategies achieved similar mean accuracy here. We had specified no margin for assessing equivalence.
+
+\clearpage
+\subsection{Which trials would a conditional screen discard?}\label{sim:active-trials}
+Among the 52 single-start restarts, the observed and conditional gains in \eqref{eq:search-gain} favored different trials 16 times. In seven of these searches the winner had \(\Delta Q_P<0\). In those seven searches, would any of the remaining candidates have met the threshold for restarting?
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/paired_search.pdf}
+\captionsetup{hypcap=false}\captionof{figure}{Single-start searches. A shows the winning trials with negative conditional gains. The dashed line marks the .1 threshold for \(\Delta F\). B shows changes from the GEM fit to the restarted fit, one point per sample. Squares mark the seven samples in A. The omitted 948 samples contributed zero change to row 1 of Table~\ref{tab:active}.}\label{fig:active}
+\end{minipage}
+\end{center}
+
+\paragraph{An observed gain despite a conditional loss.}
+We checked all 38 trials in each of the seven searches. The largest \(\Delta F\) among trials with \(\Delta Q_P\geq-10^{-7}\) was below .000005 in every search. The chosen trials gained .175 to .736 in \(F\). Thus a screen excluding conditional losses would have missed all seven restarts on these candidate sets. We used only the saved trials for this post hoc comparison.
+
+\paragraph{Prediction after restarting.}
+Six of the seven restarts reduced both sign and class error, and five reduced integrated squared error in \(H\). In sample 671 the selected trial gained .237 in \(F\), and the restarted fit gained .361 over the original fit. Yet squared error in \(H\) rose by .139 and class error rose by 7.28 percentage points. With this coding, it was also the only restart with negative conditional gain after initial selection.
+
+\paragraph{Numerical checks.}
+The gain identity held within \(2\times10^{-12}\) at all 70,566 trials. Using 21 nodes per coordinate in the first 25 samples changed no classes. Separately, integration over the scalar Gaussian slope with 49 nodes for all 1,914 fits changed \(D\) by less than \(7\times10^{-6}\) month and changed no decisions at zero or \(\pm.5\) month.

@@ -1,0 +1,461 @@
+\section{Joint Estimation and Model Selection}\label{sec:estimation}
+
+A patient with only one scan contributes little information about the rate of tumor growth. If the growth rate is associated with mortality, how long the patient survives after the scan also helps us estimate this rate. Conversely, the scans help us estimate the patient's relative risk at each event time while the patient is at risk. Our choice of missing data allows us to use the information in both outcomes while updating the regression parameters separately.
+
+\subsection{Choosing the missing data}
+
+A natural way to complete the data is to supply the unobserved deviation \(v_i\). At fixed \(v_i\), however, changing the longitudinal direction \(\chi\) changes \(u_i\), hence both the measurement mean \(c(t)^\top(u_i+v_i)\) and the trajectory entering the hazard. Even the update of a linear mean coefficient then involves the integrated hazard.
+
+Instead we supply the entire vector of trajectory coefficients \(b_i=u_i+v_i\). Holding \(b_i\) fixed now fixes the trajectory in both the measurement and survival models. The mean \(u_i\) occurs only in the Gaussian density of \(b_i\). Thus, for a given \(\chi\), we can estimate the mean by multivariate regression. Translating \(v_i\) to \(b_i\) leaves the observed likelihood unchanged.
+
+\paragraph{Observed likelihood.}
+For each subject, collect the measurements and visit times in the vectors \(Z_i=(Z_{i1},\ldots,Z_{im_i})^\top\) and \(t_i=(t_{i1},\ldots,t_{im_i})^\top\). The observed record is
+\[
+ D_i=(T_i,\Delta_i,Z_i,t_i,G_{1i},G_{2i},X_i,Y_i).
+\]
+Given treatment and baseline variables, we assume that the pair consisting of censoring and the potential visit schedule is jointly independent of the vector of latent coefficients, death time and potential measurement errors. We impose the stronger factorization in Appendices~\ref{app:consistency} and~\ref{app:fixed} for their results. An early full-rank design must be observable with positive probability jointly with adequate follow-up. Independence of death and censoring alone permits selection on the latent trajectory. We see only visits through \(T_i\). The observation mechanism contributes parameter-free factors, as detailed in Appendix~\ref{app:consistency}.
+
+Let \(\Omega\) collect the regression coefficients, genetic directions, interaction functions, variance parameters, association coefficients and cumulative baseline hazard. We augment the record with \(b_i\). At a possible value \(b\in\R^p\), the conditional measurement density \(f_i^L\), latent density \(f_i^B\), and event contribution \(f_i^S\) for a continuous baseline are
+\begin{align}
+ f_i^L(b)&=(2\pi\sigma^2)^{-m_i/2}
+      \exp\left[-\frac{1}{2\sigma^2}\sum_{j=1}^{m_i}
+                       \{Z_{ij}-c(t_{ij})^\top b\}^2\right],\notag\\
+ f_i^B(b)&=(2\pi)^{-p/2}|\Sigma|^{-1/2}
+          \exp\left[-\tfrac12(b-u_i)^\top\Sigma^{-1}(b-u_i)\right],\notag\\
+ f_i^S(b)&=\{\basehaz(T_i)e^{d_i+\gamma^\top f(T_i,b)}\}^{\Delta_i}
+              \exp\left[-\int_0^{T_i}e^{d_i+\gamma^\top f(t,b)}\,dH(t)\right].
+ \label{eq:complete-factors}
+\end{align}
+An empty longitudinal record contributes \(f_i^L(b)=1\). With the observation-process factors suppressed, the complete likelihood and integrated log likelihood are
+\begin{equation}\begin{aligned}
+ L_c(\Omega)&=\prod_{i=1}^n f_i^L(b_i) f_i^B(b_i) f_i^S(b_i),\\
+ \ell_o(\Omega)&=\sum_{i=1}^n\log\int_{\R^p} f_i^L(b)f_i^B(b)f_i^S(b)\,db .\end{aligned}
+ \label{eq:obs}
+\end{equation}
+In the complete likelihood the measurement variance enters \(f_i^L\), the mean and covariance of the trajectories enter \(f_i^B\), and the survival parameters enter \(f_i^S\). All three factors enter the posterior distribution of \(b_i\).
+
+We avoid specifying a parametric shape for the baseline hazard. In the fitting criterion we allow the cumulative hazard to increase at the observed event times. Let \(t_1^e<\cdots<t_J^e\) be the distinct event times, \(n_l\) the number of events at \(t_l^e\), and \(R_{il}=\ind\{T_i\ge t_l^e\}\). The resulting baseline is \(H(t)=\sum_{l:t_l^e\le t}a_l\), \(a_l>0\). The survival factor in the fitting criterion is defined by
+\begin{equation}
+ \log f_i^S(b)=\Delta_i\{\log a_{l(i)}+d_i+\gamma^\top f(T_i,b)\}
+         -\sum_l R_{il}a_l e^{d_i+\gamma^\top f(t_l^e,b)} .
+ \label{eq:sfactor}
+\end{equation}
+The event term is evaluated only for \(\Delta_i=1\), and \(l(i)\) then indexes \(T_i\). In what follows, \(\ell_o\) uses \eqref{eq:sfactor} in \eqref{eq:obs}. This substitution defines a modified likelihood criterion. A jump contributes a log increment at an event, whereas the continuous density in \eqref{eq:complete-factors} contributes the log hazard. The distinction matters when we compare the fitted criterion with the true data law in the consistency proof.
+
+\subsection{Spline approximation and penalized likelihood}
+
+Let \(B_\tau\) and \(B_\lambda\) be cubic B-spline basis vectors of lengths \(K_\tau\) and \(K_\lambda\) on fixed fitting intervals \(I_\tau\) and \(I_\lambda\). For arm \(u=1,\ldots,q\) and latent coordinate \(v=1,\ldots,p\), the coefficient vectors \(C_{uv}\in\R^{K_\tau}\) and \(\xi_u\in\R^{K_\lambda}\) determine the fitted functions through
+\begin{equation}
+ \tau_{uv}(w)=B_\tau(w)^\top C_{uv},\qquad
+ \lambda_u(w)=B_\lambda(w)^\top\xi_u .
+\end{equation}
+The vector \(C\in\R^{pqK_\tau}\) stacks the blocks \(C_{uv}\) by latent coordinate \(v\), then by arm \(u\), with basis index varying fastest. The vector \(\xi\in\R^{qK_\lambda}\) stacks the \(\xi_u\) in arm order. This ordering determines both the design matrices and the covariance calculations. The domains \(I_\tau,I_\lambda\) and knots are chosen separately for the two scores (Section~\ref{est:sec:preprocessing}). The bases are evaluated at raw linear scores on the chosen feature scale. During direction optimization the score can move through the fixed knots. We continue the first and last polynomial pieces outside the boundaries. Knots can come from a pilot fit, and the basis and all penalty weights are held fixed throughout the formal GEM optimization.
+
+For \(j\in\{\tau,\lambda\}\), set \(R_j=\int_{I_j}B_j''(w)B_j''(w)^\top\,dw\). Integrating squared curvature over the fitting intervals gives
+\begin{equation}
+ P_\tau=\diag_{v=1}^p\{\kappa_{\tau v}(I_q\otimes R_\tau)\},\qquad
+ P_\lambda=\kappa_\lambda(I_q\otimes R_\lambda).
+\end{equation}
+The nonnegative weights \(\kappa_{\tau v}\) and \(\kappa_\lambda\) control curvature. Separate nonnegative weights \(\lambda_\chi,\lambda_\alpha\) encourage sparse genetic directions. We maximize the following criterion on the total log likelihood scale,
+\begin{align}
+ \ell_P(\Omega)&=\ell_o(\Omega)-\mathcal P(\Omega),
+ &\norm{\chi}_2&=\norm{\alpha}_2=1,\notag\\
+ \mathcal P(\Omega)&=\tfrac12 C^\top P_\tau C+\tfrac12\xi^\top P_\lambda\xi
+                  +\lambda_\chi\norm{\chi}_1+\lambda_\alpha\norm{\alpha}_1.
+ \label{eq:penalty}
+\end{align}
+For an affine \(\tau\), we use \(B_\tau(w)=(1,w)^\top\), take \(C_{uv}=(A_{uv},B_{uv})^\top\), and set \(P_\tau=0\). Because the \(L_1\) norm on a \(d\)-dimensional unit sphere ranges from \(1\) to \(\sqrt d\), with its minimum on a coordinate axis, a positive directional weight favors concentration on fewer coded features. A unit direction always has a nonzero coordinate, including when the genetic signal is absent.
+
+\subsection{Generalized EM algorithm}\label{sec:main-gem}
+
+In each sweep of the generalized expectation--maximization (GEM) algorithm we calculate the posterior distribution of the trajectory coefficients once for each patient. We use this distribution throughout the sweep to increase or maintain the expected penalized complete log likelihood one block at a time.
+
+\paragraph{E-step.}
+At the beginning of a sweep, let \(\Omega^{\rm old}\) be the current parameter vector. Superscript \({\rm old}\) denotes evaluation there. We write \(\E_i\) for expectation under the resulting posterior of \(b_i\). To evaluate it, first combine the two Gaussian factors. The survival factor then reweights this Gaussian density,
+\begin{equation}
+ p_i^{\rm old}(b\mid D_i)=
+ \frac{(f_i^L f_i^B f_i^S)^{\rm old}(b)}
+      {\int (f_i^L f_i^B f_i^S)^{\rm old}(b')\,db'}
+ =\frac{f_i^{S,{\rm old}}(b)\varphi_{m_i^G,V_i^G}(b)}
+        {\int f_i^{S,{\rm old}}(b')\varphi_{m_i^G,V_i^G}(b')\,db'} ,
+ \label{eq:main-posterior}
+\end{equation}
+where \(\varphi_{m,V}\) is the Gaussian density with mean \(m\) and covariance \(V\). The measurement design \(\design_i\in\R^{m_i\times p}\) has rows \(c(t_{ij})^\top\). Completion of the square gives
+\begin{align}
+ V_i^G&=\left[(\Sigma^{\rm old})^{-1}
+                +\design_i^\top\design_i/(\sigma^2)^{\rm old}\right]^{-1},
+ \notag\\
+ m_i^G&=V_i^G\left[(\Sigma^{\rm old})^{-1}u_i^{\rm old}
+                      +\design_i^\top Z_i/(\sigma^2)^{\rm old}\right].
+ \label{eq:main-gaussian-kernel}
+\end{align}
+When \(0<m_i<p\), the equivalent form below requires solving a smaller system of order \(m_i\). It uses \(K_i=\design_i\Sigma^{\rm old}\design_i^\top+(\sigma^2)^{\rm old}I\), with
+\[
+\begin{aligned}
+ m_i^G&=u_i^{\rm old}+\Sigma^{\rm old}\design_i^\top K_i^{-1}
+                     (Z_i-\design_i u_i^{\rm old}),\\
+ V_i^G&=\Sigma^{\rm old}-\Sigma^{\rm old}\design_i^\top K_i^{-1}
+                                   \design_i\Sigma^{\rm old}.
+\end{aligned}
+\]
+For an empty record the kernel is the prior \(N_p(u_i^{\rm old},\Sigma^{\rm old})\). Even for a patient without a scan, the length of follow-up and the event indicator enter the posterior through the survival factor in \eqref{eq:main-posterior}.
+
+For product Gauss--Hermite quadrature, index the combinations of one-dimensional nodes by \(k\). Each \(z_k\in\R^p\) contains one node per coordinate for the weight \(e^{-z^2}\), and \(w_k^{\rm GH}\) is the product of their weights. For an integrable function \(g\), we use
+\begin{equation}\label{eq:main-quadrature}
+\begin{aligned}
+ b_{ik}&=m_i^G+\sqrt{2}(V_i^G)^{1/2}z_k,\\
+ \pi_{ik}&=\frac{w_k^{\rm GH} f_i^{S,{\rm old}}(b_{ik})}
+                  {\sum_{k'} w_{k'}^{\rm GH}f_i^{S,{\rm old}}(b_{ik'})},\\
+ \E_i[g(b_i)]&\simeq\sum_k\pi_{ik}g(b_{ik}).
+\end{aligned}
+\end{equation}
+The ratio follows by the change of variables \(b=m_i^G+\sqrt{2}(V_i^G)^{1/2}z\), which cancels the constant Gaussian normalization. Evaluate normalized weights on the log scale. The number of integration coordinates is \(p\) even when the number \(m\) of association features differs from \(p\). Retain the posterior moments
+\begin{equation}
+ \bar b_i=\E_i b_i,\qquad M_i^{bb}=\E_i(b_i b_i^\top),\qquad
+ V_i=M_i^{bb}-\bar b_i\bar b_i^\top,
+ \label{eq:main-latent-moments}
+\end{equation}
+by using \(b_{ik}\) and \(b_{ik}b_{ik}^\top\) in \eqref{eq:main-quadrature}. Write \(f_l(b)=f(t_l^e,b)\). The survival update needs an exponential moment \(M_{il}\) at each event time and its first two derivatives with respect to the candidate \(\gamma\). These are a scalar, an \(m\)-vector and an \(m\times m\) matrix, respectively,
+\begin{align}
+ M_{il}(\gamma)&=\E_i[e^{\gamma^\top f_l(b_i)}],\notag\\
+ M_{il}^{(1)}(\gamma)&=\E_i[f_l(b_i)e^{\gamma^\top f_l(b_i)}],\notag\\
+ M_{il}^{(2)}(\gamma)&=\E_i[f_l(b_i)f_l(b_i)^\top e^{\gamma^\top f_l(b_i)}].
+ \label{eq:main-survival-moments}
+\end{align}
+In each quadrature sum substitute \(b_{ik}\) for \(b_i\) and use \(\pi_{ik}\). Linearity gives the expected event feature directly as \(\bar f_i(T_i)=\D(T_i)^\top\bar b_i\).
+
+\paragraph{Objective for the conditional updates.}
+Let \(Q_P(\Omega\mid\Omega^{\rm old})=Q_L+Q_B+Q_S-\mathcal P(\Omega)\), where the three terms are posterior expectations of the log factors in \eqref{eq:complete-factors} and \eqref{eq:sfactor}. Up to constants independent of the candidate parameters,
+\begin{align}
+ Q_L&=-\frac{\sum_i m_i}{2}\log\sigma^2
+      -\frac{1}{2\sigma^2}\sum_i\E_i\norm{Z_i-\design_i b_i}_2^2,\notag\\
+ Q_B&=-\frac n2\log|\Sigma|-\frac12\sum_i
+                     \E_i[(b_i-u_i)^\top\Sigma^{-1}(b_i-u_i)],\notag\\
+ Q_S&=\sum_l n_l\log a_l+\sum_i\Delta_i\{d_i+\gamma^\top\bar f_i(T_i)\}
+             -\sum_{i,l} e^{d_i}R_{il}a_l M_{il}(\gamma).
+ \label{eq:main-Q-blocks}
+\end{align}
+The response \(\bar b_i\) in the mean regression already reflects how long the patient survived or was followed. From the same posterior we obtain the risk component \(M_{il}\) in the survival regression, which therefore depends on the scans. In general \(M_{il}(\gamma)\ne \exp\{\gamma^\top f_l(\bar b_i)\}\). Using only a fitted trajectory as a survival covariate would lose this distinction.
+
+A superscript \(+\) denotes an updated block, and each step uses the latest values of the other blocks.
+\paragraph{Measurement variance, latent covariance, and longitudinal coefficients.}
+Replacing \(b_i\) by its posterior mean alone would omit variation about that mean. The trace term below restores this variation in the expected measurement sum of squares. The analogous calculation for the latent covariance centers the second moment at \(u_i\). Maximizing \(Q_L\) and \(Q_B\) in turn gives
+\begin{align}
+ (\sigma^2)^+&=\frac{\sum_i[\norm{Z_i-\design_i\bar b_i}_2^2
+                                 +\tr(\design_i V_i\design_i^\top)]}
+                        {\sum_i m_i},\label{eq:main-sigma-update}\\
+ \Sigma^+&=\frac1n\sum_i[V_i+(\bar b_i-u_i)(\bar b_i-u_i)^\top].
+ \label{eq:main-Sigma-update}
+\end{align}
+The first update requires measurements and a positive residual sum of squares. The second is the update for an unstructured positive-definite covariance when the moment matrix is positive definite. It holds \(u_i\) fixed. A structured covariance uses maximization of \(Q_B\) within its specified structure.
+
+In the mean block the trace \(\tr((\Sigma^+)^{-1}V_i)\) is constant in \(u_i\). At fixed \(\tau,\chi\) the mean update is a multivariate regression of posterior means adjusted for treatment. Put \(U=[\mu,\phi,\rho^\top]\in\R^{p\times(2+d_Y)}\), \(z_i=(1,W_{1i},Y_i^\top)^\top\), and \(r_{Ui}=\bar b_i-\tau(W_{1i})^\top X_i\). The quadratic in \(U\) is \(\sum_i(r_{Ui}-Uz_i)^\top(\Sigma^+)^{-1}(r_{Ui}-Uz_i)/2\), so
+\begin{equation}
+ U^+=\left(\sum_i r_{Ui}z_i^\top\right)
+             \left(\sum_i z_i z_i^\top\right)^{-1}.
+ \label{eq:main-U-update}
+\end{equation}
+Because all subjects have the same precision matrix, it cancels from the normal equations. The inverse in this expression requires a design of full column rank. For the interaction update use the residual \(r_{Ci}=\bar b_i-\mu-\phi W_{1i}-\rho^\top Y_i\), formed with the updated \(U\). The treatment design has a \(qK_\tau\)-vector \(h_i\) replicated across the \(p\) latent coordinates in a \(p\times pqK_\tau\) matrix \(\mathbb H_i\). Specifically,
+\begin{equation}
+ h_i=X_i\otimes B_\tau(W_{1i}),\qquad
+ \mathbb H_i=I_p\otimes h_i^\top,\qquad
+ \tau(W_{1i})^\top X_i=\mathbb H_i C .
+ \label{eq:main-long-design}
+\end{equation}
+The objective is \(\frac12\sum_i(r_{Ci}-\mathbb H_i C)^\top(\Sigma^+)^{-1}(r_{Ci}-\mathbb H_i C)+\frac12 C^\top P_\tau C\). The update solves
+\begin{equation}
+ \left\{\sum_i\mathbb H_i^\top(\Sigma^+)^{-1}\mathbb H_i+P_\tau\right\}C^+
+          =\sum_i\mathbb H_i^\top(\Sigma^+)^{-1}r_{Ci}.
+ \label{eq:main-tau-update}
+\end{equation}
+The unpenalized matrix is \((\Sigma^+)^{-1}\otimes\sum_i h_i h_i^\top\). The precision can couple the coefficient blocks for different latent coordinates. The update is an exact conditional optimum when the penalized system is nonsingular. Partition \(C^+\) in the stated order to reconstruct \(\tau_{uv}(w)=B_\tau(w)^\top C^+_{uv}\). The same system with the affine basis gives the updates for \(A\) and \(B\). The projection step for \(\chi\) follows in Section~\ref{sec:main-directions}.
+
+\paragraph{Two ways to sum a risk set contribution.}
+At first sight, each change in the survival regression coefficients appears to require averaging the relative risk over the latent trajectories again. Consider the last term of \(Q_S\). For given association coefficients, the posterior moments in this term are the same for every trial regression. Since \(e^{d_i}\) depends only on the patient and \(a_l\) only on the event time, we can sum the contributions in either order,
+\begin{equation}\label{eq:risk-orders}
+ \sum_{i,l} e^{d_i}R_{il}a_l M_{il}(\gamma)
+ =\sum_l a_l\underbrace{\sum_i R_{il}e^{d_i}M_{il}(\gamma)}_{D_l}
+ =\sum_i e^{d_i}\underbrace{\sum_l R_{il}a_l M_{il}(\gamma)}_{A_i(\gamma)}.
+\end{equation}
+Summing over patients in the risk set at each event time gives \(D_l\), the posterior expectation of their total relative risk. The conditional objective separates into one scalar problem per distinct event time. Holding \(d_i\) and \(\gamma\) fixed gives
+\begin{align}
+ D_l&=\sum_i R_{il}e^{d_i}M_{il}(\gamma),\qquad
+ Q_H(a)=\sum_l(n_l\log a_l-a_lD_l),\notag\\
+ a_l^+&=\frac{n_l}{D_l},\qquad H^+(t)=\sum_{l:t_l^e\le t}a_l^+ .
+ \label{eq:main-jump-update}
+\end{align}
+All deaths recorded at the same time share one jump. Since \(D_l>0\) and the second derivative is \(-n_l/a_l^2\), the update uniquely maximizes the baseline part of the conditional objective at the current E-step posterior.
+
+Now sum over the event times at which each patient was at risk. In \eqref{eq:risk-orders}, with the updated jumps and the association coefficients held fixed, we need only one number per patient, the posterior expected exposure \(A_i\). We can change the survival score and refit the spline without further integration. We also sum the derivatives with respect to \(\gamma\) in this order,
+\begin{align}
+ A_i(\gamma)&=\sum_l R_{il}a_l^+ M_{il}(\gamma),\notag\\
+ \nabla A_i(\gamma)&=\sum_l R_{il}a_l^+ M_{il}^{(1)}(\gamma),\notag\\
+ \nabla^2 A_i(\gamma)&=\sum_l R_{il}a_l^+ M_{il}^{(2)}(\gamma).
+ \label{eq:main-exposure}
+\end{align}
+
+\paragraph{Survival regression.}
+At the current \(\gamma\) and \(\alpha\), write \(A_i=A_i(\gamma)\). The static predictor is linear in the \(qK_\lambda+1+d_Y\) regression coefficients. In the following order, \(d_i=z_{Si}^\top\theta_S\), where
+\[
+ z_{Si}=\begin{pmatrix}X_i\otimes B_\lambda(W_{2i})\\W_{2i}\\Y_i\end{pmatrix},
+ \qquad
+ \theta_S=\begin{pmatrix}\xi\\\eta\\\beta\end{pmatrix}.
+\]
+Let \(Z_S\) have rows \(z_{Si}^\top\), and let \(P_S\) contain \(P_\lambda\) in the spline block and zeros elsewhere. With \(\nu_i=A_i e^{z_{Si}^\top\theta_S}\), write \(\nu=(\nu_1,\ldots,\nu_n)^\top\), \(W=\diag(\nu)\) and \(\Delta=(\Delta_1,\ldots,\Delta_n)^\top\). The regression objective now has the form of a penalized Poisson log likelihood with offset \(\log A_i\) for patients with \(A_i>0\). The response \(\Delta_i\) remains a binary event indicator. The negative of this objective and its derivatives are
+\begin{align}
+ F_S(\theta_S)&=\sum_i(A_i e^{z_{Si}^\top\theta_S}-\Delta_i z_{Si}^\top\theta_S)
+                          +\tfrac12\theta_S^\top P_S\theta_S,\notag\\
+ \nabla F_S(\theta_S)&=Z_S^\top(\nu-\Delta)+P_S\theta_S,\notag\\
+ \nabla^2 F_S(\theta_S)&=Z_S^\top W Z_S+P_S.
+ \label{eq:main-surv-objective}
+\end{align}
+For a Newton direction \(v_S\), solve
+\begin{equation}
+ (Z_S^\top W Z_S+P_S)v_S=-\nabla F_S,\qquad
+ \theta_S^+=\theta_S+s v_S,
+ \label{eq:main-surv-newton}
+\end{equation}
+and reduce \(s\) from one as needed to decrease \(F_S\). The full Newton proposal is also the iteratively reweighted least squares (IRLS) solution
+\begin{equation}
+ (Z_S^\top W Z_S+P_S)\theta_S^{\rm full}=Z_S^\top W z^{\rm work},
+ \qquad z_i^{\rm work}=z_{Si}^\top\theta_S+\frac{\Delta_i-\nu_i}{\nu_i}.
+ \label{eq:main-surv-irls}
+\end{equation}
+Only subjects with \(\nu_i>0\) enter the working-response calculation. Those with \(A_i=0\) have no event contribution and no exposure. Convexity follows from the Hessian in \eqref{eq:main-surv-objective}. A unique finite minimizer additionally requires an attained solution and nonsingularity of the relevant system. The first \(qK_\lambda\) entries reconstruct the spline and the remaining entries update \(\eta,\beta\). Next update \(\alpha\) using the same exposures as in \eqref{eq:main-surv-objective}.
+
+\paragraph{Association coefficients.}
+The offset can no longer be held fixed. Changing \(\gamma\) changes the relative risk at every latent trajectory, even though the weights given to these trajectories stay the same. With the latest jumps and static predictors, the terms in \(Q_S\) that depend on \(\gamma\), their gradient, and their negative Hessian are
+\begin{align}
+ Q_\gamma(\gamma)&=\sum_i\Delta_i\,\gamma^\top\bar f_i(T_i)
+                                -\sum_i e^{d_i} A_i(\gamma),\notag\\
+ U_\gamma(\gamma)&=\sum_i\Delta_i\bar f_i(T_i)
+                                -\sum_i e^{d_i}\nabla A_i(\gamma),\notag\\
+ J_\gamma(\gamma)&=\sum_i e^{d_i}\nabla^2 A_i(\gamma).
+ \label{eq:main-association-objective}
+\end{align}
+The negative Hessian is positive semidefinite, and is positive definite when the risk-weighted features span all association directions. With nonsingular \(J_\gamma\), compute the Newton proposal by solving
+\begin{equation}
+ J_\gamma(\gamma)v_\gamma=U_\gamma(\gamma),\qquad
+ \gamma^+=\gamma+s v_\gamma.
+ \label{eq:main-association-update}
+\end{equation}
+Choose \(s\in(0,1]\) by backtracking until \(Q_\gamma\) increases for a nonzero step. Any alternative numerical step for a singular system must be checked against \(Q_\gamma\). For each trial \(\gamma\) we reevaluate the integrands in \eqref{eq:main-survival-moments} to obtain the exposure and its derivatives. We keep the nodes and weights calculated at \(\Omega^{\rm old}\) so that all trials refer to the same \(Q_P(\,\cdot\,\mid\Omega^{\rm old})\).
+
+Algorithm~\ref{alg:sweep} collects the updates in their computational order. Section~\ref{sec:main-directions} describes the two steps that must respect the unit-length constraints.
+\begin{center}
+\begin{minipage}{0.94\linewidth}
+\hrule\vspace{5pt}
+\refstepcounter{algorithm}\label{alg:sweep}\textbf{Algorithm \thealgorithm. One GEM sweep for fixed bases and penalties.}
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=4pt]
+ \item At \(\Omega^{\rm old}\), form the posterior by \eqref{eq:main-posterior}--\eqref{eq:main-quadrature}. Compute \eqref{eq:main-latent-moments} and retain the posterior for evaluating \eqref{eq:main-survival-moments}.
+ \item Update \(\sigma^2,\Sigma,U,C\) in order by \eqref{eq:main-sigma-update}--\eqref{eq:main-U-update} and \eqref{eq:main-tau-update}. Update \(\chi\) using \eqref{eq:main-long-direction} and the accepted step in \eqref{eq:prox}--\eqref{eq:accept}.
+ \item Update the jumps by \eqref{eq:main-jump-update}. Compute exposures from \eqref{eq:main-exposure} and update \(\theta_S\) by \eqref{eq:main-surv-newton} or \eqref{eq:main-surv-irls} with objective-based step reduction. Update \(\alpha\) using \eqref{eq:main-surv-direction} and \eqref{eq:prox}--\eqref{eq:accept}.
+ \item Use the updated jumps and survival predictor in \eqref{eq:main-association-objective}--\eqref{eq:main-association-update}. Return the updated blocks as \(\Omega^+\). The next sweep recomputes the posterior under \(\Omega^+\).
+\end{enumerate}
+\vspace{3pt}\hrule
+\end{minipage}
+\end{center}
+
+\subsection{Constrained optimization of projection directions}\label{sec:main-directions}
+
+Changing a direction moves every subject along the corresponding interaction curve. The derivative with respect to that score combines the genetic main effect with the local slope of the treatment interaction. Because each score is linear in its direction, the chain rule multiplies this derivative by the subject's feature vector.
+
+For a fixed E-step posterior and fixed other blocks, the smooth longitudinal objective and its Euclidean gradient are
+\begin{align}
+ r_i(\chi)&=\bar b_i-\mu-\rho^\top Y_i-\tau(\chi^\top G_{1i})^\top X_i
+                                     -\phi\chi^\top G_{1i},\notag\\
+ F_\chi(\chi)&=\tfrac12\sum_i r_i(\chi)^\top\Sigma^{-1}r_i(\chi),\notag\\
+ \nabla F_\chi(\chi)&=-\sum_i G_{1i}
+        \{\tau'(W_{1i})^\top X_i+\phi\}^\top\Sigma^{-1}r_i(\chi).
+ \label{eq:main-long-direction}
+\end{align}
+The smooth survival objective and gradient, with the fixed exposures in \eqref{eq:main-exposure}, are
+\begin{align}
+ d_i(\alpha)&=\lambda(\alpha^\top G_{2i})^\top X_i
+                  +\eta\alpha^\top G_{2i}+\beta^\top Y_i,\notag\\
+ F_\alpha(\alpha)&=\sum_i\{A_i e^{d_i(\alpha)}-\Delta_i d_i(\alpha)\},\notag\\
+ \nabla F_\alpha(\alpha)&=\sum_i\{A_i e^{d_i(\alpha)}-\Delta_i\}
+                           \{\lambda'(W_{2i})^\top X_i+\eta\}G_{2i}.
+ \label{eq:main-surv-direction}
+\end{align}
+For \(a=\chi\) or \(\alpha\), denote the corresponding smooth loss by \(F_a\). We minimize \(\Psi(a)=F_a(a)+\lambda_a\norm{a}_1\) subject to \(\norm{a}_2=1\). The penalty is nondifferentiable at zero, and the unit sphere is not convex. The constraint that fixes the scale of the score also makes the penalized step particularly simple. Take a trial gradient step \(z=a-s\nabla F_a(a)\), \(s>0\). The quadratic approximation with the exact penalty asks us to minimize \(\norm{u-z}_2^2/2+s\lambda_a\norm{u}_1\) over unit vectors \(u\). On the sphere, the quadratic term \(u^\top u=1\) is constant. We are left with a linear function of the proposed direction less the absolute-value penalty. By the Cauchy--Schwarz inequality,
+\[
+ z^\top u-s\lambda_a\norm{u}_1
+ \le \sum_j (|z_j|-s\lambda_a)_+|u_j|
+ \le \left\{\sum_j (|z_j|-s\lambda_a)_+^2\right\}^{1/2}.
+\]
+When the last bound is positive, the maximizing coordinates have the signs of \(z\) and magnitudes proportional to the positive parts in the bound. We can therefore soft-threshold first and normalize afterward. With \(\soft(z,c)=\sign(z)(|z|-c)_+\) applied componentwise, the solution is
+\begin{equation}
+ w_s=\soft\{a-s\nabla F_a(a),s\lambda_a\},\qquad
+ a_s^+=w_s/\norm{w_s}_2\quad\text{if }w_s\ne0.
+ \label{eq:prox}
+\end{equation}
+Start each inner iteration at \(s_0>0\) and accept the normalized candidate only when \(w_s\ne0\) and
+\begin{equation}
+ \Psi(a_s^+)\le\Psi(a)-\frac{\omega}{2s}\norm{a_s^+-a}_2^2,
+ \quad 0<\omega<1 .
+ \label{eq:accept}
+\end{equation}
+If all coordinates vanish, normalization is undefined. We reject this trial, just as we reject a step with insufficient decrease (Appendix~\ref{app:projection}). In either case we multiply \(s\) by \(\zeta\in(0,1)\) and repeat the gradient and thresholding steps before normalizing. For a refit without directional penalties, use the retained coordinates and set \(\lambda_a=0\).
+
+\begin{proposition}[Two-step sphere update]\label{prop:main-sphere}
+Fix \(\lambda_a\ge0\). Suppose \(F_a\) is continuously differentiable on a neighborhood of the closed unit ball and \(\nabla F_a\) is \(L_F\)-Lipschitz on that ball. If \(w_s\ne0\), \eqref{eq:prox} gives the unique minimizer, over \(\norm{b}_2=1\), of
+\[
+ F_a(a)+\nabla F_a(a)^\top(b-a)+\frac{\norm{b-a}_2^2}{2s}+\lambda_a\norm{b}_1.
+\]
+It satisfies
+\begin{equation}
+ \Psi(a_s^+)\le\Psi(a)-\frac{1-sL_F}{2s}\norm{a_s^+-a}_2^2.
+ \label{eq:main-sphere-descent}
+\end{equation}
+Backtracking terminates in finitely many trials at every iterate. For repeated updates of the same fixed inner objective with a fixed initial trial value, accepted step sizes are bounded away from zero, the objective values converge, and every accumulation point \(a_*\) satisfies
+\[
+ \nabla F_a(a_*)+\lambda_a u_*=\nu_*a_*,
+ \qquad u_*\in\partial\norm{a_*}_1,\quad \norm{a_*}_2=1
+\]
+for some scalar \(\nu_*\). With exact E-step expectations, each accepted projection update increases or preserves \(Q_P\). If the other conditional updates also preserve or increase \(Q_P\), the sweep increases or preserves \(\ell_P\).
+\end{proposition}
+
+The descent bound concerns a fixed inner problem. To relate an accepted update to the observed criterion, write \(p_i^\Omega\) for the latent posterior under a candidate \(\Omega\). With \(\KL\) denoting Kullback--Leibler divergence, the exact EM relation is
+\begin{align}
+ \ell_P(\Omega)-\ell_P(\Omega^{\rm old})
+ &=Q_P(\Omega\mid\Omega^{\rm old})-Q_P(\Omega^{\rm old}\mid\Omega^{\rm old})
+    +\sum_i\KL(p_i^{\rm old}\,\|\,p_i^\Omega)\notag\\
+ &\ge Q_P(\Omega\mid\Omega^{\rm old})-Q_P(\Omega^{\rm old}\mid\Omega^{\rm old}).
+ \label{eq:main-em-inequality}
+\end{align}
+Appendix~\ref{app:projection} gives the sphere and GEM proofs. The stationarity statement applies to the fixed inner objective, whereas \(Q_P\) changes after each outer E-step. Observed-criterion monotonicity is an exact-integration result. Quadrature error can affect it.
+
+\input{sections/search}
+
+\subsection{Variable screening and comparison of refitted models}\label{sec:selection}
+
+\paragraph{Screening along a penalty path.}
+For a fixed specification, we keep the eligible endpoint with the largest penalized observed log likelihood \(\ell_P\), using the same quadrature rule for all endpoints. This is how we compare endpoints in Section~\ref{sec:search}. Along a screening path the penalties themselves change. We therefore evaluate the unpenalized log likelihood at each penalized fit and account separately for the number of selected variables.
+
+Within a path we hold the patients, coding, spline bases and knots, smoothing, association structure and numerical protocol fixed.
+
+Along a screening path we vary only the two \(L_1\) weights \(\lambda_\chi\) and \(\lambda_\alpha\) in \eqref{eq:penalty}. For a given pair of weights, let \(\widehat\Omega_{L_1}\) be the penalized estimate and \(s_\chi,s_\alpha\) the numbers of active columns in the two nonempty supports. We compare converged fits within this path using the projection-support criterion
+\begin{equation}
+ \mathrm{PS\text{-}BIC}=-2\ell_o(\widehat\Omega_{L_1})
+                  +\log(n)\{(s_\chi-1)+(s_\alpha-1)\}.
+ \label{eq:psbic}
+\end{equation}
+Here \(n\) counts independent patients, and each unit-length constraint removes one free dimension. We count the active columns of a factor separately and evaluate \(\ell_o\) at the penalized estimate itself, without refitting. A feature may enter a score entirely through its main effect. Inclusion alone does not establish that it modifies the treatment difference. A prespecified rule determines which supports to carry forward within each path. Repeated occurrences of a support pair can be represented by their best eligible likelihood. Failure to converge or an empty support makes a path point ineligible.
+
+Suppose the hazard depends on the current value of the tumor trajectory. Including its slope adds an association coefficient. Reducing \(\kappa_\lambda\) allows \(\lambda\) to vary more freely with the survival score. For fixed supports neither change affects the dimension penalty in \eqref{eq:psbic}. To compare these models we need a measure of complexity that can reflect both changes.
+
+\paragraph{Comparing refitted models.}
+Following Konishi and Kitagawa \cite{KonishiKitagawa1996}, we use a generalized information criterion (GIC) to compare joint models that differ in their supports, smoothing weights, spline bases or association structures. For each candidate \(M\), we fix its two supports and re-estimate the directions and other parameters jointly, setting \(\lambda_\chi=\lambda_\alpha=0\) and retaining the specified roughness penalties.
+
+At this estimate \(\widehat\Omega_M\), let \(S_{o,i}\) be patient \(i\)'s score for \(\ell_o\) and let row \(i\) of \(U_c\) be \((S_{o,i}-\bar S_o)^\top\), where \(\bar S_o=n^{-1}\sum_i S_{o,i}\). Write \(A_n=I_o+P\) for the total observed information plus the penalty curvature in all the free coordinates of \eqref{eq:main-coordinates}, including both direction tangents and all baseline log jumps. We compute
+\begin{equation}
+ p_{\rm GIC}=\tr(A_n^{-1}U_c^\top U_c),\qquad
+ \mathrm{GIC}(M)=-2\ell_o(\widehat\Omega_M)+2p_{\rm GIC}.
+ \label{eq:gic}
+\end{equation}
+If a refit lacks an eligible endpoint or its trace cannot be evaluated, its GIC is unavailable. We do not use the screening criterion to fill the gap. The likelihood scores need not sum to zero at a smoothed fit. The cross product \(U_c^\top U_c\) measures their variation across patients.
+
+Both criteria use \eqref{eq:obs} with the event contribution in \eqref{eq:sfactor}, without subtracting any penalty. We prefer smaller values for fits to the same patients and responses with the same event-time representation and numerical precision. A survival-only likelihood cannot be ranked with the joint likelihood. Appendices~\ref{est:sec:selection} and~\ref{est:app:inference} give the comparison rules and the calculation of the trace.
+
+\paragraph{Separating the two sources of flexibility.}
+To assess the cost of a shared score, use a common feature dictionary and set \(\chi=\alpha\), leaving the two links distinct. On a common support the direction step then uses \(F_\chi+F_\alpha\) at a single unit vector and the sum of the two gradients. A joint refit counts one tangent block, with the cross terms from both uses of the direction. The separate-direction penalty count in \eqref{eq:psbic} is specific to its screening path. A matched comparison holds the available variables, patients, association and fitting budget fixed and examines both fits at the same profiles. Since the directions also enter prognostic terms, this comparison measures the effect of sharing the entire score. Attributing a difference specifically to treatment interactions requires matching the flexibility of the prognostic terms as well.
+
+A second restriction, \(\tau\equiv0\), removes the treatment difference in the trajectory while retaining the measurements and their prognostic role. It differs from removing only genetic modification by taking \(\tau\) constant. Neither restriction removes the readings from training. That comparison requires a separate analysis of the observation record (Section~\ref{sec:reading-value}).
+
+\subsection{Identification and consistency}\label{sec:main-consistency}
+
+The contrast surface and the joint data law contain different information about the genetic directions. For example, a longitudinal genetic main effect cancels from the conditional contrast but can identify \(\chi\) through the reference-arm trajectory. We therefore distinguish recovery of the entire parameterization from recovery of predictors on the covariate support.
+
+\paragraph{Estimator.}
+To study consistency, we let the spline spaces grow with sample size and impose explicit bounds on the functions. In the notation of Appendix~\ref{app:consistency}, write \(\theta=(\mu,\phi,\rho,\Sigma,\sigma^2,\beta,\gamma,\eta)\), \(\psi=(\theta,\chi,\alpha,\tau,\lambda)\), and \(\Omega=(\psi,H)\). The proof uses a common nonredundant genetic coding \(G\) as in Section~\ref{sec:model}. The two directions have fixed sign anchors that are positive at the truth. Let \(\Psi_n\) be the compact finite-parameter class together with full \(C^2\) piecewise cubic splines on nested deterministic raw-score partitions of fixed enclosing intervals. Each scalar function is constrained to a fixed \(W^{2,2}\) ball, with truth in its interior and mesh size tending to zero. Let \(\mathcal H_n\) be the class of positive jumps at observed event times, with only \(H=0\) when there are no events. The estimator is any measurable joint maximizer of
+\begin{equation}
+ Q_n(\psi,H)=n^{-1}\ell_o(\psi,H)-\mathcal J_n(\psi),
+ \qquad \psi\in\Psi_n,\quad H\in\mathcal H_n,
+ \label{eq:main-theory-estimator}
+\end{equation}
+where \(\ell_o\) uses \eqref{eq:sfactor} and \(\mathcal J_n\) is the sum of componentwise integrated squared curvature penalties with deterministic weights tending to zero. For \(J(f)=\int (f^{\prime\prime})^2\) over its fitting interval, a total-scale penalty \((s_n/2)J(f)\) corresponds to average-scale weight \(s_n/(2n)\). The theoretical criterion has no directional \(L_1\) term. The full Sobolev bounds also control levels and slopes, and the uniform law on this bounded class accommodates the growing deterministic spline spaces.
+
+\paragraph{Information in the observed data.}
+The full conditions appear in Assumptions~\ref{cons:ass:design}--\ref{cons:ass:functions} and~\ref{cons:ass:sieve}. In particular, dimensions are fixed, the joint baseline support \(\mathcal S=\supp(G,Y)\) is compact, the affine design moment \(\E[(1,G^\top,Y^\top)^\top(1,G^\top,Y^\top)]\) is positive definite, and every arm has a conditional probability bounded away from zero. The potential visit process is exogenous given baseline variables, with a bounded number of visits. For almost every baseline profile it has a positive probability of a rank-\(p\) early design by \(t_e<L\), and if \(\sigma^2\) is unknown it has residual degrees of freedom with positive probability. Conditionally independent censoring has positive mass at \(L\) and a density below \(L\). The operator matrix is fixed and continuous, and \(\int_{t_e}^L\D(t)^\top\D(t)\,dt\succ0\). The covariance and measurement variance are bounded away from degeneracy, and the true baseline hazard is continuous, positive and bounded. The support can be mixed or finite.
+
+Residual variation in the early measurements identifies the measurement variance when it is unknown. Among subjects who survive long enough to have a full-rank early design, Gaussian deconvolution recovers the distribution of the latent coefficients among survivors. Multiplying by survival probability restores the scale of this density. Its evolution over time separates the latent Gaussian law from the hazard contribution. The integrated Gram condition then distinguishes the association coefficients even if the columns of \(\D(t)\) are dependent at each single time. Lemma~\ref{cons:lem:id} gives the argument, including recovery of the early baseline.
+
+Knowing the longitudinal mean and static survival predictor in each arm identifies the treatment differences at the observed covariate support. We still have to separate each interaction function from its index.
+
+Assumption~\ref{cons:ass:signal} provides three alternatives, applied separately to each index. A nonzero reference-arm genetic main effect suffices under the affine design condition. A nonconstant interaction component on the true score interval also suffices under compact convex genetic support with nonempty interior. The interaction-only mixed-support alternative uses a common convex continuous support across affinely spanning categories. It assumes nonzero within-stratum interaction oscillation that dominates the common link derivative bound times the category distances on a connected graph, and excludes exact repeated translates of the true vector link on open score intervals. See Appendix~\ref{cons:app:mixed} for the precise conditions. The main-effect alternative also covers fully categorical designs. Using \(W_{1,0}(g)=\chi_0^\top g\) and \(W_{2,0}(g)=\alpha_0^\top g\), the true score supports are \(I_{1,0}=W_{1,0}(\mathcal G)\), \(I_{2,0}=W_{2,0}(\mathcal G)\), where \(\mathcal G=\supp(G)\).
+
+\paragraph{What the estimator recovers.}
+A subscript \(0\) indexes the data-generating parameter and a hat denotes a fitted quantity. We use \(\|\cdot\|_F\) for the Frobenius norm and \(\|\cdot\|_\infty\) for the supremum norm on the stated domain.
+\begin{theorem}[Joint strong consistency]\label{thm:main-joint}
+Under Assumptions~\ref{cons:ass:design}--\ref{cons:ass:sieve}, a maximizer in \eqref{eq:main-theory-estimator} exists almost surely. For any measurable choice,
+\begin{align}
+ &\norm{\widehat\theta_n-\theta_0}
+ +\norm{\widehat\chi_n-\chi_0}+\norm{\widehat\alpha_n-\alpha_0}
+ +\sup_{w\in I_{1,0}}\norm{\widehat\tau_n(w)-\tau_0(w)}_F \notag\\
+ &\qquad +\sup_{w\in I_{2,0}}\norm{\widehat\lambda_n(w)-\lambda_0(w)}_2
+ +\norm{\widehat H_n-H_0}_\infty\asto0 .
+ \label{eq:main-joint-limit}
+\end{align}
+The composite interaction functions also converge uniformly on \(\mathcal G\) as in \eqref{eq:main-composite-consistency} below.
+\end{theorem}
+
+For finite score supports the function suprema in \eqref{eq:main-joint-limit} are maxima over the attainable scores. Unsupported gaps are outside the function convergence claim.
+
+\begin{corollary}[Approximate maximization]\label{cor:main-approx}
+Under the same assumptions, let \((\widehat\psi_n,\widehat H_n)\) be feasible and satisfy
+\[
+ Q_n(\widehat\psi_n,\widehat H_n)\ge
+       \sup_{\Psi_n\times\mathcal H_n}Q_n-\varepsilon_n,\qquad
+ \widehat H_n\in\argmax_{H\in\mathcal H_n}\ell_o(\widehat\psi_n,H).
+\]
+If \(\varepsilon_n=o_p(1)\), the conclusions of Theorem~\ref{thm:main-joint} hold in probability. If \(\varepsilon_n\to0\) almost surely, they hold almost surely.
+\end{corollary}
+
+The corollary requires exact maximization over the baseline jumps in the integrated criterion at the chosen \(\widehat\psi_n\). The update in \eqref{eq:main-jump-update} maximizes a different function of the jumps, the conditional objective for the current posterior. Applying the consistency results to the practical GEM fit would require verifying feasibility and the stated optimization and approximation conditions, including any numerical integration error.
+
+If a link is constant and its main effect vanishes, the corresponding direction need not be recoverable. The treatment differences at supported profiles may nevertheless be uniquely determined. This motivates the following version of the result without the individual signal condition.
+
+\begin{corollary}[Invariant predictors and interactions]\label{cor:main-invariants}
+Retain all assumptions except A6. For the exact constrained maximizer,
+\begin{align}
+ &\norm{\widehat\Sigma-\Sigma_0}+|\widehat\sigma^2-\sigma_0^2|
+       +\norm{\widehat\gamma-\gamma_0}+\norm{\widehat H-H_0}_\infty\asto0,\notag\\
+ &\max_x\sup_{(g,y)\in\mathcal S}
+       \{\norm{\widehat u_x-u_{x,0}}+|\widehat d_x-d_{x,0}|\}\asto0,\label{eq:main-invariant-predictors}\\
+ &\sup_{g\in\mathcal G}
+       \norm{\widehat\tau(\widehat W_1(g))-\tau_0(W_{1,0}(g))}_F
+ +\sup_{g\in\mathcal G}
+       \norm{\widehat\lambda(\widehat W_2(g))-\lambda_0(W_{2,0}(g))}_2
+       \asto0. \label{eq:main-composite-consistency}
+\end{align}
+The common regression coefficients \(\mu,\rho,\beta\) and main-effect products \(\phi\chi^\top,\eta\alpha\) are consistent. The approximate-maximizer versions hold under the optimization requirements in Corollary~\ref{cor:main-approx} with the corresponding mode of convergence.
+\end{corollary}
+
+For instance, subtracting the reference predictor from each treatment predictor identifies the interactions on original genetic profiles even if a direction and link can be reparameterized. This is the distinction between \eqref{eq:main-composite-consistency} and separate recovery of the directions and scalar-score functions in \eqref{eq:main-joint-limit}.
+
+\begin{corollary}[Affine longitudinal fit]\label{cor:main-affine}
+Restrict \(\tau(w)=A+Bw\) with the same componentwise Sobolev constraints and suppose truth is affine. Replace the longitudinal part of A6 by \(\norm{\phi_0}^2+\norm{B_0}_F^2>0\), retaining the survival part and the remaining assumptions. Theorem~\ref{thm:main-joint} holds and \((\widehat A,\widehat B)\to(A_0,B_0)\) almost surely, with convergence in probability for the approximate estimator of Corollary~\ref{cor:main-approx}.
+\end{corollary}
+
+Given the nonzero signal, the identifiable stacked slope matrix \(c_0\chi_0^\top\), with \(c_0=(\phi_0^\top,\vecop(B_0)^\top)^\top\), determines the direction up to the sign fixed by its anchor. The conclusion includes affine slopes defined on finite or mixed supports with full affine design rank.
+
+\begin{corollary}[Uniform consistency of treatment contrasts and predictions]\label{cor:main-prediction}
+Under the conditions of Corollary~\ref{cor:main-invariants}, for the binary comparison,
+\begin{equation}
+ \sup_{t\in[0,L],\,g\in\mathcal G}
+   \{|\widehat\ell(t,g)-\ell_0(t,g)|
+          +|\exp\{\widehat\ell(t,g)\}-\exp\{\ell_0(t,g)\}|\}\longrightarrow0 .
+ \label{eq:main-contrast-consistency}
+\end{equation}
+With the common origin convention \(H_0(0)=\widehat H(0)=0\), the prior-Gaussian baseline predictions satisfy
+\[
+ \epsilon_n=\max_{x=0,1}\sup_{t\in[0,L],\,(g,y)\in\mathcal S}
+                    |\widehat S_x(t\mid g,y)-S_{x,0}(t\mid g,y)|\longrightarrow0.
+\]
+The uniform errors of \(\widehat\Delta_S\) and \(\widehat D_R\) over the same support and all horizons in \([0,L]\) are bounded by \(2\epsilon_n\) and \(2L\epsilon_n\), respectively. The mode of convergence is that of the invariant predictor and parameter limits.
+\end{corollary}
+
+For the relative contrast apply \eqref{str:eq:TS-composite-stability} and boundedness of the log contrast. For absolute predictions, a common Gaussian residual representation gives uniform convergence on bounded Gaussian sets. The continuity of the time loadings and of \(H_0\) permits integration against the changing cumulative baseline measures. Appendix~\ref{app:consistency} proves the consistency and identification results. Appendix~\ref{app:survival-targets} proves the prediction extension, including the treatment of jump baselines and Gaussian tails.
+
+The consistency results on the attainable score supports do not imply asymptotic normality. For standard errors, Section~\ref{sec:main-information} considers a correctly specified spline space of fixed dimension chosen before observing the data.

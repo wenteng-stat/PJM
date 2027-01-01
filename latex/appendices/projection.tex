@@ -1,0 +1,344 @@
+\section{Projection optimization and GEM monotonicity}\label{app:projection}
+
+Each candidate direction in Section~\ref{sec:main-directions} has the same squared length. This allows us to solve the constrained quadratic problem by thresholding and normalization. The stationarity argument below holds the posterior fixed. To establish monotonicity across GEM sweeps we also use the relation between the conditional and observed likelihoods.
+
+In this appendix \(d\) is the dimension of the direction currently being updated (\(d_{G1}\), \(d_{G2}\), or the retained support size). The trial length \(t\) corresponds to \(s\) in \eqref{eq:prox}. It is unrelated to follow-up time.
+
+\subsection{Two-step proximal-gradient updates on the sphere}\label{est:sec:pg-sphere}
+\subsubsection{Soft thresholding and normalization}
+For $a=\chi$ or $\alpha$, write
+\[
+ \mathbb S^{d-1}=\{a\in\R^d:a^\top a=1\},\qquad
+ \Psi(a)=F(a)+\lambda_a\|a\|_1,
+\]
+where $F$ here denotes the smooth conditional loss $F_a$ of Section~\ref{sec:main-directions} and $\lambda_a\ge0$ is
+the fixed projection-selection weight. All other parameters and the
+E-step posterior are held fixed during this block update.
+The scalar soft-thresholding map
+$\soft(z,c)=\sign(z)\max(|z|-c,0)$ acts componentwise on vectors.
+For a trial step parameter $t>0$, compute
+\begin{equation}
+ w_t(a)=\soft\{a-t\nabla F(a),t\lambda_a\}.
+ \label{est:eq:D-pg-soft}
+\end{equation}
+If $w_t(a)\ne0$, normalize it:
+\begin{equation}
+ a_t^+=\frac{w_t(a)}{\|w_t(a)\|_2}.
+ \label{est:eq:D-pg-normalization}
+\end{equation}
+Thus one trial consists of a Euclidean proximal-gradient step followed
+by normalization. The gradient is evaluated at the current unit vector;
+there is no tangent-space multiplier to solve for.
+
+For the sphere and the coordinate $L_1$ penalty, these two operations
+together solve the constrained quadratic-model problem exactly:
+\begin{equation}
+ a_t^+=\argmin_{b\in\mathbb S^{d-1}}M_t(b;a),
+ \label{est:eq:D-pg-subproblem}
+\end{equation}
+where
+\begin{equation}
+\begin{aligned}
+ M_t(b;a)
+ &=F(a)+\nabla F(a)^\top(b-a)
+   +\frac{\|b-a\|_2^2}{2t}+\lambda_a\|b\|_1.
+\end{aligned}
+ \label{est:eq:D-pg-model}
+\end{equation}
+The solution is unique whenever $w_t(a)\ne0$.
+Section~\ref{est:app:pg-sphere} proves this identity directly.
+
+\subsubsection{Backtracking and the two projection blocks}
+Choose an initial trial value $t_0>0$, a reduction factor
+$\zeta\in(0,1)$, and a sufficient-decrease constant $\omega\in(0,1)$.
+At each inner iteration, start with $t=t_0$. If
+$w_t(a)=0$, replace $t$ by $\zeta t$ and recompute
+\eqref{est:eq:D-pg-soft}. Otherwise form \eqref{est:eq:D-pg-normalization}
+and accept it when
+\begin{equation}
+ \Psi(a_t^+)\le\Psi(a)
+       -\frac{\omega}{2t}\|a_t^+-a\|_2^2.
+ \label{est:eq:D-pg-backtracking}
+\end{equation}
+If this inequality fails, replace $t$ by $\zeta t$ and recompute both
+the thresholded vector and its normalization. The next projection is
+$\check{a}=a_t^+$ for the accepted $t$. We evaluate the penalized objective at the normalized candidate. A trial that fails the test remains unacceptable even at the numerical limit on the number of trials.
+
+For the longitudinal block, use $F=F_\chi$, $\lambda_a=\lambda_\chi$,
+and \eqref{est:eq:chi-gradient}; for survival, use $F=F_\alpha$,
+$\lambda_a=\lambda_\alpha$, and \eqref{est:eq:alpha-gradient}.
+The two blocks may use different initial trial values and tolerances.
+The spline bases, knots, function coefficients, other parameter blocks,
+and E-step posterior remain fixed during each such inner optimization.
+Knot adaptation belongs to the separate pilot procedure.
+For the final refit on a selected support, work in the retained
+coordinates and set $\lambda_a=0$. The same rule then becomes a
+normalized Euclidean gradient step with backtracking.
+
+\subsubsection{Descent and conditional GEM monotonicity}
+\begin{proposition}[Two-step sphere update]\label{est:prop:pg-sphere}
+Fix $F$ and $\lambda_a\ge0$. Suppose that $F$ is continuously
+differentiable on an open neighborhood of
+$\mathbb B_d=\{x\in\R^d:\|x\|_2\le1\}$ and that, for a
+finite constant $L_F\ge0$,
+\[
+ \|\nabla F(x)-\nabla F(y)\|_2
+       \le L_F\|x-y\|_2,\qquad x,y\in\mathbb B_d.
+\]
+Whenever $w_t(a)\ne0$, equations
+\eqref{est:eq:D-pg-soft}--\eqref{est:eq:D-pg-normalization} give the unique
+solution of \eqref{est:eq:D-pg-subproblem}, and
+\begin{equation}
+ \Psi(a_t^+)\le\Psi(a)
+       -\frac{1-tL_F}{2t}\|a_t^+-a\|_2^2.
+ \label{est:eq:D-pg-descent}
+\end{equation}
+The backtracking rule above terminates after finitely many trials at
+every iterate. For repeated updates of this fixed objective, the
+accepted step parameters are bounded away from zero, the objective
+values converge, and every accumulation point $a_*$ satisfies
+\begin{equation}
+ \nabla F(a_*)+\lambda_as_*=\nu_*a_*,\qquad
+ s_*\in\partial\|a_*\|_1,\qquad \|a_*\|_2=1
+ \label{est:eq:D-pg-stationarity}
+\end{equation}
+for some scalar $\nu_*$. With an exact E-step, each accepted projection
+update does not decrease the penalized $Q$-function. If the other
+conditional updates also do not decrease that same penalized
+$Q$-function, the resulting GEM sweep does not decrease the penalized
+observed log likelihood.
+\end{proposition}
+
+The proof is given in Section~\ref{est:app:pg-sphere}. Its sufficient-decrease
+argument is a specialization of the nonconvex proximal-gradient result
+in \cite[Lemma~3.2]{BolteSabachTeboulle2014}; the sphere and $L_1$ structure
+supply the explicit solution of the proximal subproblem.
+The proposition applies to either smooth conditional projection
+objective and does not require concavity of the corresponding
+$Q$-function. Its accumulation-point statement concerns a fixed inner
+objective, not global maximization or convergence of the full outer
+GEM parameter sequence. One or more accepted steps per projection block
+suffice for the stated GEM monotonicity.
+
+\subsection{Descent and stationarity of the two-step sphere update}\label{est:app:pg-sphere}
+The following argument proves Proposition~\ref{est:prop:pg-sphere}, stated in the main text as Proposition~\ref{prop:main-sphere}. Throughout the
+inner optimization, $F$, $\lambda_a$, the other parameters, and the
+E-step posterior are fixed. The notation $b$ in the first two
+subsections denotes a candidate projection vector.
+
+\subsubsection{Exact constrained proximal solution}
+The only term in the quadratic approximation that couples coordinates is the length constraint. On the sphere we can absorb the quadratic term into a linear form and bound it one coordinate at a time.
+Fix $a\in\mathbb S^{d-1}$ and $t>0$, and put
+\[
+ u=a-t\nabla F(a),\qquad
+ w=\soft(u,t\lambda_a).
+\]
+Since $\|b-a\|_2^2=2-2a^\top b$ on the sphere,
+minimizing \eqref{est:eq:D-pg-model} is equivalent to maximizing
+\[
+ u^\top b-t\lambda_a\|b\|_1,
+       \qquad \|b\|_2=1.
+\]
+Let $c_j=|u_j|-t\lambda_a$ and $c_{j,+}=\max(c_j,0)$. For every
+unit vector $b$, the coordinatewise sign inequality and
+Cauchy--Schwarz give
+\begin{equation}
+\begin{aligned}
+ u^\top b-t\lambda_a\|b\|_1
+ &\le\sum_jc_j|b_j|
+ \le\sum_jc_{j,+}|b_j|\\
+ &\le\left(\sum_jc_{j,+}^2\right)^{1/2}
+       \left(\sum_jb_j^2\right)^{1/2}
+ =\|w\|_2.
+\end{aligned}
+ \label{est:eq:PG-soft-bound}
+\end{equation}
+If $w\ne0$, equality holds at
+$b=w/\|w\|_2$. Equality in Cauchy--Schwarz requires
+$|b_j|=c_{j,+}/\|w\|_2$ for every $j$, and every nonzero coordinate
+must have the sign of $u_j$. Thus this maximizer is unique, proving
+\eqref{est:eq:D-pg-subproblem}. In particular, comparison with the feasible
+point $b=a$ yields
+\begin{equation}
+ M_t(a_t^+;a)\le M_t(a;a)=\Psi(a).
+ \label{est:eq:PG-model-comparison}
+\end{equation}
+If thresholding sets all coordinates to zero, the algorithm rejects the trial. We show below that at least one coordinate survives thresholding for sufficiently small $t$.
+
+\subsubsection{Sufficient decrease and finite backtracking}
+Two conditions must eventually hold as the trial length decreases. The thresholded vector must remain nonzero, and the smooth part of the objective must be bounded above by its quadratic approximation with sufficient slack for the acceptance test.
+
+Write $h=a_t^+-a$. The line segment joining these two
+unit vectors is contained in the convex set $\mathbb B_d$. Hence
+\begin{equation}
+\begin{aligned}
+ &F(a_t^+)-F(a)-\nabla F(a)^\top h\\
+ &\quad=\int_0^1
+    \{\nabla F(a+sh)-\nabla F(a)\}^\top h\,ds
+ \le\frac{L_F}{2}\|h\|_2^2.
+\end{aligned}
+ \label{est:eq:PG-smooth-bound}
+\end{equation}
+Combining this inequality with \eqref{est:eq:PG-model-comparison} gives
+\begin{equation}
+\begin{aligned}
+ \Psi(a_t^+)
+ &\le M_t(a_t^+;a)
+        -\left(\frac1{2t}-\frac{L_F}{2}\right)\|h\|_2^2\\
+ &\le\Psi(a)
+        -\frac{1-tL_F}{2t}\|h\|_2^2,
+\end{aligned}
+ \label{est:eq:PG-descent-proof}
+\end{equation}
+which proves \eqref{est:eq:D-pg-descent}. This calculation uses only
+smoothness of $F$ and exact minimization of the constrained surrogate;
+neither convexity of $F$ nor convexity of the sphere is required.
+
+For finite termination, compactness of the sphere and continuity of the
+gradient imply that
+\[
+ C_F=\max_{a\in\mathbb S^{d-1}}\|\nabla F(a)\|_\infty<\infty.
+\]
+Every unit vector has a coordinate with $|a_j|\ge d^{-1/2}$. For such
+a coordinate,
+\[
+ |a_j-t\nabla_jF(a)|-t\lambda_a
+       \ge d^{-1/2}-t(C_F+\lambda_a).
+\]
+Consequently $w_t(a)\ne0$ whenever
+$t\le\{2\sqrt d(C_F+\lambda_a+1)\}^{-1}$. Also,
+\eqref{est:eq:PG-descent-proof} implies the backtracking condition
+\eqref{est:eq:D-pg-backtracking} whenever $tL_F\le1-\omega$.
+It follows that every trial with $0<t\le t_*$ is accepted, where
+\begin{equation}
+ t_*=
+ \min\left\{\frac1{2\sqrt d(C_F+\lambda_a+1)},
+                  \frac{1-\omega}{L_F+1}\right\}>0.
+ \label{est:eq:PG-uniform-threshold}
+\end{equation}
+The positive constants added to the denominators avoid separate cases
+when $C_F+\lambda_a=0$ or $L_F=0$; this bound need not be used to choose
+the step parameter in computation.
+Since $t_0\zeta^m\to0$, backtracking terminates after finitely many
+trials. Its accepted values satisfy
+\begin{equation}
+ 0<\underline t:=\min\{t_0,\zeta t_*\}\le t_k\le t_0.
+ \label{est:eq:PG-step-bounds}
+\end{equation}
+Indeed, either the first trial is accepted, or the preceding rejected
+trial must exceed $t_*$, so the accepted value exceeds $\zeta t_*$.
+
+\subsubsection{Accumulation points of the fixed inner objective}
+Successive directions could approach one another simply because the step length tends to zero. The lower bound on accepted step lengths rules this out and allows us to deduce the first-order condition on the sphere.
+
+Let $a^{k+1}=a_{t_k}^+$ denote the accepted update from
+$a^k$. From \eqref{est:eq:D-pg-backtracking} and
+\eqref{est:eq:PG-step-bounds},
+\begin{equation}
+ \Psi(a^k)-\Psi(a^{k+1})
+ \ge\frac{\omega}{2t_0}\|a^{k+1}-a^k\|_2^2.
+ \label{est:eq:PG-summable-decrease}
+\end{equation}
+The continuous function $\Psi$ is bounded below on the compact sphere.
+Thus its nonincreasing values converge, and summing
+\eqref{est:eq:PG-summable-decrease} gives
+\begin{equation}
+ \sum_{k=0}^\infty\|a^{k+1}-a^k\|_2^2<\infty,
+ \qquad \|a^{k+1}-a^k\|_2\longrightarrow0.
+ \label{est:eq:PG-vanishing-displacements}
+\end{equation}
+
+Put $h_k=a^{k+1}-a^k$ and
+$r_k=\|w_{t_k}(a^k)\|_2>0$. Soft thresholding is characterized
+by
+\begin{equation}
+ a^k-t_k\nabla F(a^k)-r_ka^{k+1}
+       =t_k\lambda_as_k,
+ \qquad s_k\in\partial\|a^{k+1}\|_1.
+ \label{est:eq:PG-soft-optimality}
+\end{equation}
+Here $\partial\|r_ka^{k+1}\|_1
+=\partial\|a^{k+1}\|_1$ because $r_k>0$; when $\lambda_a=0$,
+any member of that subdifferential may be chosen. Rearranging gives
+\[
+ \nabla F(a^k)+\lambda_as_k
+       =-h_k/t_k+(1-r_k)a^{k+1}/t_k.
+\]
+For a unit vector $b$, write $P_{b}=I-bb^\top$.
+This projection is used only to verify stationarity, not to compute the
+update. Since $P_{b}b=0$,
+\begin{equation}
+\begin{aligned}
+ &P_{a^{k+1}}
+       \{\nabla F(a^{k+1})+\lambda_as_k\}\\
+ &\quad=P_{a^{k+1}}
+       \{\nabla F(a^{k+1})-\nabla F(a^k)-h_k/t_k\}.
+\end{aligned}
+ \label{est:eq:PG-stationarity-residual}
+\end{equation}
+Its norm is at most
+\[
+ (L_F+1/\underline t)\|h_k\|_2\longrightarrow0.
+\]
+Every sequence on the sphere has an accumulation point. If
+$a^{k_j}\to a_*$, then
+$a^{k_j+1}\to a_*$ by
+\eqref{est:eq:PG-vanishing-displacements}. Since
+$\|s_k\|_\infty\le1$, a further subsequence has
+$s_{k_j}\to s_*$. The closed graph of the $L_1$
+subdifferential gives $s_*\in\partial\|a_*\|_1$.
+Taking limits in \eqref{est:eq:PG-stationarity-residual} yields
+\[
+ (I-a_*a_*^\top)
+      \{\nabla F(a_*)+\lambda_as_*\}=0,
+\]
+which is exactly \eqref{est:eq:D-pg-stationarity}. The argument permits
+changes in the nonzero coordinates and does not assume a fixed active
+set. It establishes stationarity of every accumulation point, without
+asserting convergence of the entire sequence to a single point or
+global optimality.
+
+\subsubsection{Connection with the penalized GEM criterion}
+Let
+\[
+ \mathcal P(\Omega)=\mathcal P_{\rm sm}
+       +\lambda_\chi\|\chi\|_1+\lambda_\alpha\|\alpha\|_1,
+ \qquad
+ Q_P(\Omega\mid\widehat{\Omega})
+       =Q(\Omega\mid\widehat{\Omega})-\mathcal P(\Omega).
+\]
+The bases, domains, knots, and penalty weights are fixed throughout the
+formal fit. During a projection update, $Q_P$ equals $-\Psi$ plus a
+constant, since the other parameters and spline coefficients are fixed.
+Each accepted update therefore does not decrease $Q_P$. One or finitely
+many accepted updates per projection block suffice for this conclusion.
+If all other conditional updates also do not decrease $Q_P$ with the
+same E-step posterior, the full sweep satisfies
+\begin{equation}
+ Q_P(\check{\Omega}\mid\widehat{\Omega})
+       \ge Q_P(\widehat{\Omega}\mid\widehat{\Omega}).
+ \label{est:eq:PG-Q-monotonicity}
+\end{equation}
+
+To pass from this conditional comparison to the observed criterion, let $\pi_{\Omega}(b\mid\mathcal D)$ be the
+joint posterior density of all latent coefficients given the observed
+sample $\mathcal D$. Under the usual common-support and integrability
+conditions, factorizing the complete-data density into the observed-data
+density and posterior density gives
+\begin{equation}
+\begin{aligned}
+ &\ell_P(\check{\Omega})-\ell_P(\widehat{\Omega})\\
+ &\quad=Q_P(\check{\Omega}\mid\widehat{\Omega})
+          -Q_P(\widehat{\Omega}\mid\widehat{\Omega})\\
+ &\qquad\quad+
+ \int\pi_{\widehat{\Omega}}(b\mid\mathcal D)
+       \log\frac{\pi_{\widehat{\Omega}}(b\mid\mathcal D)}
+                     {\pi_{\check{\Omega}}(b\mid\mathcal D)}\,db.
+\end{aligned}
+ \label{est:eq:PG-EM-identity}
+\end{equation}
+The integral is a nonnegative Kullback--Leibler divergence.
+Combining \eqref{est:eq:PG-Q-monotonicity} and \eqref{est:eq:PG-EM-identity}
+proves monotonicity of the penalized observed log likelihood under an
+exact E-step, completing the proof of Proposition~\ref{est:prop:pg-sphere}.
+With quadrature, the line search controls the decrease in the fixed numerical loss for the projection block. Monotonicity of the exact observed likelihood additionally requires control of the integration error. Neither argument establishes that a finite number of GEM sweeps yields the theoretical joint maximizer.

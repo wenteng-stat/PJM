@@ -1,0 +1,1727 @@
+\section{Joint strong consistency}\label{app:consistency}
+
+The proof addresses two obstacles to estimation from incomplete records. First, patients who live long enough to provide a full-rank series of measurements are selected by survival. We recover the joint density of those coefficients and survival to a given time before separating the longitudinal and survival parameters. Second, the fitted baseline puts mass at random event times, while the true baseline has a density. We compare the fitted jumps with a second baseline on the same grid. The ratio of their jumps has a limit that permits an ordinary likelihood comparison.
+
+We work with a common, nonredundant genetic vector \(G\), padding either direction with zeros outside its feature set. For a generic subject, \(V=(X,G,Y)\) is the baseline record and \(v=(x,g,y)\) is a realization. In expressions such as \(u_\psi(v)\), \(v\) indexes that record. The latent deviation in Section~\ref{sec:model} is written \(b-u_\psi(v)\). The functions \(u_\psi\) and \(d_\psi\) correspond to \(u_i\) and \(d_i\) at the observed covariates.
+
+The event-grid comparison follows \cite[Section~4]{ZengCai2005}.
+The spline approximation uses compactness of the constrained function space
+as in \cite[Section~3.1]{Chen2007}.
+
+\subsection{Model, parameter space, and estimator}
+
+In this notation $X\in\R^q$, $G\in\R^d$, and
+$Y\in\R^{d_Y}$. Let $L>0$ be the end of follow-up. At a potential visit time \(s_j\) the response follows the measurement model of Section~\ref{sec:model}. To state the model before imposing its constraints, let \(\psi\) collect all parameters except \(H\) and write \(\Omega=(\psi,H)\). Then
+\begin{equation}
+ Z_j=c(s_j)^\top b+e_j,\qquad e_j\sim N(0,\sigma^2).
+ \label{cons:eq:zmodel}
+\end{equation}
+The latent distribution is $b\mid V=v\sim N_p\{u_\psi(v),\Sigma\}$.
+Its mean and the static survival predictor remain
+\begin{align}
+ u_\psi(v)&=\mu+\tau(\chi^\top g)^\top x
+                         +\phi\chi^\top g+\rho^\top y,
+ \label{cons:eq:umean}\\
+ d_\psi(v)&=\lambda(\alpha^\top g)^\top x
+                         +\eta\alpha^\top g+\beta^\top y.
+ \label{cons:eq:rmean}
+\end{align}
+Both $\tau(w)\in\R^{q\times p}$ and $\lambda(w)\in\R^q$ are unknown.
+
+The latent trajectory is $L_b(t)=c(t)^\top b$. Its possible paths lie in
+\[
+ \mathcal C_c=\operatorname{span}\{c_1,\ldots,c_p\}.
+\]
+Choose a fixed finite collection of known real-linear operators
+$\mathcal T_r:\mathcal C_c\to C[0,L]$, $r=1,\ldots,m$.
+If an operator is originally defined on a larger function space, only its
+restriction to $\mathcal C_c$ is used. Set
+\begin{equation}
+ \mathcal T_{\gamma}=\sum_{r=1}^m\gamma_r\mathcal T_r,
+ \qquad \gamma\in\R^m.
+ \label{cons:eq:operator-family}
+\end{equation}
+The hazard is
+\begin{equation}
+ h(t\mid b,V=v)=h(t)\exp\{d_\psi(v)+(\mathcal T_{\gamma}L_b)(t)\}.
+ \label{cons:eq:hazard}
+\end{equation}
+Only the constant coefficients $\gamma$ are unknown in the association
+operator. The baseline \(h\) on the right corresponds to \(\basehaz\) in Section~\ref{sec:model}, with
+$H(t)=\int_0^t h(s)\,ds$. The true baseline is $H_0$, with density $h_0$,
+and the true law belongs to the model at $\Omega_0$.
+
+The proof uses the operator only through its values on the \(p\) basis functions. The matrix and the corresponding features are
+\begin{gather}
+ \D_{kr}(t)=(\mathcal T_r c_k)(t),\qquad
+ \D(t)\in\R^{p\times m},
+ \label{cons:eq:operator-matrix}\\
+ f(t,b)=\bigl((\mathcal T_1L_b)(t),\ldots,
+                    (\mathcal T_mL_b)(t)\bigr)^\top
+           =\D(t)^\top b.
+ \label{cons:eq:features}
+\end{gather}
+The equality is exact because $L_b=\sum_k b_kc_k$ and each operator is
+linear. Consequently $(\mathcal T_{\gamma}L_b)(t)
+=b^\top\D(t)\gamma$. The matrix is continuous since every
+$\mathcal T_r c_k$ is continuous. We use this matrix representation throughout the proof, so no operator-valued empirical process is needed.
+
+For example, on a differentiable trajectory space choose
+\[
+ (\mathcal T_{\rm V}u)(t)=u(t),\qquad
+ (\mathcal T_{\rm D}u)(t)=u'(t),\qquad
+ (\mathcal T_{\rm A}u)(t)=\int_0^t u(s)\,ds.
+\]
+Their induced matrix is
+\begin{equation}
+ \D(t)=\left[c(t),\ c'(t),\ \int_0^t c(s)\,ds\right].
+ \label{cons:eq:value-slope-area}
+\end{equation}
+Selecting operators gives the value-only, slope-only, value-plus-slope,
+or cumulative-only model. A time average is a different operator,
+$t^{-1}\int_0^t u(s)\,ds$ for $t>0$, with its continuous value $u(0)$
+at zero. The choice, number, and scale of the operators are fixed before
+fitting. No new random coefficients or unknown time functions are introduced.
+
+To distinguish the finite-dimensional parameters from the interaction functions and the baseline measure, we group them as
+\[
+ \theta=(\mu,\phi,\rho,\Sigma,\sigma^2,\beta,\gamma,\eta),\qquad
+ \psi=(\theta,\chi,\alpha,\tau,\lambda),\qquad \Omega=(\psi,H).
+\]
+Matrix blocks in $\theta$ are vectorized for Euclidean norms. We observe
+\[
+D=\bigl(T,\Delta,\{(s_j,Z_j):s_j\le T\},V\bigr),\qquad
+ T=S\wedge C,\quad \Delta=\ind(S\le C),
+\]
+and have independent copies $D_1,\ldots,D_n$.
+Write $P_0f=\E_0f(D)$ and $\Pn f=n^{-1}\sum_{i=1}^nf(D_i)$.
+The matrix \(\D(t)\) is fixed across records. We use \(P_\Omega\) for the distribution of \(D\) under the model and \(P_0=P_{\Omega_0}\) for the true law.
+
+\subsubsection{Sufficient assumptions}
+
+The design assumptions describe what the observed data can reveal. The parameter restrictions control the class of candidate distributions. In particular, a curvature penalty alone leaves affine functions unpenalized. The explicit function bounds below also control their levels and slopes.
+
+\begin{enumerate}[label=\textbf{(A\arabic*)},ref=A\arabic*]
+\item\label{cons:ass:design}
+The dimensions are fixed. The joint support $\mathcal S=\supp(G,Y)$ is
+compact. Write $\mathcal G=\supp(G)$ and $\mathcal Y=\supp(Y)$ for its
+marginal supports; $\mathcal S$ need not be their Cartesian product and
+need not have a Lebesgue density. Define the augmented regressor
+\[
+ z(G,Y)=(1,G^\top,Y^\top)^\top.
+\]
+The affine design condition is
+\begin{equation}
+ \mathsf M=E_0\{z(G,Y)z(G,Y)^\top\}\succ0.
+ \label{cons:eq:affine-design}
+\end{equation}
+Thus no nonzero affine function of $(G,Y)$ is zero almost surely.
+Continuous variables, binary indicators, reference-coded multi-level
+categories, and bounded discrete dosages are allowed in either $G$ or $Y$.
+Neither vector includes an additional constant coordinate; redundant dummy
+columns or a covariate duplicated between $G$ and $Y$ must be removed.
+When $d_Y=0$, its coordinates are omitted. Treatment uses reference coding,
+\[
+ X\in\{0,e_1,\ldots,e_q\},\qquad
+ \Pr(X=x\mid G,Y)\ge\pi_X>0\quad\text{a.s.}
+\]
+for every treatment value. The covariate law is fixed in likelihood
+comparisons. Independence of continuous and categorical covariates is not
+assumed. Lemma~\ref{cons:lem:mixed-design} gives elementary sufficient conditions
+for \eqref{cons:eq:affine-design} in a finite-stratum design.
+
+\item\label{cons:ass:visits}
+Let $\mathcal R=(M,s_1,\ldots,s_M)$ be the potential measurement schedule,
+where $0\le M\le M_{\max}<\infty$ and $0\le s_1\le\cdots\le s_M\le L$
+when $M>0$. Conditional on $V=v$, its law is $Q_v$, and
+$\mathcal R$ is jointly independent of $(b,S,C,e_1,e_2,\ldots)$.
+Every scheduled pair with $s_j\le T$ is observed. Write $\mathcal R^{\le t}$
+for the schedule through $t$. The known basis $c$ is continuous.
+Let $\mathsf A(r)$ have rows $c(s_j)^\top$ and let $\mathsf A_e(r)$
+contain its rows through a fixed $t_e<L$. Assume
+\[
+ Q_v\{\rank\mathsf A_e=p\}>0\quad\text{for almost every }v,
+ \qquad \Pr\{M-\rank\mathsf A(\mathcal R)>0\}>0.
+\]
+The second condition may be omitted for known $\sigma^2$. The first
+concerns a set of patterns and allows continuously distributed visit times.
+No lower bound on the probability or the smallest singular value is needed.
+A fixed schedule with early rank $p$ and $M>p$ is a special case.
+Conditional on $V$, the censoring time $C\le L$ is independent of $(b,S,e_1,e_2,\ldots)$,
+has a density below $L$, and satisfies $\Pr(C=L\mid V)\ge\pi_C>0$.
+The Gaussian errors are mutually independent and independent of $(b,S,C)$
+given $V$. The covariate, schedule, and censoring laws are held fixed in likelihood comparisons.
+
+\item\label{cons:ass:association}
+The number $m$ and the real-linear operators
+$\mathcal T_1,\ldots,\mathcal T_m:\mathcal C_c\to C[0,L]$ are fixed,
+known, and independent of the sample and unknown model parameters.
+Thus their induced matrix $\D$ in \eqref{cons:eq:operator-matrix}
+is fixed and continuous. For the same $t_e$ as in \ref{cons:ass:visits},
+\begin{equation}
+ \mathsf G_e=\int_{t_e}^L\D(t)^\top\D(t)\,dt\succ0.
+ \label{cons:eq:gram}
+\end{equation}
+Equivalently, for every $a\ne0$ in $\R^m$,
+\begin{equation}
+ \sum_{k=1}^p\int_{t_e}^L
+    \left\{\sum_{r=1}^m a_r(\mathcal T_r c_k)(t)\right\}^2dt>0.
+ \label{cons:eq:operator-gram}
+\end{equation}
+No nonzero coefficient combination of the operators is zero on every
+model trajectory throughout this late interval. This is a nonredundancy
+condition on their restrictions to $\mathcal C_c$, not invertibility of an
+individual operator. No pointwise rank-$m$ requirement is imposed, and
+$m$ may exceed $p$. Finite operator bounds on $\mathcal C_c$ follow from
+linearity, continuous basis images, and the measurement-rank condition;
+see Lemma~\ref{cons:lem:operator-representation}.
+For the derivative choice require $c_k\in C^1[0,L]$; consistency needs
+no $C^2$ time regularity. Operators outside this example need only be
+well-defined on $\mathcal C_c$ with continuous images there.
+
+\item\label{cons:ass:finite}
+The finite-dimensional parameter $\theta$ belongs to a fixed compact set
+$\Theta$, with
+\[
+ 0<a_\sigma\le\sigma^2\le b_\sigma<\infty,\qquad
+ 0<a_\Sigma I_p\preceq\Sigma\preceq b_\Sigma I_p<\infty.
+\]
+The directions lie in the closed hemispheres
+\[
+ \mathcal A_\chi=\{a:\norm{a}_2=1,\ a_{j_\chi}\ge0\},\qquad
+ \mathcal A_\alpha=\{a:\norm{a}_2=1,\ a_{j_\alpha}\ge0\},
+\]
+where the fixed anchor coordinates satisfy
+$\chi_{0,j_\chi}>0$ and $\alpha_{0,j_\alpha}>0$.
+The true parameter belongs to these sets.
+The true hazard $h_0$ is continuous and satisfies
+$0<a_h\le h_0(t)\le b_h<\infty$ on $[0,L]$.
+
+\item\label{cons:ass:functions}
+The fixed compact intervals $I_\tau$ and $I_\lambda$ contain all scores
+$a^\top g$ generated by the corresponding allowed directions and
+$g\in\mathcal G$. For a compact interval $I$, define
+\[
+ \mathcal W(M_*,I)=\left\{f\in W^{2,2}(I):
+   \norm{f}_{W^{2,2}(I)}\le M_*\right\},\qquad
+ \norm{f}_{W^{2,2}(I)}^2=\int_I(f^2+f'^2+f''^2).
+\]
+Every component of $\tau$ belongs to $\mathcal W(M_\tau,I_\tau)$,
+and every component of $\lambda$ to $\mathcal W(M_\lambda,I_\lambda)$.
+The true component norms are strictly smaller than their respective radii.
+Use the continuously differentiable representatives of these functions.
+Let $\Psi$ denote the resulting product parameter space for $\psi$.
+
+\item\label{cons:ass:signal}
+The two sets of scores attained at truth are
+\begin{equation}
+ I_{1,0}=\{\chi_0^\top g:g\in\mathcal G\},\qquad
+ I_{2,0}=\{\alpha_0^\top g:g\in\mathcal G\}.
+ \label{cons:eq:actual-score-supports}
+\end{equation}
+Each \(I_{r,0}\) is compact. It may, for example, consist of several disjoint intervals or finitely many points. We retain the set itself because replacing it by its convex hull would include unattained scores.
+
+Apply one of the following alternatives separately to each index. For the
+longitudinal index use $(a_0,F_0,b_0)=(\chi_0,\operatorname{vec}\tau_0,\phi_0)$;
+for the survival index use $(a_0,F_0,b_0)=(\alpha_0,\lambda_0,\eta_0)$.
+Vectorization here only lists the scalar components of $\tau_0$.
+\begin{enumerate}[label=(\roman*),ref=\theenumi(\roman*)]
+\item\label{cons:sig:main} \emph{Identification through the genetic main effect:}
+$b_0\ne0$. No continuous genetic coordinate, overlap of category-specific
+score ranges, or monotonicity of $F_0$ is required.
+\item\label{cons:sig:continuous} \emph{Identification through a continuous-support
+interaction:} $\mathcal G$ is compact and convex with nonempty interior in
+$\R^d$, and at least one component of $F_0$ is nonconstant on
+$a_0^\top\mathcal G$. The baseline covariates $Y$ may include categories.
+\item\label{cons:sig:mixed} \emph{Identification through a mixed-support
+interaction:} the explicit overlap and no-translation conditions
+\eqref{cons:eq:mixed-overlap-condition}--\eqref{cons:eq:no-translation} in
+Appendix~\ref{cons:app:mixed} hold for $(a_0,F_0)$ and the corresponding fitted
+Sobolev ball. Lemma~\ref{cons:lem:mixed-index} proves identification under
+these sufficient conditions. They are optional and are not required in
+case~\ref{cons:sig:main}.
+\end{enumerate}
+The two indices may use different alternatives. These are conditions on
+the true signal and design; they do not impose a positive lower bound on
+the fitted main effect, a monotonicity constraint on fitted functions, or
+an extra restriction on the direction search space. In particular,
+$\phi=0$ and $\eta=0$ remain feasible parameter values. No component of
+$\gamma_0$ is required to be nonzero.
+
+\item\label{cons:ass:sieve}
+For each function block, use a deterministic nested sequence of partitions
+of its fixed interval, with maximal mesh width tending to zero. Let
+$\mathcal S_{\tau,n}$ and $\mathcal S_{\lambda,n}$ be the full spaces of
+$C^2$ piecewise cubic splines on these partitions. Their dimensions
+$K_{\tau,n}$ and $K_{\lambda,n}$ tend to infinity and need not be equal.
+Intersect these spline spaces with the balls in \ref{cons:ass:functions} to obtain
+$\Psi_n\subset\Psi$.
+For nonnegative deterministic weights, let
+\begin{align}
+ J_I(f)&=\int_I\{f''(w)\}^2\,dw,\notag\\
+ \mathcal J_n(\psi)
+ &=\sum_{a=1}^q\sum_{k=1}^p
+       \kappa_{\tau,ak,n}J_{I_\tau}(\tau_{ak})
+   +\sum_{a=1}^q\kappa_{\lambda,a,n}J_{I_\lambda}(\lambda_a).
+ \label{cons:eq:penalty}
+\end{align}
+Assume every weight tends to zero. More generally, this can be replaced by
+$\mathcal J_n(\psi_{0,n})\to0$ for the approximants constructed in
+Lemma~\ref{cons:lem:compact}, with the other parts of that lemma unchanged.
+\end{enumerate}
+
+These assumptions retain two nonparametric interaction functions, with
+no monotonicity imposed on the fitted functions. They allow
+$\chi_0=\alpha_0$ and $\gamma_0=0$. A genetic main effect may be zero
+when its index satisfies alternative~\ref{cons:sig:continuous} or
+\ref{cons:sig:mixed}. A mixed design with $\phi_0\ne0$ and $\eta_0\ne0$ is
+covered directly by alternative~\ref{cons:sig:main} for both indices, including
+all-category genetic designs. These conditions concern the population main-effect vector or scalar. Individual category coefficients may be zero, and we need no significance test. Positive definite $\Sigma$ is retained.
+Neither a ball support nor a dimension bound $d\le4$ is imposed. The
+trajectory dimension $p$, number of operators $m$, and category coding
+are fixed.
+
+The full Sobolev bounds control levels and slopes as well as roughness
+on the enclosing raw-score intervals. The roughness penalty alone cannot
+control the affine functions, for which $J_I$ is zero.
+
+\subsubsection{The integrated kernel and event-time criterion}
+
+We separate the event contribution from the integral over \(b\). The integral is meaningful for both continuous and atomic baselines, so we can study its continuity without treating the two types of event contribution as densities with respect to the same measure.
+
+For a finite nonnegative measure $\nu$ on $[0,L]$, write
+$H(t)=\nu([0,t])$, $dH=\nu$, and $H(0-)=0$. Set
+\[
+ B_\Omega(t,b;v)=\int_{[0,t]}
+       \exp\{d_\psi(v)+\gamma^\top f(s,b)\}\,dH(s).
+\]
+Let $z$ denote the observed longitudinal vector. Define
+\begin{align}
+ k_\Omega(b;D)
+ &=\varphi_{u_\psi(V),\Sigma}(b)
+   \prod_{j:s_j\le T}\varphi_{0,\sigma^2}\{Z_j-c(s_j)^\top b\}
+   \exp\left[\Delta\{d_\psi(V)+\gamma^\top f(T,b)\}
+                       -B_\Omega(T,b;V)\right],\notag\\
+ K_\Omega(D)&=\int_{\R^p}k_\Omega(b;D)\,db.\label{cons:eq:kernel}
+\end{align}
+The omitted censoring factor is independent of $b$, so
+$k_\Omega/K_\Omega$ is the posterior density when $H$ is continuous and the
+parameter specifies the data-generating model. We use the same normalized
+kernel for atomic $H$.
+For continuous $H$ with density $h$, the observed-data density is
+\begin{equation}
+ p_\Omega(D)=w_C(D)h(T)^\Delta K_\Omega(D),\label{cons:eq:density}
+\end{equation}
+where the dominating measure uses the covariate law, the censoring atom
+at $L$, and the conditional schedule kernel described next. Given
+$(T=t,\Delta,V=v)$, the law of the observed pattern is the image of
+$Q_v$ under $r\mapsto r^{\le t}$. Exogeneity implies that conditioning
+further on this pattern leaves the selected law of $b$ unchanged. Given
+$b$ and the pattern, the observed values have the Gaussian product in
+\eqref{cons:eq:kernel}, with empty product one. Integrating out future visits
+gives precisely the image kernel, and integrating out their errors gives
+one. Thus $w_C$ contains only parameter-free factors. This argument
+requires neither a schedule density nor a record of visits after $T$.
+The posterior and the parameter-dependent jump criterion below use the
+same integrated kernel.
+
+Let \(m_n=J\) denote the number of distinct observed event times \(t_1^e<\cdots<t_{m_n}^e\).
+They have no ties almost surely under the assumptions. Define
+\[
+ \mathcal H_n=\left\{H(t)=\sum_{j=1}^{m_n}a_j\ind(t_j^e\le t):a_j>0\right\}.
+\]
+If $m_n=0$, take $\mathcal H_n=\{0\}$.
+For a jump at $t$, write $\delta H(t)=H(t)-H(t-)$.
+The modified event-time log likelihood and penalized criterion are
+\begin{align}
+ \ell_n^J(\psi,H)
+ &=\sum_{i:\Delta_i=1}\log\delta H(T_i)
+                   +\sum_{i=1}^n\log K_{\psi,H}(D_i),\label{cons:eq:jump-ll}\\
+ Q_n(\psi,H)&=n^{-1}\ell_n^J(\psi,H)-\mathcal J_n(\psi).\label{cons:eq:criterion}
+\end{align}
+Thus \(\ell_n^J\) is the jump criterion denoted by \(\ell_o\) in Section~\ref{sec:estimation}. The superscript distinguishes it from the continuous log density in the proof.
+The knots are fixed on the raw-score intervals. The practical fitting
+procedure uses GEM updates and may use pilot knots or numerical integration.
+Its output is covered here only if it satisfies the stated constraints and
+optimization requirements. The theoretical estimator is any measurable joint maximizer
+\begin{equation}
+ (\widehat\psi_n,\widehat H_n)
+ \in\mathop{\rm arg\,max}_{\psi\in\Psi_n,\ H\in\mathcal H_n}Q_n(\psi,H).
+ \label{cons:eq:estimator}
+\end{equation}
+There is no imposed upper bound on $\widehat H_n(L)$.
+For atomic $H$, \eqref{cons:eq:jump-ll} is a modified criterion; we do not identify
+it with a Lebesgue-density log likelihood. Its limiting likelihood ratio
+will be justified explicitly.
+
+\begin{theorem}[Joint consistency]\label{cons:thm:main}
+Under Assumptions~\ref{cons:ass:design}--\ref{cons:ass:sieve}, the maximizer in
+\eqref{cons:eq:estimator} exists almost surely. Moreover,
+\begin{align}
+ &\norm{\widehat\theta_n-\theta_0}
+ +\norm{\widehat\chi_n-\chi_0}
+ +\norm{\widehat\alpha_n-\alpha_0}
+ +\sup_{w\in I_{1,0}}\norm{\widehat\tau_n(w)-\tau_0(w)}_F\notag\\
+ &\quad+\sup_{w\in I_{2,0}}\norm{\widehat\lambda_n(w)-\lambda_0(w)}_2
+ +\sup_{0\le t\le L}\abs{\widehat H_n(t)-H_0(t)}
+ \asto0.\label{cons:eq:main-conclusion}
+\end{align}
+In particular, both function errors converge to zero in their true-score
+$L^2$ norms. Joint convergence in probability follows.
+Also,
+\begin{align}
+ &\sup_{g\in\mathcal G}
+   \norm{\widehat\tau_n(\widehat\chi_n^\top g)
+                     -\tau_0(\chi_0^\top g)}_F\asto0,\label{cons:eq:composition-tau}\\
+ &\sup_{g\in\mathcal G}
+   \norm{\widehat\lambda_n(\widehat\alpha_n^\top g)
+                     -\lambda_0(\alpha_0^\top g)}_2\asto0.\label{cons:eq:composition-lambda}
+\end{align}
+No conclusion is asserted about function values outside $I_{1,0}$ and
+$I_{2,0}$, including unsupported gaps between their components. For finite score supports, the suprema are maxima over the identified score values. The data need not identify the curve between these values.
+\end{theorem}
+
+\subsection{Identification from the observed data}
+
+Survival changes the shape of the latent density. At the end of follow-up its logarithm is a Gaussian log density minus a Laplace transform of a measure with compact support. If two such representations agree, their Gaussian log densities differ by a polynomial of degree at most two. The following lemma explains why the survival contribution cannot conceal a difference in Gaussian means or covariances.
+
+\begin{lemma}[Polynomial Laplace transforms of compactly supported measures]\label{cons:lem:laplace}
+Let $\nu$ be a finite signed measure with compact support in $\R^p$.
+If a real polynomial $P$ of degree at most two satisfies
+\[
+ P(b)=\int_{\R^p}e^{x^\top b}\,d\nu(x),\qquad b\in\R^p,
+\]
+then $P$ is constant. Consequently, if
+\begin{equation}
+ \varphi_{u_1,\Sigma_1}(b)e^{-F_1(b)}
+ =\varphi_{u_2,\Sigma_2}(b)e^{-F_2(b)},\qquad b\in\R^p,
+ \label{cons:eq:gaussian-tilt-equality}
+\end{equation}
+where each $F_j$ is the Laplace transform of a finite measure with compact
+support and both covariance matrices are positive definite, then
+$u_1=u_2$, $\Sigma_1=\Sigma_2$, and $F_1=F_2$.
+\end{lemma}
+\begin{proof}
+For any fixed real vector $v$, both
+$z\mapsto P(zv)$ and $z\mapsto\int e^{zx^\top v}\,d\nu(x)$ are entire
+functions of one complex variable. Compact support justifies
+termwise differentiation of the latter on every bounded complex set.
+Their equality on the real axis implies equality for every complex $z$.
+At $z=it$ the integral has absolute value at most $\|\nu\|_{\rm TV}$.
+Thus the polynomial $t\mapsto P(itv)$ is bounded on the real line.
+Its coefficients of degrees one and two must vanish. Since $v$ was
+arbitrary, the linear coefficient vector and the quadratic coefficient
+matrix of $P$ are zero.
+
+Take logarithms in \eqref{cons:eq:gaussian-tilt-equality}.
+The difference of the Gaussian log densities is a polynomial of degree
+at most two and equals $F_1-F_2$, the Laplace transform of a finite signed
+compactly supported measure. Its nonconstant coefficients therefore
+vanish. Its quadratic coefficient gives $\Sigma_1^{-1}=\Sigma_2^{-1}$;
+its linear coefficient then gives $u_1=u_2$. The two normalized Gaussian
+densities are identical, including their normalizing constants, so their
+log ratio is zero and $F_1=F_2$.
+\end{proof}
+
+\begin{lemma}[Observed-data identification]\label{cons:lem:id}
+Let $\psi\in\Psi$ and let $H$ have a positive continuous density on
+$[0,L]$. If $P_{\psi,H}=P_0$, then $\theta=\theta_0$, $\chi=\chi_0$,
+$\alpha=\alpha_0$, $H=H_0$, and both interaction functions agree with
+truth on their respective true score supports.
+\end{lemma}
+\begin{proof}
+Conditional identities first hold for almost every $v=(x,g,y)$.
+Treatment positivity makes the covariate support in each treatment group
+exactly $\mathcal S$. A continuous function that is zero almost surely is
+zero on the support of its probability law: a nonzero value would persist
+on a relative open neighborhood having positive probability. Apply this
+fact to the model's continuous regression identities. This extends them
+to $\mathcal S$ in each treatment group, without differentiation in a
+categorical coordinate or a continuous covariate density assumption.
+The conditional distribution arguments below are first used on a common
+full-probability set of $v$; only the resulting model identities are
+extended by continuity.
+
+\proofstep{Step 1. Identify the measurement-error variance.}
+Given $V=v$, terminal survival and censoring have positive probability.
+On $T=L$ the full schedule is observed and its conditional law is $Q_v$.
+For a schedule with $d(r)=M-\rank\mathsf A(r)>0$, take a measurable
+orthonormal basis $U(r)$ for the left null space of $\mathsf A(r)$.
+Conditional on $(r,V,T=L)$,
+\[
+ U(r)^\top Z=U(r)^\top e\sim N_{d(r)}(0,\sigma^2 I).
+\]
+By exogeneity, such terminal records have positive probability under
+Assumption~\ref{cons:ass:visits}. Their residual distribution identifies
+the common variance even if their own design is rank deficient.
+
+\proofstep{Step 2. Recover unnormalized latent survivor densities after
+$t_e$.}
+Independent censoring identifies the marginal event survival through
+\begin{equation}
+ S_v(t)=\Pr(S>t\mid V=v)
+ =\exp\left\{-\int_0^t
+ \frac{d\Pr(T\le s,\Delta=1\mid V=v)}{\Pr(T\ge s\mid V=v)}\right\}.
+ \label{cons:eq:marginal-survival}
+\end{equation}
+The denominator is positive on $[0,L]$. The identity follows by conditioning on the event hazard and cancelling the common censoring survival probability under independence. Event times have a continuous distribution.
+
+For $t\in[t_e,L]$, both the early pattern and its measurement vector
+$Z^e$ are observed on $T\ge t$. Conditional on $V=v$ and $T\ge t$,
+almost every full-rank early pattern gives the same selected law of $b$
+by exogeneity, and their set has positive conditional probability. On
+such a pattern, with
+$\mathsf A_e^+=(\mathsf A_e^\top\mathsf A_e)^{-1}\mathsf A_e^\top$,
+\[
+ \mathsf A_e^+Z^e=b+\mathsf A_e^+e^e.
+\]
+Conditional also on this pattern, the second term is independent Gaussian
+noise with identified covariance
+$\sigma^2(\mathsf A_e^\top\mathsf A_e)^{-1}$. Its characteristic
+function never vanishes. Division of characteristic functions identifies
+the selected distribution of $b$. Independent censoring makes it the
+same as the distribution given $S\ge t,V=v$. Multiplying its density by
+the identified $S_v(t)$ recovers
+\begin{equation}
+ g_v(t,b)=\varphi_{u_\psi(v),\Sigma}(b)e^{-F_v(t,b)},\qquad
+ F_v(t,b)=e^{d_\psi(v)}\int_0^t
+                   e^{\gamma^\top f(s,b)}\,dH(s).
+ \label{cons:eq:survivor-subdensity}
+\end{equation}
+We first use a countable dense set of $t$ together
+with $t=L$. Continuity in $(t,b)$ then gives equality for all
+$t\in[t_e,L]$ and all $b$ whenever the two observed laws agree.
+The argument uses only measurements observed by the specified time. Gaussian deconvolution establishes uniqueness of the latent distribution. Fitting the model does not require numerical deconvolution.
+
+\proofstep{Step 3. Separate the Gaussian parameters without a nonzero
+association condition.}
+At $t=L$, $F_v(L,b)$ is the Laplace transform of the finite positive
+measure
+\[
+ \nu_v(B)=e^{d_\psi(v)}\int_0^L
+          \ind\{\D(s)\gamma\in B\}\,dH(s).
+\]
+Its support is compact because $\D$ is continuous on $[0,L]$ and
+$\gamma$ is finite. Equality of the subdensities at $L$ and
+Lemma~\ref{cons:lem:laplace} identify $u_\psi(v)$ and $\Sigma$.
+The lemma includes $\gamma=0$, in which case $\nu_v$ is supported
+at the origin. There is no division by an association coefficient.
+
+\proofstep{Step 4. Identify the association vector, survival predictor,
+and late baseline.}
+The now-identified $g_v(t,b)$ is positive and continuously differentiable
+in $t\in(t_e,L)$. From \eqref{cons:eq:survivor-subdensity},
+\begin{equation}
+ -\partial_t\log g_v(t,b)
+       =h(t)e^{d_\psi(v)+\gamma^\top f(t,b)}.
+ \label{cons:eq:identified-latent-hazard}
+\end{equation}
+Comparing two identical observed laws and taking logarithms gives
+\[
+ \log h(t)+d_\psi(v)+b^\top\D(t)\gamma
+ =\log h_0(t)+d_{\psi_0}(v)+b^\top\D(t)\gamma_0.
+\]
+Comparison of the coefficients of $b$ gives
+$\D(t)(\gamma-\gamma_0)=0$ on $(t_e,L)$.
+By continuity and \eqref{cons:eq:gram}, $\gamma=\gamma_0$.
+At $X=0$, the remaining identity is
+\[
+ (\eta\alpha-\eta_0\alpha_0)^\top g
+ +(\beta-\beta_0)^\top y
+ +\log h(t)-\log h_0(t)=0.
+\]
+For each fixed $t$, the left side is an affine function of $(G,Y)$
+vanishing almost surely. If $v_t$ is its coefficient vector, then
+$v_t^\top\mathsf Mv_t=E_0\{v_t^\top z(G,Y)\}^2=0$.
+Condition~\eqref{cons:eq:affine-design} gives $v_t=0$. Thus
+$\eta\alpha=\eta_0\alpha_0$, $\beta=\beta_0$, and $h(t)=h_0(t)$ on
+$(t_e,L)$. This identifies coefficients of categorical indicators in
+exactly the same affine-design argument as the continuous coefficients.
+Subtracting the reference-group identity from that for $X=e_a$ gives
+\begin{equation}
+ \lambda_a(\alpha^\top g)=\lambda_{0,a}(\alpha_0^\top g).
+ \label{cons:eq:lambda-id}
+\end{equation}
+In particular $d_\psi(v)=d_{\psi_0}(v)$ on the full covariate support.
+
+\proofstep{Step 5. Recover the baseline on the entire follow-up interval.}
+Suppressing the parameter subscript, the quantities \(u(v),\Sigma,d(v),\gamma\) now agree under the two
+models. Fix a covariate value in the common full-probability set of
+conditional identities and set
+\[
+ a(t,b)=e^{d(v)+\gamma^\top f(t,b)},\qquad
+ Q_j(t)=\E_{b\mid v}\left[
+ a(t,b)\exp\left\{-\int_0^t a(s,b)h_j(s)\,ds\right\}\right],
+ \quad j=0,1,
+\]
+where $h_1=h$. The common marginal survival satisfies
+$S_v'(t)=-h_j(t)Q_j(t)$, so $h_1Q_1=h_0Q_0$.
+Both $Q_j$ are continuous and positive on the compact interval and hence
+have positive minima. Boundedness of $\D$ and Gaussian exponential
+moments imply $\sup_{s,t}\E_{b\mid v}\{a(s,b)a(t,b)\}<\infty$.
+Using $|e^{-x}-e^{-y}|\le|x-y|$ for $x,y\ge0$,
+\[
+ |Q_1(t)-Q_0(t)|\le C\int_0^t|h_1(s)-h_0(s)|\,ds.
+\]
+It follows that
+\[
+ |h_1(t)-h_0(t)|\le C\int_0^t|h_1(s)-h_0(s)|\,ds.
+\]
+Gronwall's inequality gives $h_1=h_0$ and $H=H_0$ on all of $[0,L]$,
+including the interval before $t_e$.
+
+\proofstep{Step 6. Identify both single-index decompositions.}
+Equality of $u_\psi(v)$ in the reference group gives a vector-valued
+affine identity. Applying \eqref{cons:eq:affine-design} to each component gives
+\[
+ \mu=\mu_0,\qquad \rho=\rho_0,\qquad
+ \phi\chi^\top=\phi_0\chi_0^\top.
+\]
+Treatment contrasts give
+\begin{equation}
+ \tau_{ak}(\chi^\top g)=\tau_{0,ak}(\chi_0^\top g),
+ \qquad g\in\mathcal G.
+ \label{cons:eq:tau-id}
+\end{equation}
+
+If $\phi_0\ne0$, the common nonzero rank-one matrix has row space
+$\operatorname{span}(\chi_0^\top)$. Hence $\chi=\pm\chi_0$; the unit
+norm and positive anchor at truth give $\chi=\chi_0$, and then
+$\phi=\phi_0$. This argument uses no continuous genetic coordinate.
+Likewise $\eta_0\ne0$ and $\eta\alpha=\eta_0\alpha_0$ imply
+$\alpha=\alpha_0$ and $\eta=\eta_0$ under the anchor convention.
+The argument permits an arbitrarily small nonzero main effect and zero coefficients for individual categories.
+
+If a main effect is zero, the corresponding matrix or vector identity
+first forces its candidate coefficient to be zero, since the candidate
+direction has unit norm. Under alternative~\ref{cons:sig:continuous}, choose
+a nonconstant true scalar component $F_{0,j}$. Its derivative is nonzero
+at an interior score attained at an interior $g\in\mathcal G$.
+Differentiating the corresponding composition identity only in this
+full-dimensional continuous-support case gives
+\[
+ F_j'(a^\top g)a=F_{0,j}'(a_0^\top g)a_0.
+\]
+The right side is nonzero, so the directions are parallel and normalization
+and the anchor identify them. Under alternative~\ref{cons:sig:mixed}, apply
+Lemma~\ref{cons:lem:mixed-index}; its proof differentiates only continuous
+coordinates and compares the finitely many category strata separately.
+Apply these arguments independently to \eqref{cons:eq:tau-id} and
+\eqref{cons:eq:lambda-id}.
+
+Once the directions are identified, their composition identities give
+equality of $\tau$ and $\lambda$ at every point in their actual true
+score supports \eqref{cons:eq:actual-score-supports}. Endpoints follow by
+continuity. No extrapolation across a score gap is used.
+\end{proof}
+
+\subsection{Compactness, integration bounds, and uniform laws}
+
+We need a feasible sequence approaching the true interactions and a uniform law that remains valid as the spline spaces grow. Both follow by working in a fixed ambient class. We first obtain compactness in \(C^1\), then control the integrated likelihood and posterior risk uniformly over that class and bounded sets of baseline measures.
+
+\begin{lemma}[Compact function space and feasible approximation]\label{cons:lem:compact}
+The space $\Psi$ is compact in the product of Euclidean norms and the
+componentwise $C^1$ norms. There are deterministic $\psi_{0,n}\in\Psi_n$
+with the true finite-dimensional parameters and directions such that
+$\psi_{0,n}\to\psi_0$ in this topology and
+$\mathcal J_n(\psi_{0,n})\to0$.
+\end{lemma}
+
+\begin{proof}
+In one dimension the full $W^{2,2}$ norm controls the suprema of both $f$ and $f'$, and
+\[
+ |f'(x)-f'(y)|\le\norm{f''}_2|x-y|^{1/2}.
+\]
+Arzel\`a--Ascoli gives relative compactness in $C^1$. Weak compactness of the
+Sobolev ball and lower semicontinuity of its norm show that every $C^1$
+limit remains in the ball. The other parameter sets are compact. Compactness of $\mathcal G$, not
+convexity or absolute continuity of its law, is sufficient for continuous
+composition with a unit direction. The enclosing intervals $I_\tau$ and
+$I_\lambda$ remain ordinary intervals even when the identified score
+supports are disconnected or finite.
+
+For a true component $f_0$ on $[a,b]$, let $g_n$ be the $L^2$ orthogonal
+projection of $f_0''$ onto continuous piecewise linear functions on the
+corresponding partition. To approximate an arbitrary $L^2$ function, first approximate it by a continuous function and then interpolate the latter on a partition with vanishing maximal mesh. Thus $g_n\to f_0''$ in $L^2$
+and $\norm{g_n}_2\le\norm{f_0''}_2$. Define
+\[
+ f_{0,n}(w)=f_0(a)+f_0'(a)(w-a)+\int_a^w(w-s)g_n(s)\,ds.
+\]
+This is a $C^2$ piecewise cubic spline, and
+\[
+ \norm{f_{0,n}-f_0}_{W^{2,2}}\to0,\qquad
+ J(f_{0,n})=\norm{g_n}_2^2\le J(f_0).
+\]
+The strict interior condition on the true norm makes the approximant
+feasible for all sufficiently large $n$. Apply this to every component.
+The penalty conclusion follows from the finitely many vanishing weights,
+or from the weaker approximation-penalty condition in \ref{cons:ass:sieve}.
+\end{proof}
+
+For $B<\infty$, let $\mathcal M_B$ be the space of finite nonnegative
+measures on $[0,L]$ with total mass at most $B$, equipped with weak
+convergence of measures. This is a compact metrizable space. For technical
+compactness only, it includes measures with atoms at $0$ or $L$.
+They are permitted in the kernels used below, not imposed on the estimator
+or asserted to be limiting hazard models.
+
+Define the posterior risk and its population and empirical averages by
+\begin{align}
+ R_\Omega(t,D)&=
+ \frac{\int e^{d_\psi(V)+\gamma^\top f(t,b)}k_\Omega(b;D)\,db}
+      {K_\Omega(D)},\label{cons:eq:posterior-risk}\\
+ A_\Omega(t)&=P_0\{\ind(T\ge t)R_\Omega(t,D)\},\qquad
+ A_{n,\Omega}(t)=\Pn\{\ind(T\ge t)R_\Omega(t,D)\}.\label{cons:eq:risk-averages}
+\end{align}
+
+The denominator of \(R_\Omega\) can be small for an unusual measurement record. Controlling the ratio requires bounds under the normalized posterior. Bounding its numerator and denominator separately without accounting for their common Gaussian factor can give too large an envelope.
+
+\begin{lemma}[Uniform bounds for latent integration]\label{cons:lem:bounds}
+For every fixed $B<\infty$, uniformly over $\psi\in\Psi$, $dH\in\mathcal M_B$,
+and $t\in[0,L]$, there are constants depending only on $B$ and the fixed
+parameter bounds such that
+\begin{align}
+ |\log K_\Omega(D)|&\le C_B(1+\norm{z}_2^2),\label{cons:eq:log-envelope}\\
+ e^{-C_B(1+\norm{z}_2)}&\le R_\Omega(t,D)
+                         \le e^{C_B(1+\norm{z}_2)}.\label{cons:eq:risk-envelope}
+\end{align}
+The upper envelopes have finite moments of every fixed order under $P_0$.
+\end{lemma}
+
+\begin{proof}
+All $u_\psi(v)$ and $d_\psi(v)$ are uniformly bounded. Since
+$\D$ is fixed and continuous and $\gamma$ ranges over a compact
+set,
+\[
+ \sup_{t,\psi}|\gamma^\top f(t,b)|\le C\|b\|_2.
+\]
+This is the only association-specific growth bound used here. The measurement
+densities are bounded above, and the remaining Gaussian exponential moment
+is uniformly bounded, so $K_\Omega(D)\le C$. Restricting the integral to $\norm{b}_2\le1$ gives
+$K_\Omega(D)\ge\exp\{-C_B(1+\norm{z}_2^2)\}$ after adjusting the constant.
+This proves \eqref{cons:eq:log-envelope}.
+
+For the ratio in \eqref{cons:eq:posterior-risk}, a bound on numerator and
+normalizing constant separately would be unnecessarily crude. Instead,
+the normalized kernel is proportional to $e^{-\Phi(b)}$, where
+\[
+ \Phi(b)=\tfrac12 b^\top Qb-\ell^\top b+B_\Omega(T,b;V),\quad
+ Q=\Sigma^{-1}+\sigma^{-2}\mathsf A_T^\top\mathsf A_T,
+\]
+\[
+ \ell=\Sigma^{-1}u_\psi(V)+\sigma^{-2}\mathsf A_T^\top z
+                         +\Delta\D(T)\gamma.
+\]
+Here $\mathsf A_T$ is the observed design matrix. The Hessian of $\Phi$ is
+at least $aI_p$ for a fixed $a>0$, because its additional Hessian is
+\[
+ \int_{[0,T]}e^{d_\psi(V)+\gamma^\top f(s,b)}
+ [\D(s)\gamma][\D(s)\gamma]^\top\,dH(s),
+\]
+which is positive semidefinite, including when some association coefficients
+vanish. If $m$ is the unique minimizer, strong convexity gives
+\[
+ \norm{m}_2\le a^{-1}\norm{\nabla\Phi(0)}_2
+                 \le C_B(1+\norm{z}_2).
+\]
+We also have a uniform bound on the exponential moments of $\norm{b-m}_2$.
+For completeness, along each unit direction $\omega$ the function
+\[
+ r\longmapsto\Phi(m+r\omega)-\Phi(m)-ar^2/2
+\]
+is nondecreasing for $r\ge0$. In polar coordinates, the radial density
+relative to the radius of $N_p(0,a^{-1}I_p)$ therefore has a nonincreasing
+likelihood ratio. If $g$ is increasing and $w$ decreasing, then
+$\E(gw)\le\E(g)\E(w)$; applying this to the radial likelihood ratio shows
+that this radius is stochastically bounded by the Gaussian radius.
+Consequently, for every fixed $s>0$,
+\begin{equation}
+ \E_\Omega(e^{s\norm{b}_2}\mid D)
+          \le C_{B,s}\exp\{C_{B,s}\norm{z}_2\}.\label{cons:eq:post-moment}
+\end{equation}
+This proves the upper risk bound. Jensen's inequality and the bound on
+$\E_\Omega(\norm{b}_2\mid D)$ prove the lower bound.
+Finally, the norm of the observed vector is at most that of the full
+scheduled vector. Conditional on $(V,\mathcal R)$ the latter is Gaussian
+with uniformly bounded dimension, mean norm, and covariance norm.
+Indeed, $\|\mathsf A_T\|\le\sqrt{M_{\max}}\sup_s\|c(s)\|$ even on sparse
+patterns. No inverse measurement matrix enters the envelope. Hence
+$\E_0e^{s\norm{z}_2}<\infty$ for every finite $s$.
+\end{proof}
+
+\begin{lemma}[Uniform laws and compact population risk functions]\label{cons:lem:gc}
+For every $B<\infty$, the classes
+\[
+ \{\log K_{\psi,H}:\psi\in\Psi,\ dH\in\mathcal M_B\},
+\]
+\[
+ \{\ind(T\ge t)R_{\psi,H}(t,D):
+          \psi\in\Psi,\ dH\in\mathcal M_B,\ 0\le t\le L\}
+\]
+are $P_0$-Glivenko--Cantelli. That is, the absolute difference between the empirical and population means converges to zero almost surely, uniformly over each class.
+Moreover, $(\psi,dH)\mapsto A_{\psi,H}$ is continuous into $C[0,L]$, its
+image is compact, and
+\begin{equation}
+ 0<c_B\le A_{\psi,H}(t)\le C_B<\infty\label{cons:eq:population-risk-bounds}
+\end{equation}
+uniformly over this parameter set and time.
+The class $\{D\mapsto\Delta\log A_{\psi,H}(T)\}$ is also
+$P_0$-Glivenko--Cantelli.
+\end{lemma}
+
+\begin{proof}
+For each fixed record the measurement factor is a fixed finite product.
+The visit pattern varies across records but adds no index to the class.
+Lemma~\ref{cons:lem:bounds} gives an integrable envelope uniform over patterns.
+Fix $(\psi,dH)$ and consider a sequence $(\psi_j,dH_j)$ converging to it in
+the product topology of Lemma~\ref{cons:lem:compact} and weak convergence.
+For a fixed observation $D$, the cumulative hazard integrals converge at
+$T<L$ whenever $dH(\{T\})=0$. At $T=L$ they always converge, since the
+integral is over the entire compact interval and its integrand is continuous.
+The true distribution of $T$ has no atoms below $L$, whereas a fixed finite
+measure $dH$ has at most countably many atoms. Thus the required convergence
+holds $P_0$-almost surely at each fixed parameter.
+A common integrable Gaussian bound on the integrands in $b$ gives
+continuity of $K$, its logarithm, and the numerator defining $R$.
+The denominator is strictly positive.
+For the risk class with a varying time argument, the only extra
+possible discontinuity is at $T=t<L$, again a null event. At $t=L$, the
+indicator is continuous as the time argument approaches from within
+$[0,L]$, including when $T=L$.
+
+We use the following elementary uniform-law argument. A class
+$\{f_\zeta:\zeta\in\mathcal K\}$ indexed by a compact metric space is
+Glivenko--Cantelli if it has an integrable envelope and, at every fixed
+$\zeta$, the map $\zeta'\mapsto f_{\zeta'}(D)$ is continuous at $\zeta$
+almost surely, with measurable local suprema. Indeed, put
+\[
+ g_{\zeta,\delta}(D)=
+ \sup_{d(\zeta',\zeta)<\delta}|f_{\zeta'}(D)-f_\zeta(D)|.
+\]
+Dominated convergence gives $P_0g_{\zeta,\delta}\to0$ as $\delta\downarrow0$.
+For a given $\varepsilon>0$, choose such a neighborhood at each $\zeta$
+with $P_0g_{\zeta,\delta}<\varepsilon$, and take a finite subcover.
+The strong law at the finitely many centers and for their local oscillation
+functions yields
+\[
+ \limsup_n\sup_{\zeta\in\mathcal K}|(\Pn-P_0)f_\zeta|
+ \le2\varepsilon\quad\text{almost surely}.
+\]
+Apply this for a countable sequence $\varepsilon\downarrow0$.
+Here measurability can be obtained from countable dense subsets of the
+$C^1$ function and finite-dimensional parameter spaces, and rational atomic
+approximations of measures whose locations are rounded to the left.
+The latter approximate the inclusive integrals at every fixed $T$;
+time arguments for $\ind(T\ge t)$ can likewise be approximated from below.
+Local suprema over open parameter neighborhoods can consequently be taken
+over countable sets.
+
+Lemma~\ref{cons:lem:bounds} supplies the envelopes for both applications.
+The same almost-sure continuity and dominated convergence show that
+$(\psi,dH,t)\mapsto A_{\psi,H}(t)$ is jointly continuous.
+Compactness then gives continuity into $C[0,L]$ and compactness of its image.
+For every parameter and time, $A_{\psi,H}(t)>0$, since
+$P_0(T=L)>0$ and $R$ is strictly positive. A positive continuous function
+on the compact product parameter space has a positive minimum, proving
+\eqref{cons:eq:population-risk-bounds}.
+Finally, the functions $\log A_{\psi,H}$ form a compact uniformly bounded
+subset of $C[0,L]$. Finite uniform nets and the ordinary strong law give
+the last Glivenko--Cantelli assertion.
+\end{proof}
+
+\subsection{Existence, baseline tightness, and the jump equation}
+
+The uniform laws so far apply to each fixed upper bound on total baseline mass. To use them at the estimator, we must show that its mass eventually lies below such a bound. The proof compares the fitted baseline with a rescaled version and uses subjects observed through \(L\) to control the cost of large jumps.
+
+\begin{lemma}[Existence and baseline control]\label{cons:lem:baseline}
+The maximizer in \eqref{cons:eq:estimator} exists almost surely. At any such
+maximizer with at least one event,
+\begin{equation}
+ \delta\widehat H_n(t_j^e)
+   =\frac{1}{nA_{n,\widehat\Omega_n}(t_j^e)}.
+ \label{cons:eq:jump-equation}
+\end{equation}
+There is a deterministic $B<\infty$ such that
+$\widehat H_n(L)\le B$ for all sufficiently large $n$, almost surely.
+The baseline bound and \eqref{cons:eq:jump-equation} also hold for an estimator
+that maximizes exactly over $H$ at its chosen $\psi\in\Psi_n$.
+\end{lemma}
+
+\begin{proof}
+\proofstep{Existence and the score equation.}
+For a fixed sample, the spline-constrained space $\Psi_n$ is compact and
+the penalty is continuous on it. For an event subject at $t_j^e$, writing
+$a=a_j$ and $x=e^{d_\psi(V)+\gamma^\top f(t_j^e,b)}$, its likelihood
+integrand contains $ax e^{-ax}\le e^{-1}$. The remaining survival factors
+are at most one, and Gaussian measurement densities are uniformly bounded.
+Thus every subject's likelihood contribution has a finite uniform upper
+bound over $\psi$ and all jump sizes.
+If $a_j\downarrow0$, the event subject's contribution is at most $Ca_j$.
+If $a_j\uparrow\infty$, its contribution tends to zero uniformly in $\psi$:
+for fixed $b$, $x$ lies in a compact subinterval of $(0,\infty)$, uniformly
+in $\psi$, and Gaussian domination applies to $ax e^{-ax}$.
+Other jump sizes can only decrease this subject's remaining survival factor.
+Consequently a nonempty superlevel set of the penalized likelihood keeps
+all jumps in a compact subinterval of $(0,\infty)$. Maximization on this
+set proves existence. With no events, $H=0$ and compactness of $\Psi_n$
+suffices.
+Differentiation at the interior maximizing jump gives
+\[
+ 0=\frac1{a_j}
+      -\sum_{i:T_i\ge t_j^e}R_{\widehat\Omega_n}(t_j^e,D_i),
+\]
+which proves \eqref{cons:eq:jump-equation}.
+
+\proofstep{A bound without imposing a baseline cap.}
+Suppose $s=\widehat H_n(L)>1$, and put
+$\widetilde H=\widehat H_n/s$. Keep $\widehat\psi_n$ fixed throughout this
+comparison. Completing the square in the Gaussian and event factors in
+\eqref{cons:eq:kernel}, but not in the cumulative survival factor, gives a
+Gaussian distribution $Q_i$ for which
+\[
+ K_{\widehat\psi_n,H}(D_i)
+   =c_i^{\rm G}\E_{Q_i}\exp\{-B_{\widehat\psi_n,H}(T_i,b;V_i)\}.
+\]
+Here $c_i^{\rm G}$ does not depend on $H$, the covariance of $Q_i$ is uniformly
+bounded, and its mean has norm at most $C(1+\norm{z_i}_2)$.
+Set $B_i(b)=B_{\widehat\psi_n,\widetilde H}(T_i,b;V_i)$.
+Since $\widetilde H(L)=1$, Gaussian exponential moments and Jensen give
+\[
+ \log\E_{Q_i}e^{-B_i}\ge-\E_{Q_i}B_i
+                         \ge-Ce^{C\norm{z_i}_2}.
+\]
+For a subject with $T_i=L$, additionally
+$B_i(b)\ge e^{-C(1+\norm{b}_2)}$. For any fixed $a>0$, the inequality
+$e^{-x}\le C_ax^{-a}$ yields
+\[
+ \log\E_{Q_i}e^{-sB_i}
+       \le-a\log s+C_a(1+\norm{z_i}_2),\qquad T_i=L.
+\]
+For other subjects, this logarithm is at most zero.
+The penalty cancels in the comparison with $\widetilde H$, because only
+$H$ changes. Exact baseline maximization therefore implies
+\begin{align*}
+ 0&\le n^{-1}\{\ell_n^J(\widehat\psi_n,\widehat H_n)
+                       -\ell_n^J(\widehat\psi_n,\widetilde H)\}\\
+  &\le\{\Pn\Delta-a\Pn\ind(T=L)\}\log s+\Pn U_a(D),
+\end{align*}
+where $U_a$ is a fixed integrable envelope, independent of the estimated
+parameters. Choose $a>2/P_0(T=L)$. By the strong law the coefficient of
+$\log s$ is eventually bounded above by a strictly negative constant,
+while $\Pn U_a$ is eventually bounded by a deterministic constant.
+This bounds $s$ by a deterministic constant. The case $s\le1$ is immediate.
+\end{proof}
+
+\subsection{Proof of joint consistency}
+
+The proof proceeds on the event grid until the limit of the fitted measure has been identified as absolutely continuous. Only at that point can the criterion comparison be expressed in terms of the observed-data densities of \eqref{cons:eq:density}.
+
+\begin{proof}[Proof of Theorem~\ref{cons:thm:main}]
+Existence was established in Lemma~\ref{cons:lem:baseline}. We prove convergence
+on a probability-one set where its eventual bound holds and all uniform
+laws of Lemma~\ref{cons:lem:gc} hold for every positive integer $B$.
+
+\proofstep{Step 1. An event-grid comparison baseline.}
+Let
+\[
+ \mathbb N_n(t)=\Pn\{\Delta\ind(T\le t)\},\qquad
+ N_0(t)=P_0\{\Delta\ind(T\le t)\},\qquad A_0=A_{\Omega_0}.
+\]
+The tower property for the true posterior, followed by the conditional
+event hazard, gives
+\begin{equation}
+ dN_0(t)=A_0(t)\,dH_0(t).\label{cons:eq:event-identity}
+\end{equation}
+Indeed,
+$A_0(t)=\E_0[\ind(T\ge t)e^{d_{\psi_0}(V)+\gamma_0^\top f(t,b)}]$.
+This identity uses the actual joint observation law and does not treat
+posterior means as observed responses.
+The function $N_0$ is continuous, and
+$\norm{\mathbb N_n-N_0}_\infty\to0$ by the strong law for event indicators
+and monotonicity. Also $A_{n,\Omega_0}\to A_0$ uniformly and
+$\inf_t A_0(t)>0$.
+Define
+\begin{equation}
+ \overline H_n(t)=\int_{[0,t]}\frac{d\mathbb N_n(s)}{A_{n,\Omega_0}(s)}.
+ \label{cons:eq:comparison-H}
+\end{equation}
+The denominator is positive at every event time, and is eventually bounded
+away from zero uniformly in $s$. This is a member of $\mathcal H_n$.
+Weak convergence of the event measures, uniform denominator convergence,
+and continuity of the limit yield
+\begin{equation}
+ \norm{\overline H_n-H_0}_\infty\to0.\label{cons:eq:comparison-H-limit}
+\end{equation}
+Uniformity follows, for example, from pointwise convergence of the
+nondecreasing cumulative functions to the continuous limit in
+\eqref{cons:eq:event-identity}.
+The feasible comparison parameter will be
+$(\psi_{0,n},\overline H_n)$, not $(\psi_0,\overline H_n)$.
+
+\proofstep{Step 2. Regularity of subsequential baseline limits.}
+Take any subsequence. Lemmas~\ref{cons:lem:compact} and \ref{cons:lem:baseline} give,
+on a further subsequence,
+\[
+ \widehat\psi_n\to\psi_*\quad\text{in the product }C^1\text{ topology},
+ \qquad d\widehat H_n\Rightarrow\nu_*,
+\]
+where $\nu_*$ is a finite nonnegative measure on $[0,L]$.
+Write $H_*(t)=\nu_*([0,t])$, provisionally allowing endpoint atoms.
+Lemma~\ref{cons:lem:gc} gives
+\begin{equation}
+ \norm{A_{n,\widehat\Omega_n}-A_{\psi_*,H_*}}_\infty\to0,
+ \qquad \inf_t A_{\psi_*,H_*}(t)>0.\label{cons:eq:estimated-risk-limit}
+\end{equation}
+The jump equation is equivalently the measure identity
+\[
+ d\widehat H_n(t)=\frac{d\mathbb N_n(t)}{A_{n,\widehat\Omega_n}(t)}.
+\]
+Passing to weak limits, using \eqref{cons:eq:event-identity}, shows
+\begin{equation}
+ dH_*(t)=\frac{dN_0(t)}{A_{\psi_*,H_*}(t)}
+       =\frac{A_0(t)}{A_{\psi_*,H_*}(t)}\,dH_0(t).
+ \label{cons:eq:baseline-limit}
+\end{equation}
+Thus $H_*$ has no atoms, including at either endpoint. It has the positive
+continuous density
+\begin{equation}
+ h_*(t)=h_0(t)\frac{A_0(t)}{A_{\psi_*,H_*}(t)},\label{cons:eq:limit-density}
+\end{equation}
+and $\norm{\widehat H_n-H_*}_\infty\to0$.
+Thus the jump equation supplies the regularity of the limit that we need for the likelihood comparison.
+
+\proofstep{Step 3. From ratios of jumps to Kullback--Leibler divergence.}
+At every event time, \eqref{cons:eq:jump-equation} and \eqref{cons:eq:comparison-H} imply
+\begin{equation}
+ \frac{\delta\widehat H_n(t_j^e)}{\delta\overline H_n(t_j^e)}
+ =\frac{A_{n,\Omega_0}(t_j^e)}{A_{n,\widehat\Omega_n}(t_j^e)}.
+ \label{cons:eq:jump-ratio}
+\end{equation}
+By penalized maximality and nonnegativity of the penalty,
+\begin{align}
+ &\Pn\left[
+ \Delta\log\frac{A_{n,\Omega_0}(T)}{A_{n,\widehat\Omega_n}(T)}
+ +\log K_{\widehat\Omega_n}(D)
+ -\log K_{\psi_{0,n},\overline H_n}(D)\right]\notag\\
+ &\hspace{3em}\ge
+   \mathcal J_n(\widehat\psi_n)-\mathcal J_n(\psi_{0,n})
+   \ge-\mathcal J_n(\psi_{0,n})=o(1).
+ \label{cons:eq:comparison-inequality}
+\end{align}
+The integral log terms converge to their population limits by
+Lemma~\ref{cons:lem:gc}, continuity, and the envelope in
+\eqref{cons:eq:log-envelope}. For the jump term use uniform convergence of the
+empirical risks, followed by the uniform law for
+$\Delta\log A_{\psi,H}(T)$ in Lemma~\ref{cons:lem:gc}.
+Consequently \eqref{cons:eq:comparison-inequality} gives, with
+$\Omega_*=(\psi_*,H_*)$,
+\begin{align}
+ 0&\le P_0\left[
+ \Delta\log\frac{A_0(T)}{A_{\Omega_*}(T)}
+                +\log\frac{K_{\Omega_*}(D)}{K_{\Omega_0}(D)}\right]\notag\\
+  &=P_0\log\frac{p_{\Omega_*}(D)}{p_{\Omega_0}(D)}
+    =-\KL(P_0,P_{\Omega_*})\le0.\label{cons:eq:KL-limit}
+\end{align}
+The middle equality is justified by \eqref{cons:eq:limit-density} and
+\eqref{cons:eq:density}. In particular, $p_{\Omega_*}$ is now a normalized
+observed-data density, and the common nuisance factors cancel.
+All logarithms are integrable by the preceding bounds.
+Equality in the KL inequality implies $P_{\Omega_*}=P_0$.
+
+\proofstep{Step 4. Identification and joint convergence.}
+Lemma~\ref{cons:lem:id} identifies all finite-dimensional blocks, both directions,
+the baseline, and the interaction functions on their true score supports.
+Thus every subsequence has a further subsequence on which the nonnegative
+quantity in \eqref{cons:eq:main-conclusion} tends to zero. If that quantity failed
+to converge to zero, a subsequence bounded away from zero would contradict
+this conclusion. This proves \eqref{cons:eq:main-conclusion}.
+The required separation of parameters follows from compactness and identification.
+
+Finally, the Sobolev balls have a common componentwise Lipschitz constant.
+For a suitable fixed $C$,
+\begin{align*}
+ &\sup_{g\in\mathcal G}
+ \norm{\widehat\tau_n(\widehat\chi_n^\top g)-\tau_0(\chi_0^\top g)}_F\\
+ &\quad\le
+ C\sup_{g\in\mathcal G}\norm{g}_2\norm{\widehat\chi_n-\chi_0}_2
+ +\sup_{w\in I_{1,0}}\norm{\widehat\tau_n(w)-\tau_0(w)}_F\to0.
+\end{align*}
+The same argument proves \eqref{cons:eq:composition-lambda}.
+\end{proof}
+
+\subsection{Approximate maximization and consequences}
+
+The proof uses maximization twice. The jump equation and the bound on total mass require maximization over \(H\) at a given \(\psi\). The comparison with the feasible approximation to truth only requires a small gap in the joint objective. This distinction determines which optimization error the next result permits.
+
+\begin{corollary}[An explicitly defined approximate maximizer]\label{cons:cor:approx}
+Suppose $\widehat\psi_n\in\Psi_n$, $\widehat H_n\in\mathcal H_n$ satisfy
+\[
+ Q_n(\widehat\psi_n,\widehat H_n)
+ \ge\sup_{\psi\in\Psi_n,H\in\mathcal H_n}Q_n(\psi,H)-\varepsilon_n,
+ \qquad \varepsilon_n=o_p(1),
+\]
+and, for the selected $\widehat\psi_n$,
+\[
+ \widehat H_n\in\mathop{\rm arg\,max}_{H\in\mathcal H_n}
+                         \ell_n^J(\widehat\psi_n,H).
+\]
+Then all conclusions of Theorem~\ref{cons:thm:main} hold in probability.
+If $\varepsilon_n\to0$ almost surely, they hold almost surely.
+\end{corollary}
+\begin{proof}
+The baseline proof and jump equation remain exact. The only modification
+is an additional $-\varepsilon_n$ on the right of
+\eqref{cons:eq:comparison-inequality}. This proves the almost-sure assertion.
+For $\varepsilon_n=o_p(1)$, every subsequence has a further subsequence on
+which $\varepsilon_n\to0$ almost surely; apply the same proof there and use
+the subsequence characterization of convergence in probability.
+\end{proof}
+
+\begin{corollary}[Affine longitudinal interaction]\label{cons:cor:affine-consistency}
+Restrict the fitted longitudinal link to $\tau(w)=A+Bw$ on $I_\tau$,
+where $A,B\in\R^{q\times p}$, with the same componentwise Sobolev
+constraints, and suppose truth belongs to this class. Replace the
+longitudinal part of Assumption~\ref{cons:ass:signal} by
+$\|\phi_0\|^2+\|B_0\|_F^2>0$. Keep the survival signal condition.
+Then Theorem~\ref{cons:thm:main} holds, with
+$(\widehat A,\widehat B)\to(A_0,B_0)$ almost surely. The probability
+version holds under Corollary~\ref{cons:cor:approx}.
+\end{corollary}
+\begin{proof}
+In the reference group the identified mean and \eqref{cons:eq:affine-design}
+give $\mu,\rho,\phi\chi^\top$. Subtraction from arm $j$ gives
+$A_j^\top+B_j^\top\chi^\top g$, with $A_j,B_j$ the corresponding rows.
+Treatment positivity and the same affine rank condition identify its
+intercept and slope matrix. Stack $\phi$ and the transposed rows of $B$
+in $d_L$. The identified slope matrix $d_L\chi^\top$ is nonzero.
+Its row space and the unit/sign convention identify $\chi$, and right
+multiplication by $\chi$ recovers $d_L$. The affine class is closed in
+the constraint ball, contains the true longitudinal link at every sieve
+size, and has zero roughness. Thus the compactness and likelihood
+comparison in Theorem~\ref{cons:thm:main} apply with this identification step.
+Coefficient convergence gives uniform convergence of the specified affine
+function on $I_\tau$. Values outside the attainable scores are determined
+there by the imposed affine form. If $d_{L,0}=0$, $\chi$ drops out of
+the mean.
+\end{proof}
+The signal assumption enters when a predictor is decomposed into a direction and a link. If we stop the identification argument before this step, the remaining conclusions still apply to functions of the original profile.
+
+\begin{corollary}[Identified predictors when an index direction is not identified]
+\label{cons:cor:predictors}
+Retain all assumptions except \ref{cons:ass:signal}. The exact constrained
+maximizer still satisfies, almost surely,
+\begin{equation}
+ \|\widehat\Sigma_n-\Sigma_0\|+|\widehat\sigma_n^2-\sigma_0^2|
+ +\|\widehat{\gamma}_n-\gamma_0\|
+ +\|\widehat H_n-H_0\|_\infty\longrightarrow0,
+ \label{cons:eq:invariant-finite}
+\end{equation}
+\begin{equation}
+ \sup_{v\in\{0,e_1,\ldots,e_q\}\times\mathcal S}
+ \{\|u_{\widehat\psi_n}(v)-u_{\psi_0}(v)\|
+       +|d_{\widehat\psi_n}(v)-d_{\psi_0}(v)|\}\longrightarrow0.
+ \label{cons:eq:invariant-predictors}
+\end{equation}
+The reference-group coefficients $\mu,\rho,\beta$ and the products
+$\phi\chi^\top$, $\eta\alpha$ are consistent. Both composite interaction
+functions in \eqref{cons:eq:composition-tau}--\eqref{cons:eq:composition-lambda}
+are consistent uniformly on $\mathcal G$. The conditional treatment
+contrast below is therefore also consistent. Without an
+identification alternative, no separate convergence of $\chi$, $\alpha$
+or of the scalar-score parameterizations $\tau(\cdot),\lambda(\cdot)$ is
+asserted. The corresponding approximate-maximizer conclusions hold in
+probability under Corollary~\ref{cons:cor:approx}'s optimization conditions.
+\end{corollary}
+\begin{proof}
+Compactness, latent integration, baseline control, and the KL comparison
+do not use \ref{cons:ass:signal}. Thus every subsequence has a further
+subsequence converging in the product topology to an observed-law-equivalent
+parameter. Steps 1--5 of Lemma~\ref{cons:lem:id} identify $\Sigma,\sigma^2$,
+$\gamma,H$, $u(v)$, and $d(v)$ at every such limit. Applying the affine
+rank condition to the reference-group identities identifies the listed
+linear coefficients and coefficient products. Subtract the reference
+predictor from each treatment predictor to identify the two composite
+functions. Uniform convergence of these continuous compositions follows
+from product-$C^1$ convergence and compactness of $\mathcal G$, whether
+or not the limiting directions equal their true parameterizations.
+The subsequence argument then proves the assertions for the full sequence.
+For the contrast, multiply the composite longitudinal difference by the
+bounded matrix $\D(t)$ and the convergent association vector, add
+the composite survival difference, and exponentiate on the common bounded
+range. The approximate case uses the same comparison error as before.
+\end{proof}
+
+\begin{corollary}[Conditional treatment contrast]\label{cons:cor:contrast}
+For binary treatment, compare arms at the same latent residual
+$b-u_\psi(V)$. Let $\tau_1(w)=\tau(w)^\top e_1\in\R^p$ and
+\[
+ E_\Omega(g,t)=\exp\{\lambda_1(\alpha^\top g)
+                     +\gamma^\top\D(t)^\top\tau_1(\chi^\top g)\}.
+\]
+Then
+\[
+ \sup_{g\in\mathcal G,\ 0\le t\le L}
+      |E_{\widehat\Omega_n}(g,t)-E_{\Omega_0}(g,t)|\asto0
+\]
+for the exact maximizer, with convergence in probability for
+Corollary~\ref{cons:cor:approx}.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{cons:thm:main}, boundedness of $\D$, and the uniform bounds on the
+functions give uniform convergence of the log contrasts on a bounded
+range. Exponentiation preserves this convergence.
+\end{proof}
+
+\begin{remark}[Spline dimensions and smoothing scale]
+No condition relating $K_{\tau,n}$ or $K_{\lambda,n}$ to $n$ is needed for
+this consistency result: Lemma~\ref{cons:lem:gc} proves a uniform law on the entire
+fixed Sobolev-constrained ambient class, simultaneously covering all sieves.
+Vanishing maximal mesh is needed for approximation. This statement does
+\emph{not} apply to splines with unconstrained, growing Sobolev norms.
+Only the penalty at a feasible truth approximant is used in the final
+comparison; the penalty at the estimator need not first be shown to vanish.
+If the total log likelihood uses a term $-(s_n/2)J(f)$, the corresponding
+weight in \eqref{cons:eq:penalty} is $\kappa_n=s_n/(2n)$. In particular, fixed
+$s_n$ satisfies the sufficient vanishing-weight condition.
+\end{remark}
+
+\begin{corollary}[Association and treatment-feature consistency]
+In addition to the following matrix statements, the fitted combined operator
+satisfies
+\begin{equation}
+ \sup_{u\in\mathcal C_c,\,\|u\|_\infty\le1}
+ \|\mathcal T_{\widehat{\gamma}_n}u-
+                  \mathcal T_{\gamma_0}u\|_\infty\asto0.
+ \label{cons:eq:operator-consistency}
+\end{equation}
+This is convergence on the fixed model trajectory space, not estimation
+of an unrestricted operator on arbitrary paths.
+For the known $\D$ of the fitted model,
+\[
+ \sup_{0\le t\le L}\|\D(t)(\widehat{\gamma}_n-\gamma_0)\|_2
+ \asto0.
+\]
+For each fixed treatment contrast $x$, the vector of associated
+longitudinal treatment features also converges uniformly:
+\[
+ \sup_{g\in\mathcal G,\ 0\le t\le L}
+ \left\|\D(t)^\top
+ \{\widehat\tau_n(\widehat\chi_n^\top g)-\tau_0(\chi_0^\top g)\}^\top x
+ \right\|_2\asto0.
+\]
+This includes the treatment differences in the value, slope, and cumulative
+trajectory when those columns are present.
+\end{corollary}
+\begin{proof}
+The matrix statements follow by multiplying the already proved uniform
+convergences by the fixed finite bound on $\|\D(t)\|$.
+For \eqref{cons:eq:operator-consistency}, apply the bound
+\eqref{cons:eq:operator-coefficient-bound} in
+Lemma~\ref{cons:lem:operator-representation} and
+$\widehat{\gamma}_n\to\gamma_0$.
+\end{proof}
+
+\subsection{Concrete link choices and the scope of the extension}
+
+\subsubsection{Checking the rank condition for current value, slope and cumulative burden}
+Take $c(t)=(1,t)^\top$, $p=2$, and a common schedule with three or more distinct
+measurement times in $[0,L]$. The first two occur before $L$ and form a
+full-rank early design, so Assumption~\ref{cons:ass:visits} holds for the measurement design with
+some $t_e<L$. For all three features,
+\[
+ \D(t)=\begin{pmatrix}1&0&t\\t&1&t^2/2\end{pmatrix}.
+\]
+If $\D(t)(a,b,c)^\top=0$ on a nonempty time interval, its first
+row gives $a+ct=0$, hence $a=c=0$. The second row then gives $b=0$.
+Thus \eqref{cons:eq:gram} is positive definite on every nonempty interval,
+even though this $2\times3$ matrix is never of rank three at a single
+time. Any subset of its columns also satisfies the condition.
+All association coefficients, including a jointly zero vector, are
+covered by the same proof. The two genetic interaction functions remain
+fully nonparametric.
+
+For this linear trajectory the slope is $b_2$, not a time-varying slope.
+The cumulative value is $tb_1+t^2b_2/2$. Time-varying slopes require a
+richer \emph{fixed-dimensional} measurement basis; this change does not
+alter the number of genetic function blocks.
+
+\subsubsection{Limits of identification}
+If some nonzero $a$ satisfies $\D(t)a=0$ for every $t\in[0,L]$,
+then $\gamma$ and $\gamma+ua$ give the same model for every
+admissible scalar $u$. Association consistency cannot hold without a
+normalization or removal of these redundant columns. For example,
+a slope based on an intercept-only trajectory is identically zero.
+The late-interval Gram condition is a convenient sufficient condition;
+its failure only on $[t_e,L]$ is not asserted to prove nonidentifiability
+from earlier observations.
+
+Positive definite $\Sigma$ is retained. A lower-rank random-effect model
+must be analyzed in its specified latent subspace and needs its own
+identification check. Computationally reducing an integral is not a proof
+that association coefficients in deterministic directions are identified.
+For example, a common deterministic slope contributes only a factor that
+can be absorbed into an unspecified baseline.
+
+The design may be mixed or fully discrete under
+Assumption~\ref{cons:ass:design}. For unrestricted links the consistency
+claim concerns attainable scores, including the case of a finite score
+set. Corollary~\ref{cons:cor:predictors} describes the targets that remain
+identified when a direction is undetermined.
+
+\subsubsection{Why the time derivative creates no extra genetic sieve}
+The unknown functions depend on baseline genetic scores, not on time.
+For instance,
+\[
+ \frac{d}{dt}\{c(t)^\top\tau(W_1)^\top X\}
+             =c'(t)^\top\tau(W_1)^\top X.
+\]
+No derivative of $\tau$ with respect to $W_1$ is introduced by a slope
+feature. Under this fixed-basis model the analytical cost of adding
+$m-1$ association coefficients is finite-dimensional. The additional
+identification work is contained in Lemmas~\ref{cons:lem:laplace} and
+\ref{cons:lem:id}; approximation, latent integration, baseline tightness,
+uniform laws, and the jump-ratio comparison have all been proved above
+for the extended model.
+
+
+\subsection{Operator formulation and exact reduction}\label{cons:app:operators}
+This subsection gives the deterministic facts needed to translate the
+operator notation into the matrix formulation used throughout the proof.
+They introduce no additional unknown parameter or statistical assumption.
+The norm $\|u\|_\infty$ below is the uniform norm on $[0,L]$.
+
+\begin{lemma}[Representation, boundedness, and nonredundancy]
+\label{cons:lem:operator-representation}
+Under the measurement-rank condition in \ref{cons:ass:visits}, the functions
+$c_1,\ldots,c_p$ are linearly independent. A collection of known real-linear
+maps $\mathcal T_r:\mathcal C_c\to C[0,L]$ determines a unique continuous
+matrix $\D$ by \eqref{cons:eq:operator-matrix}, and
+\eqref{cons:eq:features} holds. Conversely, every continuous $p\times m$ matrix
+function defines a unique such collection on $\mathcal C_c$.
+For each $r$ there is a finite constant $B_r$ such that
+\[
+ \|\mathcal T_r u\|_\infty\le B_r\|u\|_\infty,
+ \qquad u\in\mathcal C_c.
+\]
+Consequently
+\begin{equation}
+ \| (\mathcal T_{\gamma}-\mathcal T_{\widetilde\gamma})u\|_\infty
+ \le\left(\sum_{r=1}^m B_r^2\right)^{1/2}
+                \|\gamma-\widetilde\gamma\|_2\|u\|_\infty.
+ \label{cons:eq:operator-coefficient-bound}
+\end{equation}
+The operator condition \eqref{cons:eq:operator-gram} and the matrix condition
+\eqref{cons:eq:gram} are equivalent.
+\end{lemma}
+\begin{proof}
+Fix one full-rank early pattern, which exists by Assumption~\ref{cons:ass:visits},
+and denote its number of rows by $M_e$. If $c^\top b$ vanishes identically,
+then $\mathsf A_e b=0$ on this pattern, so $b=0$.
+Thus each $u\in\mathcal C_c$ has a unique representation $u=c^\top b$.
+Linearity gives
+\[
+ (\mathcal T_r u)(t)=\sum_k b_k(\mathcal T_r c_k)(t)
+                   =\D_{\cdot r}(t)^\top b.
+\]
+This proves the forward representation and continuity of the matrix.
+Conversely, given a continuous matrix, define the operator by the last
+expression for the unique $b$. The definition is unambiguous, linear,
+and continuous in time. Its values on the basis show uniqueness on
+$\mathcal C_c$; no uniqueness of an extension outside that space is asserted.
+
+Let $u_e=(u(s_1),\ldots,u(s_{M_e}))^\top$. With the fixed left inverse
+$\mathsf A_e^+=(\mathsf A_e^\top\mathsf A_e)^{-1}\mathsf A_e^\top$,
+\[
+ \|b\|_2=\|\mathsf A_e^+u_e\|_2
+ \le\sqrt{M_e}\|\mathsf A_e^+\|_{\rm op}\|u\|_\infty.
+\]
+It follows that one may take
+\[
+ B_r=\sqrt{M_e}\|\mathsf A_e^+\|_{\rm op}
+           \sup_{t\in[0,L]}\|\D_{\cdot r}(t)\|_2<\infty.
+\]
+Summing $|\gamma_r-\widetilde\gamma_r|B_r$ and applying Cauchy--Schwarz
+proves \eqref{cons:eq:operator-coefficient-bound}.
+Finally,
+\[
+ a^\top\mathsf G_e a
+ =\int_{t_e}^L\|\D(t)a\|_2^2dt
+ =\sum_{k=1}^p\int_{t_e}^L
+       \left\{\sum_r a_r(\mathcal T_r c_k)(t)\right\}^2dt.
+\]
+This establishes equivalence. By continuity, this expression is zero
+exactly when that operator combination vanishes on all the basis paths
+throughout $[t_e,L]$, hence on their entire linear span over this interval.
+\end{proof}
+
+\begin{lemma}[Identical likelihoods, estimators, and bounds]
+\label{cons:lem:operator-transfer}
+For a fixed collection of operators as above, the operator model and its
+induced-matrix model have the same complete-data and observed-data
+likelihoods, the same jump-scale penalized criterion, and the same
+maximizers. They also have the same explicitly defined approximate
+maximizers. All steps of Theorem~\ref{cons:thm:main} therefore concern the
+operator model without changing the statistical estimation problem.
+\end{lemma}
+\begin{proof}
+For every $t,b,\gamma$, linearity gives the pointwise identity
+\[
+ (\mathcal T_{\gamma}L_b)(t)=b^\top\D(t)\gamma
+                             =\gamma^\top f(t,b).
+\]
+Substitute it into the event factor and integrated hazard. This leaves
+both factors equal for every nonnegative baseline measure, including
+event-time atomic measures. The Gaussian factors are unchanged, so
+integrating over $b$ preserves equality. The two genetic spline spaces,
+Sobolev constraints, penalty weights, and finite-dimensional parameter
+sets are identical. Thus the objective functions agree at every feasible
+parameter value for every sample, proving equality of their maximizer
+sets and approximation inequalities.
+
+For the bounds used in the proof, set
+$M_D=\sup_t\|\D(t)\|_{\rm F}$ and let
+$M_\gamma=\sup_{\theta\in\Theta}\|\gamma\|_2$.
+Both are finite, and
+\[
+ |(\mathcal T_{\gamma}L_b)(t)|
+     \le M_D M_\gamma\|b\|_2.
+\]
+Moreover the modulus of continuity of this expression in $t$, divided by
+$\|b\|_2$ when $b\ne0$, is bounded by $M_\gamma$ times the modulus of
+continuity of the fixed matrix. These are the same boundedness and
+continuity controls used for latent integration, baseline comparison,
+and the uniform laws. The association-identification step uses precisely
+\eqref{cons:eq:gram}, whose equivalence has just been proved. No inverse of
+$\mathcal T_r$, no operator on the genetic-score functions, and no
+operator-valued empirical process is needed.
+\end{proof}
+
+\subsubsection{A simple stronger condition covering the principal links}
+A familiar sufficient construction defines each operator on $C^1[0,L]$ by
+\begin{equation}
+ (\mathcal T_r u)(t)=a_r(t)u(t)+b_r(t)u'(t)
+                         +\int_0^t K_r(t,s)u(s)\,ds,
+ \label{cons:eq:operator-concrete-class}
+\end{equation}
+where $a_r,b_r$ and $K_r$ are fixed continuous functions, the latter on
+$\{(t,s):0\le s\le t\le L\}$. This uses a weighted current value, a
+weighted current slope, and a weighted past trajectory. With
+$\|u\|_{C^1}=\|u\|_\infty+\|u'\|_\infty$,
+\[
+ \|\mathcal T_r u\|_\infty
+ \le (\|a_r\|_\infty+\|b_r\|_\infty+L\|K_r\|_\infty)
+                                                     \|u\|_{C^1}.
+\]
+The output is continuous, including at zero. These claims follow directly
+by bounding the integral by $L\|K_r\|_\infty\|u\|_\infty$ and using
+continuity on the compact time triangle. Choosing
+$(a_r,b_r,K_r)=(1,0,0),(0,1,0),(0,0,1)$ gives value, slope, and cumulative
+value, respectively. No positivity or normalization of these known
+weights is required for the statistical theorem. The Gram condition must
+still be checked for the selected operators on the chosen time basis.
+
+The time-average operator is also admissible, because
+\[
+ \frac1t\int_0^t u(s)\,ds=\int_0^1u(tv)\,dv\quad(t>0)
+\]
+has continuous extension $u(0)$ and sup-norm bound $\|u\|_\infty$.
+It need not be forced into \eqref{cons:eq:operator-concrete-class} with a
+continuous triangular kernel. The finite-space conditions are sufficient.
+
+\subsubsection{Dependence on the choice of trajectory space}
+The derivative is bounded from $C^1$ to $C$, but not from differentiable
+functions equipped only with the $C$ uniform norm to $C$, uniformly over
+all such functions. For example, $u_n(t)=\sin(nt)/n$ has
+$\|u_n\|_\infty\to0$ while $\|u_n'\|_\infty=1$.
+Lemma~\ref{cons:lem:operator-representation} concerns one fixed finite-dimensional trajectory space. The bound may depend on the basis and need not hold uniformly as the trajectory dimension increases.
+
+An individual operator is not required to be injective. In particular,
+$\mathcal T_{\rm D}1=0$ is compatible with a slope coefficient identified
+through nonconstant basis paths. Conversely, distinct operators on a large
+function space need not give distinct features on $\mathcal C_c$. If
+$\mathcal C_c=\operatorname{span}\{1,t\}$, then $\mathcal T_{\rm V}$ and
+$\mathcal T_{\rm V}+d^2/dt^2$, defined for example on $C^2$, coincide on
+$\mathcal C_c$. Selecting them both gives redundant association coefficients
+and fails \eqref{cons:eq:operator-gram}. As another example, differentiation
+alone is identically zero on an intercept-only trajectory space.
+
+No freely varying operator is estimated. Replacing the fixed operators
+by unknown kernels, unknown lags, or an increasing number of operator
+components would change the estimation problem and is not justified by
+this notational reduction. The Sobolev restrictions here concern the genetic functions. For the fixed-dimensional analysis in Appendix~\ref{app:fixed}, we use continuity of the fixed trajectory basis and its transformed columns in the score and information calculations.
+
+\subsection{Categorical covariates: identification and limits of the claim}
+\label{cons:app:mixed}
+Categorical predictors raise three distinct questions concerning affine design rank, identification
+of an index direction, and identification of a function on its actual
+score support. Categories are not replaced by continuous variables, and
+no derivative with respect to a category label is taken. The main-effect
+route in Assumption~\ref{cons:ass:signal}(i) is the simplest route for mixed or
+entirely discrete genetic designs. The more restrictive interaction conditions below allow a zero main effect in some designs. They use the same estimator and permit nonmonotone fitted interactions.
+The additional identification difficulty of discrete regressors and
+periodic links is also noted in \cite[Section~4.1]{CizekSadikoglu2022};
+that binary-choice result is not used as a theorem for the present joint
+model. All model-specific statements below are proved directly.
+
+\subsubsection{Reference coding and an affine full-rank design}
+\begin{lemma}[A sufficient finite-stratum design]\label{cons:lem:mixed-design}
+Write $G=(G_c,G_d)$ and $Y=(Y_c,Y_d)$, where $G_d,Y_d$ are fixed numerical
+encodings of finitely many categorical or discrete values. Suppose the
+joint discrete vector $(G_d,Y_d)$ takes values $z_1,\ldots,z_J$, each with
+positive probability. Conditional on each stratum, the support of
+$(G_c,Y_c)$ is compact and contains a nonempty open subset of its ambient
+continuous-coordinate space. These open subsets may differ between
+strata. If the $J\times(1+d_{G_d}+d_{Y_d})$ matrix with rows
+$(1,z_j^\top)$ has full column rank, then \eqref{cons:eq:affine-design} holds.
+Zero-dimensional continuous or discrete blocks are simply omitted.
+For a completely discrete design the stated finite matrix rank is also
+necessary for \eqref{cons:eq:affine-design}.
+\end{lemma}
+\begin{proof}
+Suppose an affine function of $(G,Y)$ is zero almost surely. Within any
+stratum, it is an affine function of the continuous coordinates, and
+continuity extends its zero identity to their conditional support. On a
+nonempty open subset all its continuous-coordinate coefficients must be
+zero. What remains is a constant plus a linear form in $z_j$, vanishing
+for every stratum. The finite matrix rank forces these remaining
+coefficients to vanish as well. Hence for every nonzero vector $v$,
+$E_0\{v^\top z(G,Y)\}^2>0$, which is precisely
+\eqref{cons:eq:affine-design}. With no continuous coordinates the covariance
+calculation is the finite weighted sum of the row outer products, with
+strictly positive stratum weights, proving the last assertion.
+\end{proof}
+
+For example, a binary mutation indicator may be represented by one
+$0/1$ column. A categorical feature with $K$ levels may use $K-1$
+reference indicators. Including all $K$ indicators together with an
+intercept violates the affine-rank condition. Some joint category patterns
+may be absent: the condition requires the observed-population patterns to
+span the specified affine design, not that every Cartesian combination
+have positive probability. Continuous and categorical variables need not
+be independent. A very rare category with fixed positive probability is
+not excluded by consistency, although the theorem gives no useful
+finite-sample precision guarantee for that category. Category numbers,
+codings, and probabilities are not allowed to vary with $n$ in this result.
+
+Under a nonzero longitudinal main-effect vector, the identifiable
+reference-group coefficient matrix is $\phi_0\chi_0^\top$; under a nonzero
+survival main effect the identifiable coefficient vector is
+$\eta_0\alpha_0$. Their directions are identified by rank-one factorization
+and unit-length/sign normalization. Thus a categorical projection entry
+may be zero and the corresponding category need not have a detectable
+individual effect. It is the overall vector $\phi_0$ or scalar $\eta_0$
+that supplies this particular identification route. The condition is a
+population assumption, not a requirement to reject a statistical null
+hypothesis in a finite dataset.
+
+\subsubsection{Identification from interactions across mixed strata}
+For this subsection only, suppose
+\[
+ \mathcal G=\mathcal U\times\mathcal Z,
+ \qquad \mathcal Z\subset\R^{d_d}\text{ finite},
+ \qquad \mathcal U\subset\R^{d_c}\text{ compact and convex},
+\]
+where $d_c\ge1$, $\mathcal U$ has nonempty interior, and
+$\operatorname{aff}(\mathcal Z)=\R^{d_d}$. This is a support assumption,
+not independence of $G_c$ and $G_d$; there need not be a density.
+The same continuous-coordinate support is used for each category in this
+optional sufficient construction. In contrast, the main-effect route
+requires no such common support. Write $a_0=(a_{0c},a_{0d})$, assume
+$a_{0c}\ne0$, and let $F_0$ be the vector of all interaction components
+for the index under consideration. Set
+\[
+ J_0=a_{0c}^\top\mathcal U,\qquad
+ S_0=\bigcup_{z\in\mathcal Z}(J_0+a_{0d}^\top z).
+\]
+Let $I$ be its enclosing spline interval. Fix a deterministic bound
+$\overline L_F<\infty$ such that every admissible component of the fitted
+function vector satisfies $\|F_j'\|_{\infty,I}\le\overline L_F$.
+This is already a consequence of the fixed Sobolev ball, not a new fitted
+constraint. For example, if $\ell=|I|$ and the largest component radius
+is $M_F$, then one may use
+\begin{equation}
+ \overline L_F=(\ell^{-1/2}+\ell^{1/2})M_F.
+ \label{cons:eq:common-derivative-bound}
+\end{equation}
+Indeed, choose a point where $|f'|\le\|f'\|_2/\sqrt\ell$ and integrate
+$f''$ to every other point, using Cauchy--Schwarz.
+
+Define the largest within-category true oscillation by
+\[
+ \Delta_F=\max_j\max_{z\in\mathcal Z}
+ \left\{\max_{u\in\mathcal U}F_{0,j}(a_{0c}^\top u+a_{0d}^\top z)
+       -\min_{u\in\mathcal U}F_{0,j}(a_{0c}^\top u+a_{0d}^\top z)\right\}.
+\]
+The following two explicit sufficient requirements constitute
+Assumption~\ref{cons:sig:mixed}:
+\begin{equation}
+ \begin{gathered}
+ \Delta_F>0,\quad\text{there is a connected graph on }\mathcal Z
+ \text{ with edge set }\mathcal E,\\
+ \overline L_F\|z-z'\|_2<\Delta_F
+ \quad\text{for every }(z,z')\in\mathcal E;
+ \end{gathered}
+ \label{cons:eq:mixed-overlap-condition}
+\end{equation}
+\begin{equation}
+ \begin{gathered}
+ \text{for every }h\ne0\text{ and every nonempty open interval }J
+ \text{ with }J,\ J+h\subset S_0,\\
+ \text{the identity }F_0(w+h)=F_0(w)\text{ does not hold for all }w\in J.
+ \end{gathered}
+ \label{cons:eq:no-translation}
+\end{equation}
+The first condition ensures that for every direction compatible with the observed law, the score ranges overlap along a connected collection of category pairs. It prevents a free fitted link
+from placing each category on a disjoint score interval. Its dependence
+on the fixed Sobolev radius is explicit. Overlap of empirical score histograms alone cannot establish it. The second condition
+excludes exact repeated translated pieces of the true vector curve.
+It does not impose monotonicity: a nonconstant polynomial component,
+including $w^2$, satisfies it. These conditions are on the true function,
+fixed support and existing radius; no unknown condition is checked or
+imposed during maximization.
+
+\begin{lemma}[Interaction-only identification across category strata]
+\label{cons:lem:mixed-index}
+Under the conditions of this subsection, let $a$ be any admissible unit
+direction and $F$ any admissible function vector such that
+\begin{equation}
+ F(a^\top g)=F_0(a_0^\top g)\quad\text{for all }g\in\mathcal G.
+ \label{cons:eq:mixed-composition-equality}
+\end{equation}
+Then $a=a_0$ after the specified sign convention, and $F=F_0$ on $S_0$.
+No monotonicity of $F$ or $F_0$ is needed.
+\end{lemma}
+\begin{proof}
+Because $\Delta_F>0$, some true component varies within a stratum. Its
+continuous derivative is nonzero at a score attained in
+$\mathcal U^\circ$. Differentiate \eqref{cons:eq:mixed-composition-equality}
+only in $u=G_c$, at that point. The identity
+\[
+ F_j'(a_c^\top u+a_d^\top z)a_c
+   =F_{0,j}'(a_{0c}^\top u+a_{0d}^\top z)a_{0c}
+\]
+forces $a_c=k a_{0c}$ for a nonzero real scalar $k$.
+Let $\ell_0$ be the positive length of $J_0$. For each category the
+candidate score range is
+\[
+ I_z=kJ_0+a_d^\top z,
+\]
+an interval of length $|k|\ell_0$. The common derivative bound gives
+\begin{equation}
+ \Delta_F\le\overline L_F |k|\ell_0.
+ \label{cons:eq:mixed-scale-lower}
+\end{equation}
+For every graph edge, the distance between the translates $I_z,I_{z'}$
+is governed by
+\[
+ |a_d^\top(z-z')|\le\|z-z'\|_2
+   <\Delta_F/\overline L_F\le |k|\ell_0.
+\]
+Thus their intersection has nonempty interior. At every $v$ in that
+interior, \eqref{cons:eq:mixed-composition-equality} evaluated in the two
+strata gives
+\[
+ F_0\{v/k+(a_{0d}-a_d/k)^\top z\}
+ =F_0\{v/k+(a_{0d}-a_d/k)^\top z'\}.
+\]
+Both arguments range over true-support intervals. Condition
+\eqref{cons:eq:no-translation} forces
+$(a_{0d}-a_d/k)^\top(z-z')=0$. Connectedness of the graph makes this
+linear form constant on all of $\mathcal Z$; affine spanning implies
+$a_d=k a_{0d}$. Hence $a=k a_0$ and unit normalization gives $|k|=1$.
+The fixed positive anchor at truth excludes $k=-1$. Substitution into
+\eqref{cons:eq:mixed-composition-equality} proves equality of the functions
+on $S_0$.
+\end{proof}
+
+To see how the conditions can hold for a nonmonotone interaction, let
+$G_c\in[-1,1]$, $G_d\in\{0,0.01\}$ with both categories present and
+full continuous support in each, take $a_0=(1,1)^\top/\sqrt2$, and let
+$F_0(w)=w^2$ on $I=[-2,2]$. Use a Sobolev radius $M_F=8$.
+Since
+\[
+ \|F_0\|_{W^{2,2}[-2,2]}^2
+   =\frac{64}{5}+\frac{64}{3}+16<64,
+\]
+truth is strictly inside the ball. Formula
+\eqref{cons:eq:common-derivative-bound} gives $\overline L_F=20$,
+whereas $\Delta_F\ge1/2$ and
+$20(0.01)<1/2$. The nonconstant polynomial has no translated identical
+piece on an open interval. Thus the lemma applies even with zero genetic
+main effect and a nonzero categorical projection coefficient.
+In an application we must assess the conditions with the coding fixed in advance. Changing the coding to satisfy the inequalities would change the problem. Identification through a main effect requires none of these inequalities.
+
+\subsubsection{Counterexamples on categorical and disconnected supports}
+The next two examples show why the gradient argument for continuous support may fail when a main effect is zero.
+They concern one index at a time, and extend to the full joint model by
+holding all other components fixed. Each example can be multiplied by an
+arbitrarily small positive scalar so that all link functions lie strictly
+inside any chosen positive Sobolev radii on the fixed enclosing interval.
+Thus the explicit smoothness constraints do not remove the issue.
+
+\paragraph{Finite support with polynomial links.}
+Let $G\in\{0,e_1,e_2\}$ with positive probabilities, and take
+\[
+ a_0=(1,2)^\top/\sqrt5,\qquad a_1=(2,1)^\top/\sqrt5,
+ \qquad f_0(w)=w,
+\]
+\[
+ f_1(w)=\tfrac72w-\tfrac{3\sqrt5}{2}w^2.
+\]
+Both directions have unit norm and positive first coordinate. Direct
+substitution at the three support points gives
+$f_1(a_1^\top G)=f_0(a_0^\top G)$, although $a_1\ne a_0$.
+The affine design $(1,G^\top)$ is full rank. With the corresponding main
+effect zero, this is an identical regression predictor under two different
+index parameterizations. These polynomial links belong to every full
+cubic-spline space. A smoothing penalty can favor one representation. Since both give the same observed law, no estimator can consistently recover the true direction under both parameterizations.
+
+\newpage
+\paragraph{Overlap alone does not exclude periodic aliases.}
+Let $G=(U,Z)$, with $U\in[0,1]$ having full continuous support in each
+of the two strata $Z\in\{0,1\}$. Set
+\[
+ a_0=(1,0)^\top,\quad f_0(w)=\sin(4\pi w),\qquad
+ a_1=(2,1)^\top/\sqrt5,\quad f_1(w)=\sin(2\pi\sqrt5\,w).
+\]
+Then
+\[
+ f_1(a_1^\top G)=\sin(4\pi U+2\pi Z)=f_0(a_0^\top G).
+\]
+The candidate category-specific score ranges are
+$[0,2/\sqrt5]$ and $[1/\sqrt5,3/\sqrt5]$, so they overlap on an interval
+of positive length. Nevertheless the directions differ. This example
+explains why \eqref{cons:eq:no-translation}, or some other adequate
+identification device, is necessary in a proposed overlap-based proof.
+It does not invalidate the nonzero-main-effect route.
+
+\paragraph{Function values in a gap between score intervals.}
+For $G=(U,Z)$ with $U\in[0,1]$, $Z\in\{0,1\}$ and
+$a_0=(1,3)^\top/\sqrt{10}$, the true score support is
+\[
+ [0,1/\sqrt{10}]\ \cup\ [3/\sqrt{10},4/\sqrt{10}].
+\]
+Even when a nonzero main effect identifies $a_0$, adding a smooth bump
+strictly inside the intervening gap does not change any observed
+predictor. A sufficiently small bump preserves Sobolev feasibility when
+truth has a strict norm margin. Hence neither a spline basis nor a
+roughness penalty identifies the true curve on the gap. The supremum in
+Theorem~\ref{cons:thm:main} is taken over the attainable scores.
+
+\subsubsection{Categorical covariates in the application}
+A fixed finite encoding of a mutation category is permitted inside $G$;
+categorical clinical covariates are also permitted inside $Y$. Main-effect
+identification handles such variables directly, without a common score
+range or a population density for their labels. Reference coding, affine
+rank, treatment positivity, and the separate identification of both index
+directions must still be justified. Empirical significance of a fitted
+coefficient is not a proof of a population identification condition.
+
+Under the main-effect route, no lower bound on every individual genetic
+effect is needed, no candidate main coefficient is forbidden to equal
+zero, and no shape constraint is added. If a main effect truly vanishes,
+the continuous-support or explicit mixed-interaction alternative may be
+used instead. If no such alternative is available, Corollary
+\ref{cons:cor:predictors} retains consistency of identifiable predictors and
+contrasts, but the stronger parameterization-specific assertion is not
+made. The examples above show why this distinction is necessary.

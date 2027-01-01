@@ -1,0 +1,82 @@
+\subsection{A time summary for comparing the two scales}\label{ti:weightproof}
+\begin{proof}[Proof of Proposition~\ref{ti:bridge}]
+For \(x,y>0\), \(x-y=M(x,y)(\log x-\log y)\), including equality by continuity. Applying this to the two conditional survivals and then the two hazard multipliers gives
+\[
+ e^{-C_1(t,v)}-e^{-C_0(t,v)}
+ =M(e^{-C_1(t,v)},e^{-C_0(t,v)})
+    \int_{(0,t]} M(e^{q_1(s)},e^{q_0(s)})D_\ell(s\mid z)\,dH(s).
+\]
+The logarithmic mean of the two conditional survival probabilities is at most one. The remaining absolute integrand is bounded by \(C\exp(C\|v\|)\) on finite time and baseline measures. Fubini gives \eqref{ti:omega} and the asserted integral. Each increment strictly before \(T\) has a strictly positive multiplier. If \(W=0\), the restricted contrast is zero and \(t_{\rm w}\) is undefined. Otherwise averaging the affine predictor gives \eqref{ti:centroid}. The zero crossing criterion follows from linearity. For a nonlinear predictor the weighted integral still holds, although the predictor evaluated at the weighted mean time need not give its weighted average.
+\end{proof}
+
+On the fitted grid put \(h_{xl}=a_l e^{q_x(s_l,v)}\) at each jump, \(S_{xj,v}=e^{-C_x(s_j,v)}\), and \(\Delta_j=s_{j+1}-s_j\), appending a zero-width interval for a terminal jump. Then
+\[
+ \omega_{T,l}=\E_v\left[M(h_{1l},h_{0l})
+         \sum_{j\ge l}\Delta_j M(S_{1j,v},S_{0j,v})\right].
+\]
+We accumulate the inner sum backward from the horizon and evaluate the logarithmic mean using the logarithms of its arguments. For \(r=|\log x-\log y|\), multiply \(\max(x,y)\) by \(-\operatorname{expm1}(-r)/r\), using 1 at zero. This argument relates finite log differences to remaining survival. Related decomposition principles include remaining-lifetime weights and path-dependent allocations \cite{Vaupel2003,Horiuchi2008}.
+
+\paragraph{Allocation and reversal.}
+Let \(R_{ij}\) denote the restricted mean with \(d_i\) and \(u_j\), with the remaining fitted quantities fixed. We can change the static predictor first and the trajectory second, or reverse the order. Averaging each contribution over these two orders gives
+\[
+ A_{\rm sw}=\tfrac12\{(R_{10}-R_{00})+(R_{11}-R_{01})\},\qquad
+ B_{\rm sw}=\tfrac12\{(R_{01}-R_{00})+(R_{11}-R_{10})\}.
+\]
+They sum to \(R_{11}-R_{00}\). The interaction \(R_{11}-R_{10}-R_{01}+R_{00}\) measures the dependence of a switch on its order. The common weights instead use the two complete paths. The two allocations agree if either log component vanishes throughout. By symmetry they also agree if the two components are identical constants. For constant nonzero components \(u,v\) in the benefit orientation, write \(F(x)\) for the restricted mean under a constant log hazard reduction \(x\) from reference. If \(u+v\ne0\), the allocations agree if and only if
+\[
+ F(u)-F(v)=\frac{u-v}{u+v}\{F(u+v)-F(0)\}.
+\]
+To see this, equate the difference between the two switch components to the difference between the two weighted components. At exact cancellation the weighted components can each be large. Their sum is zero and cannot be used to calculate their relative shares.
+
+Opposing components have negative product. A reversal relative to the static comparison on the hazard scale means \(h_{\rm stat}D_\ell(t_0)<0\). A reversal after adding the trajectory in the static-first switch means \((R_{10}-R_{00})D_R<0\). With positive earlier risk, \(R_{10}-R_{00}\) has the sign of \(h_{\rm stat}\) by conditional ordering. We can therefore compare the signs even when the two allocations differ in size. A third comparison is \(D_\ell(t_0)D_R<0\). Ties in these comparisons count separately. None identifies a biological pathway.
+
+The counts of these reversals must also satisfy a simple inequality. At common profiles with \(D_R\ne0\), a strict reversal from the static predictor to \(D_\ell(t_0)\) entails exactly one of the other two reversals. Thus its count is at most the sum of theirs. If equality holds, those two sets partition the first. This follows by comparing the sign of \(D_R\) with the two opposite signs. The result allows zero static or endpoint predictors outside the first set. The check may fail if rounding creates ties or if we change the order of the reference switch.
+
+\paragraph{Across specifications.}
+At a common profile suppose that both time contrasts are affine, \(D_\ell(s)=a+bs\), and both weights \(W\) are positive. Write \(\Delta\) for second minus first and bars for arithmetic averages of the two fitted numbers. Let \(h_*=D_\ell(t_{\rm w})\) in each fit. The midpoint product identity applied twice gives
+\begin{equation}\label{ti:change}
+ \Delta D_R=\overline W\{\Delta D_\ell(t_0)+(\overline{t_{\rm w}}-t_0)\Delta b+
+                   \overline b\,\Delta t_{\rm w}\}+\overline{h_*}\Delta W .
+\end{equation}
+Thus even with the same sign at \(t_0\), the restricted comparison may move through zero as the slope or time weights change. The sum is invariant to the choice of reference time, while the first two terms separately depend on it. For a common clinical mix average the profile contributions first. When the conditional curve is common across strata the time measures can be added with the mixing weights. Otherwise \(E(W h_*)\) generally differs from \(E(W)E(h_*)\). Direction equivalence need not survive averaging heterogeneous curves.
+
+\paragraph{Uncertainty.}
+For an affine contrast with \(W>0\), \(dD_R=W\{dD_\ell(t_0)+(t_{\rm w}-t_0)\,db+b\,dt_{\rm w}\}+h_*\,dW\), where
+\(dt_{\rm w}=\int(s-t_{\rm w})\,d(\dot\omega_T)(s)/W\) along the chosen differentiable path. At a constant-in-time null, in a model constrained to constant contrasts, \(dD_R=W\,dD_\ell(t_0)\). In an enlarged model \(db\) need not vanish even at \(b=0\). Under a constant contrast and \(W>0\) a simultaneous band for \(D_\ell\) can also bound the identical zero-threshold sign sets for \(D_R\) by logical implication. It supplies neither a band in months nor positive-margin membership. Separately calculated Wald intervals need not agree.
+
+Differentiate all components on the same coordinates or perturb the entire fitted parameter vector jointly, retaining jump and direction covariances. For example the static weighted derivative is \(W\,dh_{\rm stat}+h_{\rm stat}\,dW\), and the trajectory derivative is the total derivative minus this row. For fixed grids the integral form of \(M\) handles equality smoothly. When \(W\) is small, the weighted mean time can be unstable. In that case we report the unnormalized contributions. Simultaneous inference for additional nonlinear summaries needs their joint linearization, variance and calibrated family. Otherwise show paired perturbations as sensitivity calculations.
+
+\paragraph{Numerical example.}
+Take jumps at months 1, 6 and 12, a common normal random intercept of standard deviation .35 and zero reference mean predictor. The following are finite-grid predictions, using a random intercept only in the stochastic part and a deterministic linear treatment trend. They also arise as a limit as the random slope variance decreases to zero. The terminal jump .4 has zero weight. Column \(A=W h_{\rm stat}\) uses common weights.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\(D_\ell(s)\), first two jumps&\(D_\ell(12)\)&\(t_{\rm w}\)&\(W\)&\(D_R\)&\(A\)&\(A_{\rm sw}\)\\
+\midrule
+\(.75-.45-.04s\), .5, .2&$-.18$&1.891&3.350&.752&2.513&2.453\\
+\(.60-.30-.02s\), .04, .4&.06&5.109&1.779&.352&1.067&1.065\\
+\(.75-.45\), .5, .2&.30&1.830&3.304&.991&2.478&2.435\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first log term is static. In row one the zero occurs at month 7.5, between \(t_{\rm w}\) and 12. From row one to two the four contributions in \eqref{ti:change} are \(+.615,-.436,-.248,-.332\) months, up to rounding. The endpoint log hazard ratio falls from \(+.18\) to \(-.06\), moving toward FFX, while the difference in months also falls, moving toward GA.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Point classifications and interval evidence for the same baseline profile under two fits. The centers come from the first two examples above. The half-widths are illustrative and use neither study data nor an estimated confidence level.}\label{ti:display}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrll@{}}
+\toprule
+Target & Fit & Margin & Center & Half-width & Point state & Evidence\\
+\midrule
+\(D_\ell(12)\) & 1 & 0 & $-.180$ & .100 & GA & GA\\
+ & 2 & 0 & .060 & .080 & FFX & Unresolved\\
+\addlinespace
+\(D_R(12)\) & 1 & .5 & .752 & .200 & FFX & FFX\\
+ & 2 & .5 & .352 & .100 & Middle & Within margin\\
+\bottomrule
+\end{tabular*}
+\end{table}
+Both intervals are narrower in the second fit (Table~\ref{ti:display}). The conditional comparison changes sign, yet its interval now includes zero. The restricted mean difference remains positive, with its entire interval inside the half-month margin. The terminal jump gives a well-defined log ratio of conditional hazard increments and contributes no time to the restricted mean.
+
+Use the same prior nodes across arms, check each arm independently of the original quadrature, and refine time and prior integration separately. Agreement of a decomposition with its total is algebraic. Even adjacent high orders of one rule can give the same wrong direction. If an absolute bound \(e\) on a contrast or band endpoint is available, enlarge its numerical range by \(e\) on each side before declaring a strict crossing. For an uncertain sign or threshold after the planned checks, record numerical uncertainty. A comparison of two grids alone is no error guarantee.

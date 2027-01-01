@@ -1,0 +1,29 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Screening with separate indices in 200 pairs of nested OP samples. Panel A counts samples meeting each criterion. Changes in rates are in percentage points.}\label{tab:sim-nested}
+\centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{A. Recovery criterion} & $n=245$ & $n=500$ & Change & MCSE \\
+\midrule
+Exact longitudinal support, selected & 116 & 182 & $+33.00$ & $3.76$ \\
+Exact survival support, selected & 27 & 108 & $+40.50$ & $4.08$ \\
+Both exact, anywhere on path & 18 & 117 & $+49.50$ & $3.75$ \\
+Both exact, selected & 16 & 101 & $+42.50$ & $3.97$ \\
+Both contained, anywhere on path & 180 & 200 & $+10.00$ & $2.13$ \\
+Both contained, selected & 58 & 145 & $+43.50$ & $4.11$ \\
+\midrule
+\multicolumn{1}{@{}l}{\textbf{B. Exact joint recovery}} & \multicolumn{3}{c}{State at $n=500$} & \\
+\cmidrule(lr){2-4}
+State at $n=245$ & Absent & Below first & First & Total \\
+\midrule
+Absent & 80 & 12 & 90 & 182 \\
+Below first & 0 & 0 & 2 & 2 \\
+First & 3 & 4 & 9 & 16 \\
+\midrule
+Total & 83 & 16 & 101 & 200 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Both supports must meet the criterion at the same penalty pair. Containment allows extra variables. In the post hoc cross-tabulation, Absent means that no candidate recovered both supports exactly. Below first means that an exact pair was available but another pair ranked first.\par}
+\end{minipage}
+\end{center}

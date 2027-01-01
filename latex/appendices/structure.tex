@@ -1,0 +1,901 @@
+\section{Structure of the treatment contrast}\label{app:structure}
+
+A genetic marker can help predict tumor growth and yet contribute nothing to the hazard comparison. We study which genetic directions remain in the contrast, what can be learned from its variation over time and how accurately it can be estimated when a direction is weakly identified.
+
+As in Appendix~\ref{app:consistency}, \(g\) collects all coded genetic coordinates, and each direction has zeros in positions excluded from its submodel. Appendix~\ref{app:survival-targets} uses the same convention.
+
+\subsection{The contrast at a common latent deviation}
+\label{str:sec:model}
+
+Use binary reference-coded treatment \(X=x\in\{0,1\}\), genetic
+covariates \(G=g\in\R^d\), and pretreatment clinical covariates
+\(Y=y\in\R^{d_Y}\). With \(s_j\) denoting a visit time, the longitudinal model and latent mean are
+\begin{align}
+ Z_j&=c(s_j)^\top b+e_j,\qquad e_j\sim N(0,\sigma^2),\notag\\
+ b_x&=u_x(g,y)+v,\qquad v\sim N_p(0,\Sigma),\notag\\
+ u_x(g,y)&=\mu+\tau(\chi^\top g)^\top x
+                    +\phi\chi^\top g+\rho^\top y.
+ \label{str:eq:report-model-long}
+\end{align}
+Here \(\tau(w)\) is a \(1\times p\) row, \(\Sigma\) is positive
+definite, and \(\|\chi\|=\|\alpha\|=1\). Directions are compared up
+to sign unless an anchor is specified. The observation assumptions are given in Appendix~\ref{app:consistency}.
+
+For the fixed known linear operators \(\mathcal T_1,\ldots,\mathcal T_m\),
+the association design and loading are
+\[
+ \D_{jr}(t)=(\mathcal T_r c_j)(t),\qquad
+ \D(t)\in\R^{p\times m},\qquad k(t)=\D(t)\gamma.
+\]
+The conditional survival hazard is
+\begin{equation}
+\begin{aligned}
+ d_x(g,y)&=x\lambda(\alpha^\top g)+\eta\alpha^\top g+\beta^\top y,\\
+ h(t\mid x,g,y,b)&=\basehaz(t)\exp\{d_x(g,y)+k(t)^\top b\}.
+\end{aligned}
+ \label{str:eq:report-model-surv}
+\end{equation}
+The measurement basis remains \(c(t)\). The transformed basis
+\(\D(t)\) appears only in the association. For \(b=u_x+v\), abbreviate this hazard by \(h_x(t\mid g,y,v)\).
+
+For a comparison holding \(v\), \(g\), and \(y\) fixed,
+\(b_1-b_0=\tau(\chi^\top g)^\top\). Hence
+\begin{equation}
+ \begin{aligned}
+ \ell(t,g)&=\log\frac{h_1(t\mid g,y,v)}{h_0(t\mid g,y,v)}
+ \\&=\lambda(\alpha^\top g)
+   +\gamma^\top\D(t)^\top\tau(\chi^\top g)^\top.
+ \end{aligned}
+ \label{str:eq:report-ell}
+\end{equation}
+The denominator is the hazard under treatment zero. The common baseline \(\basehaz(t)\) cancels in the ratio formed from
+\eqref{str:eq:report-model-surv}. Equations~\eqref{est:eq:contrast-scores} and
+\eqref{est:eq:operator-treatment-contrast} give the same contrast at
+prespecified scores, and Corollary~\ref{cons:cor:contrast} gives its
+consistency under the stated estimator conditions.
+It is independent of \(v\) and \(y\), but the separate arm-specific
+survival distributions generally are not.
+
+If the complete coefficient \(b\) is fixed instead, the log hazard
+ratio is only \(\lambda(\alpha^\top g)\): the association term then
+cancels. Neither comparison is automatically a causal effect.
+
+For \(\tau(w)=A+Bw\), with \(A,B\in\R^{1\times p}\), define
+\begin{equation}
+ a(t)=k(t)^\top A^\top,\qquad b(t)=k(t)^\top B^\top.
+ \label{str:eq:report-ab}
+\end{equation}
+Here scalar \(b(t)\) is a coefficient of the contrast and is distinct
+from the latent vector \(b\). Then
+\[
+ \ell(t,g)=a(t)+b(t)\chi^\top g+\lambda(\alpha^\top g).
+\]
+The time dependence enters through the two coefficients of the affine term in \(g\).
+
+\subsection{The effective genetic dimension of the treatment contrast}
+\label{str:sec:geometry}
+
+The longitudinal interaction may involve several trajectory coefficients. Only their projection onto \(k(t)\) contributes to the hazard contrast at a given time. To study this projection as a function of the longitudinal score, write
+\[
+ k(t)=\D(t)\gamma\in\mathbb R^p,
+ \qquad \psi_t(w)=k(t)^\top\tau(w)^\top.
+\]
+The contrast considered here is
+\begin{equation}\label{str:eq:geometry-contrast}
+ \ell(t,g)=\lambda(\alpha^\top g)+\psi_t(\chi^\top g).
+\end{equation}
+It follows from the model by comparing treatment one with treatment zero
+at the same latent residual $v$, not at the same complete coefficient $b$.
+The terms $\eta\alpha^\top g$, $\beta^\top y$, and the
+non-treatment part of the longitudinal mean cancel. In the affine case,
+\[
+ \tau(w)=A+wB,
+ \qquad a(t)=k(t)^\top A^\top,
+ \qquad b(t)=k(t)^\top B^\top,
+\]
+so
+\begin{equation}\label{str:eq:geometry-affine}
+ \ell(t,g)=a(t)+b(t)\chi^\top g+
+              \lambda(\alpha^\top g).
+\end{equation}
+The function $\psi_t$, rather than the full vector $\tau$, determines
+the longitudinal contribution to this particular survival contrast.
+Nonlinear components of $\tau$ can disappear after contraction by
+$k(t)$.
+
+\subsubsection{A support-sensitive definition and a gradient characterization}
+
+Let $K$ be the genetic support and let $\mathcal I$ be the time interval
+of interest. Fix $g_*\in K$, put
+$V=\operatorname{span}(K-K)$, and identify the affine hull of $K$ with
+$g_*+V$. A linear reduction of dimension $r$ means a subspace
+$S\subseteq V$ with $\dim S=r$ and a function $F$ such that
+\[
+ \ell(t,g)=F\{t,P_S(g-g_*)\},\qquad t\in\mathcal I,\quad g\in K.
+\]
+The effective dimension is the smallest such $r$. The link \(F\) is unrestricted in this definition. A restriction to a specified spline space would pose a different representation problem.
+For a single time point, take \(\mathcal I=\{t\}\).
+Dimension zero means that the contrast does not depend on $g$.
+
+Here \(P_S\) denotes orthogonal projection onto \(S\), and \(\nabla_V\) is the gradient in the affine hull. Moving in a direction discarded by \(P_S\) cannot change a function of the projection. The converse below relies on convexity to connect points with identical projections.
+
+\begin{proposition}[Gradient characterization on a convex support]
+\label{str:prop:geometry-gradient}
+Suppose $K$ is a compact convex subset of $g_*+V$ with nonempty relative
+interior. Assume $\ell(t,\cdot)$ is continuously differentiable on the
+relative interior, with a continuous extension to $K$. Define
+\[
+ S_\ell=\operatorname{span}\{
+   \nabla_V\ell(t,g):t\in\mathcal I,\ g\in\operatorname{ri}K\}.
+\]
+Then the effective dimension is $\dim S_\ell$, and $S_\ell$ is the
+unique smallest reduction subspace. Every reduction subspace contains
+$S_\ell$.
+\end{proposition}
+\begin{proof}
+If $\ell$ factors through $P_S$, its value is constant along every
+short segment in $K$ parallel to $S^\perp\cap V$. Directional
+differentiation at an interior point therefore gives
+$\nabla_V\ell(t,g)\in S$. This argument does not require the proposed
+link $F$ to have a derivative. Hence $S_\ell\subset S$.
+
+Conversely, let $g,g'\in\operatorname{ri}K$ have the same projection
+on $S_\ell$. Their connecting segment lies in the relative interior.
+The derivative of $\ell$ along this segment is zero because its direction
+is orthogonal to every gradient. Thus $\ell(t,g)=\ell(t,g')$.
+For boundary points, mix both points with the same fixed interior point
+and pass to the limit. The contrast is constant on each projection
+fiber, so defining $F$ by that common value proves the factorization.
+The two inclusions prove minimality and uniqueness.
+\end{proof}
+
+We use convexity to connect profiles with the same projection. For a specified subspace, connected projection fibers suffice if they have enough regularity to integrate the zero directional derivatives along them.
+Without such a global condition the gradient criterion is only necessary.
+For example, take two horizontal open strips joined on their left ends.
+Let a smooth function be zero on the lower strip and equal to a smooth
+nonzero bump of the horizontal coordinate on the right part of the upper
+strip; let the bump vanish near the joining region. Every nonzero gradient
+is horizontal. Nevertheless points with the same horizontal coordinate
+on the two right-hand strips can have different values. No scalar
+horizontal link exists. Since any reduction direction must be horizontal
+where the gradient is nonzero, no other scalar linear reduction resolves
+the problem either.
+
+The affine hull must be the affine hull of the actual continuous support,
+and the support must satisfy the stated interior condition. Replacing a
+finite set by its convex hull does not justify the proposition.
+
+\subsubsection{Complete classification for the affine longitudinal contrast}
+
+Let $\chi_V=P_V\chi$ and
+$\alpha_V=P_V\alpha$. Constant shifts from $g_*$ can be absorbed
+into $a$ and the argument of $\lambda$. Let
+$J=\alpha^\top K$ be the attainable survival-score interval.
+Throughout this subsection assume the support and differentiability
+conditions of Proposition~\ref{str:prop:geometry-gradient}.
+
+\begin{proposition}[Exact affine classification]
+\label{str:prop:geometry-affine}
+For \eqref{str:eq:geometry-affine}, if
+$\chi_V$ and $\alpha_V$ are linearly dependent, the whole surface
+has effective dimension at most one. If they are linearly independent,
+then the following statements hold.
+\begin{enumerate}
+\item At a fixed time $t$, the effective dimension is two if and only if
+      $b(t)\ne0$ and $\lambda$ is not affine on $J$.
+\item For the whole time-dependent surface, the effective dimension is
+      two if and only if either
+      \begin{enumerate}
+      \item $\lambda$ is not affine on $J$ and $b$ is not identically zero;
+            or
+      \item $\lambda(z)=kz+d$ on $J$ with $k\ne0$, and $b$ is nonconstant
+            on $\mathcal I$.
+      \end{enumerate}
+\end{enumerate}
+In all remaining cases the dimension is at most one. In the linearly
+independent case it is zero exactly when $b$ is identically zero and $\lambda$ is constant on $J$; for a
+fixed-time statement replace ``identically zero'' by $b(t)=0$.
+\end{proposition}
+\begin{proof}
+The support-tangent gradient is
+\[
+ \nabla_V\ell(t,g)=b(t)\chi_V+
+             \lambda'(\alpha^\top g)\alpha_V.
+\]
+If the projected directions are dependent, all gradients lie in one
+line and Proposition~\ref{str:prop:geometry-gradient} applies.
+Suppose they are independent. If $\lambda$ is nonaffine, its derivative
+takes at least two values on the interior of $J$. Subtracting gradients
+at the same time yields a nonzero multiple of $\alpha_V$.
+A nonzero value of $b(t)$ then supplies $\chi_V$ as well.
+If $b(t)=0$, that time slice depends on the survival index alone.
+
+If $\lambda(z)=kz+d$, all gradients at a fixed time equal
+$b(t)\chi_V+k\alpha_V$, so that slice has dimension at most one.
+Over time these vectors span two dimensions exactly when $k\ne0$ and
+$b$ takes two different values. If $k=0$, they all lie along
+$\chi_V$; if $b$ is constant, they all equal the same vector.
+Independence of the two projected directions also gives the stated
+zero-dimensional case.
+\end{proof}
+
+A single score may suffice at each time and yet change with time. With
+$\ell(t,g)=t g_1+g_2$, every nonconstant fixed-time contrast has one
+linear index, but no common scalar index works for the whole surface on
+a two-dimensional rectangle. At two distinct times the gradients are
+linearly independent.
+
+When the supported directions coincide, cancellation can remove all
+genetic dependence: $\alpha=\chi$, $b(t)=b_0$, and
+$\lambda(w)=-b_0w+d$ give $\ell(t,g)=a(t)+d$.
+
+Two different fitted directions alone do not establish that the contrast needs two indices. A reduction may still be possible because of an affine
+$\lambda$, a constant $b$, a longitudinal treatment effect annihilated by
+the association operator, or a lower-dimensional support. For example,
+under a slope-only association and the basis $(1,t)^\top$, genetic
+heterogeneity confined to the treatment effect on the intercept contributes
+nothing to $b(t)$. Nonzero longitudinal genetic main effects may still
+identify $\chi$ from the full joint model. Identification of a
+parameter direction and dimension of this treatment contrast are separate
+questions.
+
+\subsubsection{General nonparametric longitudinal interactions}
+
+For \eqref{str:eq:geometry-contrast}, the gradient is
+\begin{equation}\label{str:eq:geometry-general-gradient}
+ \nabla_V\ell(t,g)=
+ \psi_t'(\chi^\top g)\chi_V+
+ \lambda'(\alpha^\top g)\alpha_V.
+\end{equation}
+Thus the effective dimension never exceeds two, even when the longitudinal
+treatment vector has many nonparametric components.
+
+\begin{proposition}[General additive two-index criterion]
+\label{str:prop:geometry-general}
+Assume the preceding convex support conditions and that the two projected
+directions are independent. Let $I=\chi^\top K$ and
+$J=\alpha^\top K$. At a fixed time, the contrast has dimension two
+if and only if both $\psi_t$ and $\lambda$ are nonconstant on their
+attainable intervals and at least one is nonaffine there.
+The dimension over time depends on the form of the static term.
+\begin{enumerate}
+\item If $\lambda$ is constant, the dimension is at most one.
+\item If $\lambda$ is nonaffine, the dimension is two exactly when some
+      $\psi_t$ is nonconstant.
+\item If $\lambda(z)=kz+d$ with $k\ne0$, the dimension is at most one
+      exactly when there is one constant $c$, independent of time, such
+      that $\psi_t(w)=a(t)+cw$ on $I$ for every $t$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+The joint score image of the relative interior of $K$ is an open convex
+subset of $\mathbb R^2$, because the two projected directions are
+independent. Its coordinate projections are the interiors of $I$ and
+$J$. By \eqref{str:eq:geometry-general-gradient}, a one-dimensional
+gradient span is equivalent to all pairs
+\[
+ \{\psi_t'(w),\lambda'(z)\},\qquad
+ (w,z)\text{ in the joint score image},
+\]
+lying in one fixed line through the origin.
+If that line is a coordinate axis, one of the two derivatives vanishes
+on its whole attainable interval. If it is not a coordinate axis, both
+derivatives are proportional at every attainable pair. On a small
+rectangle within the open score image, varying one coordinate while
+holding the other fixed shows that each derivative is constant locally.
+Connectedness of the score intervals makes the derivatives constant
+globally. This proves the fixed-time assertion, including its converse.
+
+For the whole surface the line must also be the same at all times.
+A nonaffine $\lambda$ excludes a noncoordinate line and excludes the
+first coordinate axis; hence every $\psi_t'$ must vanish if the dimension
+is at most one. When $\lambda'=k\ne0$, the second component of every
+coefficient pair is the same nonzero constant. All such pairs lie in a
+single line through the origin exactly when their first components share
+one constant value $c$, over all times and scores. The constant-$\lambda$
+case follows directly from \eqref{str:eq:geometry-contrast}.
+\end{proof}
+
+\subsubsection{Finite and mixed supports}
+
+\paragraph{Finite support.}
+If $K=\{g_1,\ldots,g_N\}$ consists of distinct points, choose a unit
+$\omega$ outside the finite union of hyperplanes
+$\{\omega:\omega^\top(g_i-g_j)=0\}$, $i\ne j$.
+Then $z_i=\omega^\top g_i$ are all distinct. If $\mathcal L_i$ are their Lagrange
+interpolation polynomials, the function
+\[
+ F(t,z)=\sum_{i=1}^N\ell(t,g_i)\mathcal L_i(z)
+\]
+is smooth in $z$ and satisfies $F(t,z_i)=\ell(t,g_i)$ at every time.
+Thus every finite-support surface has an exact scalar-index
+representation with an unrestricted smooth link. The same projection
+works at every time. Smoothness without a bound on its magnitude or
+complexity does not remove this fact.
+
+\paragraph{Mixed support.}
+Let
+$K=\bigcup_{z\in\mathcal Z}(K_z\times\{z\})$, where $\mathcal Z$
+is finite and each $K_z\subset\mathbb R^{d_c}$ is compact and convex
+with nonempty interior. Write $g=(u,z)$ and a proposed direction as
+$\omega=(\omega_c,\omega_d)$. For $\omega_c\ne0$, a continuous
+scalar-index representation exists for this direction if and only if:
+\begin{enumerate}
+\item all within-stratum gradients $\nabla_u\ell(t,(u,z))$ lie in
+      $\operatorname{span}(\omega_c)$;
+\item the resulting within-stratum scalar functions agree wherever the
+      projected intervals
+      $J_z=\omega_c^\top K_z+\omega_d^\top z$ overlap.
+\end{enumerate}
+For necessity, differentiate only in the continuous coordinates and
+compare equal projected scores across strata. For sufficiency, convexity
+and the segment argument make the contrast constant on each within-stratum
+fiber. This defines a continuous function on $J_z$. The agreement
+condition glues the finitely many functions to a continuous function on
+their union; it can be continuously extended across its gaps.
+For a $C^r$ link, the induced functions must additionally have matching
+derivatives through order $r$ when intervals only touch at endpoints.
+Given these matching derivatives and within-interval $C^r$ regularity,
+Hermite interpolation across gaps gives a $C^r$ extension.
+If $\omega_c=0$, the condition instead is that every stratum's contrast
+be constant in $u$, with agreement between strata assigned the same
+discrete score.
+
+In particular, a span of dimension two among the continuous-coordinate
+gradients rules out every scalar index. A span of dimension one alone
+does not establish or exclude a global scalar representation; overlap
+and compatibility still matter. No derivative with respect to a category
+label enters this argument. The continuous-support affine criterion can
+be applied inside a single stratum: if its continuous projections are
+independent, $b(t)\ne0$, and the survival link is nonaffine on that
+stratum's attainable interval, that stratum alone precludes a global
+scalar index.
+
+There is a further limitation. Suppose all stratum functions depend on
+one common continuous direction $\theta$, and their scalar ranges are
+bounded. Choose a unit $v$ for which $v^\top z$ are distinct, and set
+\[
+ \omega_c=\varepsilon\theta,
+ \qquad\omega_d=\sqrt{1-\varepsilon^2}\,v,
+ \qquad \|\theta\|=\|v\|=1.
+\]
+For sufficiently small positive $\varepsilon$, all projected stratum
+intervals are disjoint. Their individual smooth links can then be
+placed on these intervals and joined smoothly across gaps. This produces
+a common scalar-index representation. With one continuous coordinate
+and finitely many categories, this construction applies to every smooth
+surface on compact stratum ranges. The price is potentially large link
+derivatives as $\varepsilon$ decreases. Thus mixed support alone does
+not make unrestricted exact scalar representability a useful model
+comparison.
+
+Nor does ambient affine rank settle the matter for a nonlinear
+lower-dimensional support. On
+$K=\{(u,u^2):-1\le u\le1\}$, the first coordinate determines the
+entire profile, so every smooth contrast restricted to this curve can be
+written as a function of $g_1$ even though $\operatorname{aff}(K)$ is
+two-dimensional.
+
+\subsection{What the longitudinal component contributes to time variation}
+\label{str:sec:temporal-structure}
+
+For the same binary comparison, let \(\mathcal G=K\) denote genetic support. To separate time variation from variation across profiles, collect all dependence on time in \(k\) and use two functions of \(g\),
+\[
+ k(t)=\D(t)\gamma\in\mathbb R^p,
+ \qquad \trdiff(g)=\tau(\chi^\top g)^\top\in\mathbb R^p,
+ \qquad f(g)=\lambda(\alpha^\top g).
+\]
+The treatment contrast is therefore
+\begin{equation}\label{str:eq:TS-contrast}
+ \ell(t,g)=f(g)+k(t)^\top \trdiff(g).
+\end{equation}
+Equation~\eqref{str:eq:TS-contrast} compares two treatments at a common
+latent residual, as in \eqref{str:eq:report-ell}.
+
+\subsubsection{Temporal interaction and its rank}
+
+Fix a reference time $t_*$ and a reference profile $g_*$. Define the
+double-centered surface
+\[
+ H_*(t,g)=\ell(t,g)-\ell(t_*,g)-\ell(t,g_*)+\ell(t_*,g_*).
+\]
+Direct subtraction gives the exact identity
+\begin{equation}\label{str:eq:TS-centered}
+ H_*(t,g)=\{k(t)-k(t_*)\}^\top\{\trdiff(g)-\trdiff(g_*)\}.
+\end{equation}
+In particular, the unknown survival interaction disappears regardless of
+its shape. The centering also removes a common time-varying treatment
+effect. Thus $H_*$ describes changes over time in differences between
+patients' conditional treatment contrasts.
+
+\begin{proposition}[Temporal rank restriction]\label{str:prop:TS-rank}
+For any finite sets of times and genetic profiles, the matrix with entries
+$H_*(t_j,g_i)$ has rank at most $p$, at most
+$\dim\operatorname{span}\{k(t)-k(t_*):t\in[0,L]\}$, and at most
+$\dim\operatorname{span}\{\trdiff(g)-\trdiff(g_*):g\in\mathcal G\}$.
+If $\tau(w)=A+Bw$, the rank is at most one and
+\begin{equation}\label{str:eq:TS-affine-rank}
+ H_*(t,g)=\{b(t)-b(t_*)\}\chi^\top(g-g_*),
+ \qquad b(t)=k(t)^\top B^\top.
+\end{equation}
+Equivalently, the four-point contrast is
+\[
+ R(t_1,t_2,g_1,g_2)=\{b(t_2)-b(t_1)\}\chi^\top(g_2-g_1).
+\]
+The rank-one restriction is meaningful on finite genetic supports and
+does not require a density for $G$.
+\end{proposition}
+\begin{proof}
+The matrix in question is the product of a matrix whose rows are
+$\{k(t_j)-k(t_*)\}^\top$ and a matrix whose columns are
+$\trdiff(g_i)-\trdiff(g_*)$. The rank bounds follow from this factorization. Under
+the affine specification,
+$\trdiff(g)-\trdiff(g_*)=B^\top\chi^\top(g-g_*)$, which gives
+\eqref{str:eq:TS-affine-rank}.
+\end{proof}
+
+\paragraph{Population measure of temporal variation.}
+The rank bounds the number of independent patterns of change over time. After centering over both time and profiles, the singular values measure the size of these patterns. Let $\nu$ be a probability measure
+on time and let $P$ be a probability law for $G$. Suppose the quantities
+below have finite second moments. Center with their respective means:
+$k_c=k-E_\nu k$, $\trdiff_c=\trdiff-E_P \trdiff$, and $H_c(t,g)=k_c(t)^\top \trdiff_c(g)$.
+Set
+\[
+ K_c=E_\nu(k_ck_c^\top),\qquad C_{\trdiff}=E_P(\trdiff_c\trdiff_c^\top).
+\]
+For the integral operator from $L^2(P)$ to $L^2(\nu)$ with kernel $H_c$,
+the squares of the nonzero singular values are the nonzero eigenvalues of
+$K_c^{1/2}C_{\trdiff}K_c^{1/2}$, counted with multiplicity. In particular,
+\begin{equation}\label{str:eq:TS-HS}
+ \|H_c\|_{L^2(\nu\otimes P)}^2=\operatorname{tr}(K_cC_{\trdiff}).
+\end{equation}
+Write the operator as $UV$, where $(Ua)(t)=k_c(t)^\top a$ and
+$Vh=E_P(\trdiff_c h)$. Then $U^*U=K_c$ and $VV^*=C_{\trdiff}$.
+For $M=K_c^{1/2}V$, we have $(UV)^*(UV)=M^*M$ and
+$MM^*=K_c^{1/2}C_{\trdiff}K_c^{1/2}$. These two products have the same
+nonzero eigenvalues. Expanding $E(H_c^2)$ gives the norm identity.
+For affine $\tau$, the sole possible nonzero singular value is
+\begin{equation}\label{str:eq:TS-temporal-strength}
+ \sigma_H=\{\operatorname{Var}_\nu b(t)\}^{1/2}
+           \{\operatorname{Var}_P(\chi^\top G)\}^{1/2}.
+\end{equation}
+This is a measure of the strength of time-varying genetic treatment
+heterogeneity. It can vanish even when the longitudinal genetic
+direction is strongly identified by other parts of the joint model.
+
+The rank bound is a restriction on a function of time and genotype. It is
+not the effective genetic dimension at a fixed time. Also, rank one is
+not sufficient for an affine longitudinal interaction. With a linear
+trajectory and current-value association, $k(t)=(1,t)^\top$ up to a
+scalar, so the centered time-feature space is one dimensional for
+\emph{every} vector-valued function $\trdiff$. For example,
+$\trdiff(w)=(w^2,\sin w)^\top$ still gives a rank-one centered surface.
+Conversely, under cumulative association, $k(t)=(t,t^2/2)^\top$ and
+$\trdiff(w)=(w,w^2)^\top$ give rank two on suitable time and score supports.
+Only one genetic score is used in that example.
+
+\subsubsection{Identification from the contrast surface}
+
+Even with a finite set of profiles, temporal differences can reveal an affine genetic direction. The argument uses a change in slope over time to eliminate the static interaction. It makes no use of the longitudinal likelihood.
+
+\begin{proposition}[An affine temporal contrast identifies a direction]
+\label{str:prop:TS-direction}
+Suppose the affine specification holds, $\|\chi\|=1$, and
+$\operatorname{span}\{g-g_*:g\in\mathcal G\}=\mathbb R^d$. If
+$b(t_1)\ne b(t_*)$ for some $t_1$, the complete contrast surface
+determines the line $\operatorname{span}(\chi)$ and all differences
+$b(t)-b(t_*)$, up to their common sign convention.
+This remains true for a finite support containing $d+1$ affinely
+independent points. If the affine hull of the support has direction
+space $V\subsetneq\mathbb R^d$, only the projected vector
+$P_V\chi$ multiplied by $b(t)-b(t_*)$ is determined by this argument.
+\end{proposition}
+\begin{proof}
+For each $t$, the centered temporal contrast is the restriction to the
+support of the linear form with coefficient
+$r_t=\{b(t)-b(t_*)\}\chi$. A linear form is determined by its
+values on a spanning set. Hence each $r_t$ is known. A nonzero $r_{t_1}$
+determines the line of $\chi$; normalization and a sign convention
+then give $\chi$ and $b(t)-b(t_*)=\chi^\top r_t$.
+On a lower-dimensional affine support, the orthogonal component of each
+$r_t$ vanishes from all these values, giving the final statement.
+\end{proof}
+
+When $G$ has covariance $\Sigma_G>0$, the same argument has the moment
+form
+\[
+ \Sigma_G^{-1}\operatorname{Cov}
+  \{G,\ell(t,G)-\ell(t_*,G)\}
+   =\{b(t)-b(t_*)\}\chi.
+\]
+Although we can interpolate arbitrary contrasts on a finite support with one unrestricted link, the affine model still imposes this restriction on changes over time.
+
+There is a nonlinear sufficient condition. Suppose the support contains
+an open set and the functions are continuously differentiable. For any
+$t$, let
+$r_t(w)=\{k(t)-k(t_*)\}^\top\tau(w)^\top$.
+At an interior point $g_0$ where $r_t'(\chi^\top g_0)\ne0$,
+\[
+ \nabla_g\{\ell(t,g_0)-\ell(t_*,g_0)\}
+    =r_t'(\chi^\top g_0)\chi.
+\]
+Every differentiable single-index representation of that temporal
+contrast must have the same direction line. This argument requires
+continuous local support and is not a claim about arbitrary discrete
+scores or categorical shifts.
+
+Temporal differences eliminate the static interaction. Even if they identify a direction, they cannot separate two contributions that are both constant in time. We can describe the remaining ambiguity without specifying a class of genetic functions. The next
+result treats $k$ as known. If its scale is unknown, the replacement
+$k\mapsto s k$, $\trdiff\mapsto \trdiff/s$ for an admissible nonzero $s$ already
+leaves the contrast unchanged, although it changes the full longitudinal
+model. This is another reason to distinguish contrast-surface information
+from information in the full joint distribution.
+
+\begin{proposition}[The time-constant ambiguity for known association]
+\label{str:prop:TS-gauge}
+Treat $k$ as known and consider representations
+$\ell(t,g)=f(g)+k(t)^\top \trdiff(g)$ with arbitrary functions $f,\trdiff$ on the
+genetic support. Write
+\[
+ V_\Delta=\operatorname{span}\{k(t)-k(t_*):0\le t\le L\},
+ \qquad N_\Delta=V_\Delta^\perp.
+\]
+Two pairs $(f,\trdiff)$ and $(\widetilde f,\widetilde{\trdiff})$ give the same surface
+if and only if, for every $g$,
+\begin{equation}\label{str:eq:TS-gauge}
+ \widetilde{\trdiff}(g)-\trdiff(g)\in N_\Delta,
+ \qquad
+ \widetilde f(g)-f(g)
+   =-k(t_*)^\top\{\widetilde{\trdiff}(g)-\trdiff(g)\}.
+\end{equation}
+Consequently $P_{V_\Delta}\trdiff(g)$ is determined by the surface. All of
+$\trdiff(g)$ is determined if and only if $V_\Delta=\mathbb R^p$. Among this
+unrestricted class of decompositions, $f(g)$ is determined if and only if
+$k(t_*)\in V_\Delta$, or equivalently if zero belongs to the affine hull
+of the time-feature curve $\{k(t):t\in[0,L]\}$.
+\end{proposition}
+\begin{proof}
+Subtract equality of the two representations at $t$ and $t_*$. This
+gives the first condition in \eqref{str:eq:TS-gauge}; equality at $t_*$
+gives the second. Conversely these two conditions imply equality at
+every time. Every vector in $N_\Delta$ can be added to $\trdiff(g)$ with the
+specified change in $f(g)$, proving both necessity statements. Finally,
+$k(t_*)^\top h=0$ for all $h\in N_\Delta$ is equivalent to
+$k(t_*)\in V_\Delta$. This is also equivalent to zero lying in
+$k(t_*)+V_\Delta$, the affine hull of the curve.
+\end{proof}
+
+Within PJM, only ambiguities that preserve the two single-index function
+classes are allowed. Proposition~\ref{str:prop:TS-gauge} describes the
+available time-constant directions, not an assertion that all its
+arbitrary functions remain in PJM. For example, when both index
+directions are known, linearly independent, and supported on a connected
+open convex set, a differentiable function of $\chi^\top g$ that is
+also a function of $\alpha^\top g$ must be constant. To see this,
+differentiate the equality and use independence of the two directions;
+both scalar derivatives vanish, and connectedness gives constancy.
+Hence the two genetic forms can remove nonconstant ambiguities even
+when a time-constant associated longitudinal mode is present. This
+removes nonconstant transfers between the two associated terms;
+components of $\trdiff(g)$ in $\operatorname{span}\{k(t):t\in[0,L]\}^{\perp}$
+remain invisible to the contrast.
+
+For the affine longitudinal model, a useful sufficient separation
+condition allows the directions to be unknown. Suppose the support is
+compact and convex with nonempty interior, $b$ is nonconstant, $\lambda$ is twice continuously
+differentiable and has $\lambda''(\alpha^\top g_0)\ne0$ at an
+interior point, and $\alpha,\chi$ are linearly independent.
+Proposition~\ref{str:prop:TS-direction} identifies the line of $\chi$.
+The Hessian
+\[
+ \nabla_g^2\ell(t,g_0)
+ =\lambda''(\alpha^\top g_0)\alpha\alpha^\top
+\]
+identifies the line of $\alpha$. After choosing signs, select a
+vector $v$ with $v^\top\alpha=0$ and
+$v^\top\chi=1$. Then
+$v^\top\nabla_g\ell(t,g)=b(t)$, including its time-constant part.
+The remaining $a(t)+\lambda(\alpha^\top g)$ is determined up to
+the familiar constant transfer between its two terms. The time-feature
+restrictions can further remove that constant transfer. These are
+sufficient conditions, not necessary conditions for all possible PJM
+parameterizations.
+
+\paragraph{Counterexample when the survival interaction is affine.}
+Take known current-value association $k(t)=(1,t)^\top$ and independent
+unit vectors $\chi,\alpha$. Let
+\[
+ \ell(t,g)=a(t)+(b_0+b_1t)\chi^\top g+d\alpha^\top g,
+ \qquad b_1d\ne0.
+\]
+For any admissible $\delta$ with $d\alpha-\delta\chi\ne0$, set
+\[
+ \widetilde b(t)=b(t)+\delta,
+ \quad \widetilde d=\|d\alpha-\delta\chi\|,
+ \quad \widetilde{\alpha}
+   =(d\alpha-\delta\chi)/\widetilde d.
+\]
+Sufficiently small such perturbations are admissible when the starting
+parameters and links lie inside their fixed bounds. The surface is
+unchanged when the survival link becomes
+$\widetilde\lambda(w)=\widetilde d w$ and the longitudinal coefficient
+$B$ changes to produce $\widetilde b$. Thus temporal information
+identifies $\chi$ and the slope $b_1$, but not the constant
+longitudinal genetic contribution or the survival index. If instead
+$\alpha=\chi$, the transformation
+$b(t)\mapsto b(t)+\delta$ and
+$\lambda(w)\mapsto\lambda(w)-\delta w$ gives an analogous ambiguity
+even for nonlinear $\lambda$, whenever a constant time mode is allowed.
+The full joint model can separate components through its longitudinal
+distribution; contrast-surface identification alone cannot be substituted
+for that argument.
+
+\subsubsection{Association operators and time patterns}
+
+For fixed $\gamma$, the available time functions are
+\[
+ \mathcal V_\gamma
+  =\operatorname{span}\{(\mathcal T_{\gamma}c_j)(t):1\le j\le p\}.
+\]
+Both $a(t)=k(t)^\top A^\top$ and $b(t)=k(t)^\top B^\top$ belong to
+this space. Thus the number of association operators does not itself
+give the temporal rank: the rank is at most the fixed trajectory
+dimension $p$. The following table takes $c(t)=(1,t)^\top$ and
+a nonzero scalar coefficient for each single-operator example.
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Association & $k(t)$ up to scale & $V_\Delta$ & Conditional log-HR pattern\\
+\midrule
+Current value & $(1,t)^\top$ & $\operatorname{span}(0,1)^\top$
+ & affine in $t$\\
+Slope & $(0,1)^\top$ & $\{0\}$ & constant in $t$\\
+Cumulative value & $(t,t^2/2)^\top$ & $\mathbb R^2$ & quadratic in $t$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Under cumulative-only association, $k(0)=0$, so
+$\ell(0,g)=\lambda(\alpha^\top g)$ as an identity for the model
+predictor. This does not require a positive instantaneous baseline
+hazard at zero. With known nonzero $\gamma$, two suitable positive-time
+differences recover $\trdiff(g)$ because $V_\Delta=\mathbb R^2$.
+For slope-only association, all temporal differences vanish. In
+particular, a treatment effect on the longitudinal intercept is
+annihilated by this operator, although the longitudinal data may
+estimate it accurately.
+
+Current-plus-slope association gives
+\[
+ k(t)=(\gamma_{\rm V},\ \gamma_{\rm D}+\gamma_{\rm V}t)^\top.
+\]
+If $\gamma_{\rm V}\ne0$, its time-function space is the same affine
+space as that of current-value association alone. It does not create a
+new class of time patterns for the conditional treatment contrast with
+this basis. It can still give a different joint model, association
+interpretation, and integrated survival distribution. Adding cumulative
+association gives
+\[
+ k(t)=(\gamma_{\rm V}+\gamma_{\rm A}t,
+       \ \gamma_{\rm D}+\gamma_{\rm V}t+\gamma_{\rm A}t^2/2)^\top.
+\]
+If $\gamma_{\rm A}\ne0$, the centered feature span is $\mathbb R^2$;
+for each fixed $\gamma$, the time-function space still has dimension
+at most two, rather than being an unrestricted space of quadratics.
+The nonredundancy condition on the Gram matrix for the columns of $\D$ in Assumption~\ref{cons:ass:association} is different from these statements about
+$V_\Delta$ and the treatment vectors. It does not ensure nonzero
+time-varying treatment heterogeneity.
+
+\subsection{Stability when directions are weakly identified}
+\label{str:sec:TS-stability}
+
+\subsubsection{A perturbation bound for a rank-one matrix}
+
+An estimated direction may come from a fitted rank-one matrix or from a singular vector of an unrestricted matrix. The proof distinguishes these settings because the residual in the second case need not have rank one.
+
+In the affine longitudinal mean, the identifiable genetic coefficient
+matrix can be written as $M=c\chi^\top$. In general \(c=(\phi^\top,\vecop(B)^\top)^\top\), with \(\vecop\) stacking columns. For binary treatment one may stack the main-effect and interaction coefficient blocks, so that
+$c=(\phi^\top,B)^\top$ and
+$\|c\|^2=\|\phi\|^2+\|B\|_F^2$. This is the signal used by the
+affine consistency corollary. It is distinct from the temporal signal
+in \eqref{str:eq:TS-temporal-strength}.
+
+\begin{proposition}[Rank-one direction stability]\label{str:prop:TS-angle}
+Let $M_0=c_0\chi_0^\top$ and
+$\widehat M=\widehat c\widehat{\chi}^\top$, with both directions
+unit length and $\|c_0\|>0$. For the unoriented angle between the
+direction lines,
+\begin{equation}\label{str:eq:TS-exact-angle}
+ \sin\angle(\widehat{\chi},\chi_0)
+ \le\min\left\{1,
+       \frac{\|\widehat M-M_0\|_{\rm op}}{\|c_0\|}\right\}.
+\end{equation}
+No condition on $\widehat c$ or singular-value gap is needed. If
+$\widehat c\ne0$, the denominator can be replaced by
+$\max(\|c_0\|,\|\widehat c\|)$.
+
+If instead $\widetilde M$ is an arbitrary matrix and
+$\widetilde{\chi}$ is a unit right singular vector associated with
+its positive leading singular value $\widetilde\sigma$, then, writing
+$\varepsilon=\|\widetilde M-M_0\|_{\rm op}$,
+\begin{equation}\label{str:eq:TS-svd-angle}
+ \sin\angle(\widetilde{\chi},\chi_0)
+ \le\frac{\varepsilon}{\widetilde\sigma}
+ \le\frac{\varepsilon}{\|c_0\|-\varepsilon}
+ \quad\hbox{if }\varepsilon<\|c_0\|.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Let $P=I-\widehat{\chi}\widehat{\chi}^\top$. Since
+$\widehat MP=0$,
+\[
+ \|c_0\|\sin\angle(\widehat{\chi},\chi_0)
+  =\|M_0P\|_{\rm op}
+  =\|(M_0-\widehat M)P\|_{\rm op}
+  \le\|M_0-\widehat M\|_{\rm op}.
+\]
+Interchanging the two rank-one matrices gives the second denominator.
+For the unrestricted matrix, choose its associated unit left singular
+vector $\widetilde u$. Project
+$\widetilde M^\top\widetilde u
+  =\widetilde\sigma\widetilde{\chi}$
+onto the orthogonal complement of $\chi_0$. The true matrix has
+range in $\operatorname{span}(\chi_0)$ after transposition, so this
+gives the first inequality in \eqref{str:eq:TS-svd-angle}. The elementary
+singular-value bound
+$\widetilde\sigma\ge\|c_0\|-\varepsilon$ gives the second.
+\end{proof}
+
+These are elementary singular-subspace perturbation arguments, related
+to the general theory of Wedin~\cite{Wedin1972}.
+The distinction between a rank-one fitted coefficient matrix and an
+unrestricted noisy matrix matters. For example, take
+\[
+ M_0=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad
+ \widetilde M=\begin{pmatrix}17/25&6/25\\6/25&8/25\end{pmatrix}.
+\]
+The perturbation norm is $2/5$, while the leading right singular vector
+is $(2,1)^\top/\sqrt5$, whose sine angle with the true direction is
+$1/\sqrt5>2/5$. Thus the true-signal denominator in
+\eqref{str:eq:TS-exact-angle} is not automatically valid for the leading
+singular vector of an unrestricted perturbation.
+
+When the signal is weak, the bound allows a large error in the direction, although the actual error can still be small. For example, with orthogonal $e_1,e_2$
+and a unit vector $c_*$,
+\[
+ M_0=\epsilon c_*e_1^\top,\qquad
+ \widehat M=\epsilon c_*e_2^\top
+\]
+have perpendicular directions but coefficient-matrix error
+$\sqrt2\epsilon$. Their predictions differ by at most
+$\sqrt2 R\epsilon$ on $\|g\|\le R$.
+
+The same projection proof applies to a rank-one temporal kernel in
+$L^2(\nu\otimes P)$. If both the estimated and true centered kernels
+are rank one, their right singular functions have sine-angle error at
+most the operator-norm kernel error divided by $\sigma_H$. For affine
+links these right singular functions are normalized centered scores,
+so this is a direction comparison in the prediction geometry induced
+by $P$, rather than an unweighted Euclidean comparison of genetic
+coefficients.
+
+\subsubsection{Bounds for treatment contrasts without direction recovery}
+
+To control the contrast directly, compare the two fitted interactions on the same genetic profiles, even when the estimated directions differ. Write \(f_0(g)=\lambda_0(\alpha_0^\top g)\) in the common coding and define \(\widehat f\) analogously. On bounded time and profile domains let the three errors be
+\[
+ e_f=\sup_g|\widehat f(g)-f_0(g)|,\quad
+ e_{\trdiff}=\sup_g\|\widehat{\trdiff}(g)-\trdiff_0(g)\|,\quad
+ e_k=\sup_t\|\widehat k(t)-k_0(t)\|.
+\]
+For $\trdiff_* =\sup_g\|\trdiff_0(g)\|$ and
+$\widehat K=\sup_t\|\widehat k(t)\|$, direct subtraction gives
+\begin{equation}\label{str:eq:TS-composite-stability}
+ \|\widehat\ell-\ell_0\|_\infty
+ \le e_f+\widehat K e_{\trdiff}+e_k\trdiff_*.
+\end{equation}
+Indeed,
+$\widehat k^\top\widehat{\trdiff}-k_0^\top \trdiff_0
+ =\widehat k^\top(\widehat{\trdiff}-\trdiff_0)
+  +(\widehat k-k_0)^\top \trdiff_0$.
+For the fixed association design,
+$e_k\le\sup_t\|\D(t)\|_{\rm op}
+          \|\widehat{\gamma}-\gamma_0\|$.
+This deterministic bound applies to the general nonparametric links.
+It never divides by an index-identification signal. If
+$\|\ell_0\|_\infty\le C$ and the right side is $\delta$, then
+\[
+ \|\exp(\widehat\ell)-\exp(\ell_0)\|_\infty
+ \le e^C(e^\delta-1).
+\]
+Thus genetic directions can be unstable while conditional treatment
+contrasts are stable, provided the relevant composite functions are
+stable. Direction instability alone is not evidence for or against
+contrast stability.
+
+In the affine case write
+$M_B=B^\top\chi^\top$ and
+$\trdiff(g)=A^\top+M_Bg$. If $\|g\|\le R$, then
+\begin{equation}\label{str:eq:TS-affine-composite}
+ e_{\trdiff}\le\|\widehat A-A_0\|_F
+           +R\|\widehat M_B-M_{B,0}\|_{\rm op}.
+\end{equation}
+The signal $\|B\|$ can be arbitrarily small without making the
+right side of \eqref{str:eq:TS-affine-composite} or
+\eqref{str:eq:TS-composite-stability} diverge. By contrast, recovery of the
+normalized direction may require division by that signal.
+
+A conventional parameterization-based bound is also valid after
+aligning the index sign and using a common score interval. If the true
+link $\tau_0$ is Lipschitz with constant $L_\tau$, then
+\[
+ \sup_{\|g\|\le R}
+ \|\widehat{\tau}(\widehat{\chi}^\top g)^\top
+                  -\tau_0(\chi_0^\top g)^\top\|
+ \le\sup_w\|\widehat{\tau}(w)-\tau_0(w)\|_F
+          +L_\tau R\|\widehat{\chi}-\chi_0\|.
+\]
+An analogous bound holds for $\lambda$. A small link derivative limits the contribution of a direction error to this bound. If two parameterizations represent the same composite function, however, the earlier bound on the composite functions can be much sharper.
+
+\subsubsection{The support determines which coefficient errors matter}
+
+Let $\Sigma_G=\operatorname{Cov}(G)$ and let $E$ be the difference of
+two affine genetic coefficient matrices. Then
+\begin{equation}\label{str:eq:TS-support-norm}
+ E_P\|E(G-E_PG)\|^2
+     =\|E\Sigma_G^{1/2}\|_F^2.
+\end{equation}
+For a fixed association function $k$ and a time measure $\nu$, put
+$K_0=E_\nu(kk^\top)$. The squared prediction error contributed by
+these coefficients to the associated treatment contrast is exactly
+\begin{equation}\label{str:eq:TS-transmitted-norm}
+ E_{\nu\otimes P}\{k(t)^\top E(G-E_PG)\}^2
+       =\|K_0^{1/2}E\Sigma_G^{1/2}\|_F^2.
+\end{equation}
+Both identities follow by expanding the quadratic form and taking its
+trace. Replacing $k$ by its centered version gives the corresponding
+norm for changing treatment heterogeneity over time.
+
+A difference between coefficient vectors affects the treatment comparison only to the extent that it changes predictions on the genetic support and the association transmits that change to the hazard.
+Errors in nearly collinear genetic directions can be large in
+Euclidean norm and small in prediction norm. Components of the
+longitudinal treatment vector in the kernel of the association do not
+affect the conditional survival contrast at all. To deduce an
+unweighted coefficient bound from \eqref{str:eq:TS-support-norm}, a positive
+lower eigenvalue of $\Sigma_G$ is necessary; for example,
+\[
+ \|E\|_F\le
+ \|E\Sigma_G^{1/2}\|_F/\sqrt{\lambda_{\min}(\Sigma_G)}.
+\]
+This denominator concerns support geometry, not just effect strength.
+
+As a simple exact example, if $G_2=G_1$ on the target support, coefficients
+on $G_1$ and coefficients on $G_2$ produce identical functions there,
+although their selected variables are disjoint. Exact collinearity is
+outside the affine-rank Assumption~\ref{cons:ass:design}; arbitrarily small
+perturbations give full-rank designs with arbitrarily close predictions.
+Such agreement supplies
+no guarantee at a profile where $G_2\ne G_1$. A prediction claim must
+always specify its support. Conversely, two component errors may cancel
+in $\ell$; stable treatment contrasts do not establish separate
+stability of their longitudinal and survival components.
+
+\subsubsection{A contrast restriction is not a restriction on the whole model}
+
+The effective genetic dimension of $\ell$ does not determine the number
+of directions needed by the full joint distribution. For example, take
+$\gamma=0$, a constant treatment link $\lambda$, and nonzero main
+effects $\phi\chi^\top g$ and
+$\eta\alpha^\top g$ with linearly independent
+$\chi,\alpha$. The treatment contrast is constant in genotype,
+but the longitudinal mean and the survival predictor still require the
+two different genetic directions on a full-dimensional support.
+Similarly, in the affine longitudinal model, stacking the main-effect
+and treatment-interaction coefficient matrices gives
+\[
+ \begin{pmatrix}\phi\chi^\top\\B^\top\chi^\top\end{pmatrix}
+ =\begin{pmatrix}\phi\\B^\top\end{pmatrix}\chi^\top.
+\]
+Its rank-one restriction concerns the complete longitudinal mean. It
+can be informative even when the associated treatment contrast is
+constant in time or has no longitudinal genetic contribution.

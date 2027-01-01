@@ -1,0 +1,35 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof*{table}{\textbf{Table \ref{tab:sim-read} (continued).} Panel B gives mean losses and classification rates over 200 training samples per setting. Parentheses give one MCSE.}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.26}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{B. Practical methods, by setting}}\\[4pt]
+Method & $D$ MAE (mo) & Regret (mo) & Wrong & Opposite & Missed & Excess & Middle\\
+\midrule
+\addlinespace[3pt]\multicolumn{8}{@{}l}{\textit{OP, reinforcing}}\\[1pt]
+Dual & $.920$\,($.018$) & $.131$\,($.008$) & $28.09$ & $4.53$ & $12.75$ & $10.81$ & $18.98$ \\
+Shared & $.970$\,($.014$) & $.150$\,($.008$) & $31.03$ & $4.77$ & $14.97$ & $11.30$ & $20.72$ \\
+$M_{\rm CV}$ & $1.271$\,($.015$) & $.347$\,($.010$) & $44.92$ & $11.79$ & $21.85$ & $11.28$ & $27.61$ \\
+$C_{\rm CV}$ & $1.274$\,($.013$) & $.342$\,($.009$) & $45.32$ & $11.00$ & $23.57$ & $10.75$ & $29.86$ \\
+$B_{\rm long}$ & $1.119$\,($.016$) & $.233$\,($.009$) & $37.64$ & $7.76$ & $18.84$ & $11.04$ & $24.84$ \\
+Always 1 & --- & $.626$ & --- & --- & --- & --- & --- \\
+\addlinespace[3pt]\multicolumn{8}{@{}l}{\textit{OC, partial cancellation}}\\[1pt]
+Dual & $.965$\,($.021$) & $.214$\,($.008$) & $49.16$ & $9.41$ & $16.89$ & $22.86$ & $29.57$ \\
+Shared & $.994$\,($.012$) & $.368$\,($.007$) & $63.01$ & $12.84$ & $31.20$ & $18.96$ & $47.79$ \\
+$M_{\rm CV}$ & $1.069$\,($.014$) & $.284$\,($.006$) & $56.31$ & $12.95$ & $20.03$ & $23.33$ & $32.25$ \\
+$C_{\rm CV}$ & $1.025$\,($.015$) & $.272$\,($.006$) & $55.11$ & $11.18$ & $22.02$ & $21.90$ & $35.67$ \\
+$B_{\rm long}$ & $1.016$\,($.015$) & $.298$\,($.006$) & $57.57$ & $12.33$ & $23.40$ & $21.84$ & $37.10$ \\
+Always 1 & --- & $.291$ & --- & --- & --- & --- & --- \\
+\addlinespace[3pt]\multicolumn{8}{@{}l}{\textit{ON, constant log hazard ratio}}\\[1pt]
+Dual & $.603$\,($.019$) & $.126$\,($.008$) & $50.18$ & $5.88$ & $25.99$ & $18.32$ & $41.51$ \\
+Shared & $.564$\,($.019$) & $.125$\,($.009$) & $50.47$ & $5.06$ & $27.14$ & $18.27$ & $42.71$ \\
+$M_{\rm CV}$ & $.979$\,($.018$) & $.178$\,($.006$) & $57.37$ & $13.67$ & $19.76$ & $23.95$ & $29.65$ \\
+$C_{\rm CV}$ & $.969$\,($.016$) & $.176$\,($.006$) & $56.21$ & $13.44$ & $19.72$ & $23.04$ & $30.52$ \\
+$B_{\rm long}$ & $.875$\,($.022$) & $.165$\,($.007$) & $56.34$ & $11.33$ & $21.86$ & $23.15$ & $32.55$ \\
+Always 1 & --- & $.000$ & --- & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize The last five columns are percentages of all profiles. Wrong is the sum of direct reversals (Opposite), true benefit classified as undecided (Missed) and true middle classified to either side (Excess), up to rounding. Middle counts all predicted undecided profiles. Regret uses zero as the threshold. Classification uses \(\pm.5\) month. Always 1 gives a fixed regret on this panel and supplies no estimated difference or three-class label.\par}
+\end{minipage}
+\end{center}

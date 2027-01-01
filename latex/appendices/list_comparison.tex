@@ -1,0 +1,35 @@
+\subsection{An error comparison for two selected lists}\label{app:list}
+
+Fix the original profiles, times, scales, margins and weights \(p_j\ge0\), \(\sum_j p_j=1\), in advance. Index the comparisons by \(j\) and write \(c_j(u)=\ind\{u>\delta_j\}-\ind\{u<-\delta_j\}\). Let \(d_j^{\rm S},d_j^{\rm D}\in\{-1,0,1\}\) be complete point labels for the shared and dual fits, respectively. Both lists must cover the stated domain. Coding an unsupported profile, missing record or failed fit as 0 would put it in the middle group. Dropping it changes the denominator.
+
+For one common truth vector \(\boldsymbol D\), define
+\begin{align}
+ g_j(c)&=\ind\{d_j^{\rm S}\ne c\}-\ind\{d_j^{\rm D}\ne c\},\notag\\
+ G(\boldsymbol D)&=\sum_jp_j g_j\{c_j(D_j)\}.\label{eq:list-gain}
+\end{align}
+Positive values favor the dual list. Agreements contribute zero. With three labels the two lists can disagree and both be wrong.
+
+\begin{proposition}[Projection of a common band]\label{prop:list-band}
+Suppose a prespecified reference procedure provides a simultaneous box \(B=\prod_j[L_j,U_j]\) for the fixed target vector with asymptotic coverage at least \(1-\varepsilon\). Put \(C_j(B)=\{c_j(u):u\in[L_j,U_j]\}\) and
+\begin{equation}\label{eq:list-projection}
+ L(B)=\sum_j p_j\min_{c\in C_j(B)}g_j(c),\qquad
+ U(B)=\sum_j p_j\max_{c\in C_j(B)}g_j(c).
+\end{equation}
+Then \([L(B),U(B)]\) covers \eqref{eq:list-gain} with at least the same asymptotic probability for any selection of the two lists, including selection on the inference sample.
+\end{proposition}
+
+\begin{proof}
+On \(\boldsymbol D\in B\), every true label is in its respective \(C_j(B)\). Each summand therefore lies between its extrema simultaneously for all list pairs. Over the unrestricted box we can attain either endpoint by choosing an extremizing label and corresponding coordinate separately for each \(j\). Restrictions linking coordinates can make the interval conservative. The coverage event requires no conditioning on the fitted lists.
+\end{proof}
+
+For strict margins the set contains \(+1\) if \(U_j>\delta_j\), \(-1\) if \(L_j<-\delta_j\), and 0 if the closed intervals \([L_j,U_j]\) and \([-\delta_j,\delta_j]\) intersect. Only a singleton set confirms a directional label. Coverage is unconditional and need not hold given the selected model, successful optimization or a nonempty finding. The bounds apply to the realized lists. They give no inference on mean error after retraining. As in simultaneous approaches to post-selection inference \cite{Berk2013}, one event covers all choices, here through the fixed effect vector common to both lists.
+
+\paragraph{More than one reference.}
+Suppose at least one fixed member of a prespecified finite collection of reference procedures covers the entire common vector at the stated level. Retain every box \(B_k\). The union contains the valid box, so
+\[
+ \big[\min_k L(B_k),\ \max_k U(B_k)\big]
+\]
+has the same lower coverage guarantee. The sums in \eqref{eq:list-projection} are taken within each reference before forming the envelope. No independence is needed. Confirmation requires the same singleton label under every reference. A failed reference contributes the unrestricted box. A different correct model for each coordinate does not meet the premise. A related union argument has been used with uncertain instrument validity \cite{Kang2022}.
+
+\paragraph{A possible reference in the joint model.}
+With common prespecified features, transformations, knots and time basis, setting either association coefficient to zero in the value--slope model gives the corresponding single association. Nesting alone does not ensure identification, nonsingular information or adequate control of estimation error. Use of Corollary~\ref{cor:fixed-targets} requires all conditions J1--J7 in Appendix~\ref{app:fixed} and the additional conditions for the contrasts, including propagation of baseline uncertainty. Refitting after screening on the same data supplies no such guarantee. If the candidate specifications target different latent contrasts, or only working bands are available, the calculation is a sensitivity analysis.

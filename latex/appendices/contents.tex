@@ -1,0 +1,26 @@
+\begin{center}
+{\color{ink}\LARGE\bfseries Supplementary Material\par}
+\medskip
+{\large A Personalized Joint Model with Two Genetic Indices\\
+for Tumor Response and Survival\par}
+\end{center}
+\vspace{8pt}
+\newcommand{\suppitem}[3]{\noindent\hyperref[#1]{\textbf{\ref*{#1}}\hspace{1.3em}\textbf{#2}\hfill\textbf{\pageref*{#1}}}\par
+\nopagebreak\noindent\hspace{2.15em}\parbox[t]{.92\linewidth}{\small #3}\par\vskip 4pt}
+{\color{linkink}\hrule height .45pt}
+\bigskip
+\suppitem{app:estimation}{Detailed model and estimation calculations}{Complete likelihood, posterior moments, conditional updates, model comparison and preprocessing of the genetic features.}
+\suppitem{app:projection}{Projection optimization and GEM monotonicity}{The constrained proximal step, including the case where thresholding sets every coordinate to zero, descent, backtracking and stationarity of the inner problem.}
+\suppitem{app:information}{Observed information and fixed-score inference}{Information blocks, tangent coordinates and uncertainty in a fitted curve at a fixed score.}
+\suppitem{app:consistency}{Joint strong consistency}{Identification, approximation, control of the baseline hazard and convergence of the growing-sieve estimator.}
+\suppitem{app:structure}{Structure of the treatment contrast}{When the two indices can be reduced to one and when a single score cannot reproduce a subgroup boundary.}
+\suppitem{app:survival-targets}{Survival, restricted means and decision bounds}{Enrollment as time origin, absolute and relative contrasts, and the time weights linking log hazard ratios to restricted means.}
+\suppitem{app:profile-inference}{Original-profile inference and finite-domain subgroups}{Uncertainty at patient profiles, simultaneous inner sets, the contribution of historical readings and comparisons of fitted lists.}
+\suppitem{app:search}{Directional search within a fixed specification}{A discrete posterior identity and an eight-subject example in which a conditional maximizer misses a better observed fit.}
+\suppitem{app:compass}{Additional analyses of COMPASS}{DNA loadings, clinical adjustment, individual margins, repeated selection and the effect of numerical search on classifications.}
+\suppitem{app:fixed}{Inference with a prespecified spline basis}{Conditions and derivations for inference with fixed supports and basis functions.}
+\suppitem{app:simdesign}{Simulation methods and additional results}{Intervals, \hyperref[sim:screen]{screening}, \hyperref[sim:nested]{sample size}, \hyperref[sim:js]{training scans}, \hyperref[sim:regret]{decisions}, \hyperref[sim:starts]{starting paths}, \hyperref[sim:active]{search}, \hyperref[sim:active-trials]{trial gains}, \hyperref[sim:coding]{feature coding}, \hyperref[sim:tuned]{GIC} and \hyperref[sim:single]{a single survival marker}.}
+\medskip
+{\color{linkink}\hrule height .45pt}
+\smallskip
+{\centering\small\sffamily\color{linkink}\hyperlink{abstract.1}{Main article}\navsep\navitem{sec:estimation}{Estimation}\navsep\navitem{sec:simulation}{Simulation}\navsep\navitem{sec:compass}{COMPASS}\navsep\navitem{sec:discussion}{Discussion}\navsep\navitem{sec:references}{References}\par}

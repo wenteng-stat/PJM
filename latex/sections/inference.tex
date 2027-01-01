@@ -1,0 +1,323 @@
+\section{Treatment Effect Estimation and Subgroup Identification}\label{sec:inference}
+
+For a new patient we evaluate both fitted scores at the baseline profile \(z=(g,y)\). The relative comparison is the total conditional log hazard ratio of FFX to GA,
+\[
+ \widehat\ell(t,g)=\widehat\lambda\{\widehat W_2(g)\}
+       +\widehat k(t)^\top\widehat\tau\{\widehat W_1(g)\}^\top .
+\]
+We report this curve and its components before reversing the sign for membership. For the absolute comparison we predict survival in each arm using \eqref{eq:main-prediction-jumps} and take the difference in restricted means by \eqref{eq:main-rmst-sum}. Both arm predictions use the fitted baseline distribution of deviations. The new patient's follow-up enters neither calculation.
+
+Consider two ways of reporting a treatment comparison. In a plot of a fitted interaction we may ask how precisely we have estimated the curve at a specified score. For a patient with a given genetic profile, we want to know how precisely we have estimated the comparison at that patient's location on the two curves. In repeated samples the patient's coded features stay fixed, but the estimated directions, and hence the two scores, can change. For the difference in restricted means, we also need the covariance induced by estimating a common baseline hazard and a common distribution of latent deviations.
+
+\subsection{Working information and covariance}\label{sec:main-information}
+
+We calculate the working covariance at the refit without directional penalties, treating the fitted specification as fixed. To respect unit length, we measure changes in each direction in its tangent space. Within the two supports of sizes \(s_\chi\) and \(s_\alpha\), take orthonormal tangent bases \(U_\chi,U_\alpha\) orthogonal to the corresponding fitted unit direction. Embed their rows by zeros outside the support. Thus \(U_\chi\) has size \(d_{G1}\times(s_\chi-1)\) and \(U_\alpha\) has size \(d_{G2}\times(s_\alpha-1)\). For local coordinates \(r_\chi\in\R^{s_\chi-1}\) and \(r_\alpha\in\R^{s_\alpha-1}\), normalization gives
+\begin{equation}
+ \chi(r_\chi)=\frac{\widehat\chi+U_\chi r_\chi}{\sqrt{1+\norm{r_\chi}_2^2}},
+ \qquad
+ \alpha(r_\alpha)=\frac{\widehat\alpha+U_\alpha r_\alpha}{\sqrt{1+\norm{r_\alpha}_2^2}}.
+ \label{eq:main-tangent-charts}
+\end{equation}
+A one-column support has no tangent coordinates. For instance, at the fitted origin the gradient and Hessian of the longitudinal score are \(U_\chi^\top G_1(g)\) and \(-W_1(g)I\), respectively. The survival score has the corresponding expressions. The second derivatives account for sphere curvature even in the affine longitudinal model.
+
+We parameterize the model using log jumps \(\zeta_l=\log a_l\), log measurement variance \(d_\sigma=\log\sigma^2\), and distinct raw entries of \(\Sigma\). We order the free coordinates as
+\begin{equation}
+ \vartheta=\bigl(\mu^\top,C^\top,\phi^\top,\vecop(\rho)^\top,
+      \vech(\Sigma)^\top,d_\sigma,\eta,\beta^\top,\gamma^\top,
+      \xi^\top,\zeta^\top,r_\chi^\top,r_\alpha^\top\bigr)^\top .
+ \label{eq:main-coordinates}
+\end{equation}
+The operator \(\vecop\) stacks columns, and \(\vech\) collects the unique covariance entries in the chosen order (upper triangle by column for the affine implementation). The vector \(\zeta=(\zeta_1,\ldots,\zeta_J)^\top\) follows event-time order. In the spline parameterization, \(C\) uses the order in Section~\ref{sec:estimation}. The separate intercept and slope blocks in the affine implementation require the matching permutation of gradients and covariance entries (Table~\ref{sub:tab:inf-coordinates}). Each off-diagonal covariance coordinate changes both symmetric entries. Structured covariance models use their own free coordinates.
+
+Let \(\ell_{c,i}=\log(f_i^Lf_i^Bf_i^S)\),
+\(S_i^c=\nabla_\vartheta\ell_{c,i}\), and
+\(I_i^c=-\nabla_\vartheta^2\ell_{c,i}\), holding \(b_i\) fixed. Write \(\E_i\) and \(\Cov_i\) for moments under the fitted posterior of \(b_i\). The observed score is \(S_{o,i}=\E_i S_i^c\). With \(P\) the curvature of the spline penalties, Louis' identity \cite{Louis1982} gives the observed information and hence the working covariance
+
+\begin{align}
+ I_o&=\sum_i\left[\E_i I_i^c
+                    -\{\E_i(S_i^c S_i^{c\top})-(\E_i S_i^c)(\E_i S_i^c)^\top\}\right],
+ \notag\\
+ V_{\work}&=(I_o+P)^{-1}.
+ \label{eq:working}
+\end{align}
+Here \(P\) contains \(P_\tau,P_\lambda\) in the corresponding blocks and zeros elsewhere. Although the two regressions enter separate factors of the complete likelihood, the posterior covariance can give nonzero cross information between their coefficients. Appendix~\ref{app:information} gives the derivatives for evaluating \eqref{eq:working} by posterior quadrature.
+
+Each new death time adds a row and a column to the information matrix. Can we still use its inverse to estimate the uncertainty in a regression coefficient or a treatment difference? Let \(\vartheta_f\) contain all coordinates in \eqref{eq:main-coordinates} except \(\zeta\), including both direction tangents. For the limit we center the charts at the true directions and align the fitted tangent bases as in Appendix~\ref{app:fixed}. Write \(I_{\rm eff}\) for the per-patient covariance of the finite score after projecting out the baseline hazard scores.
+
+\begin{theorem}[Information with an estimated baseline]\label{thm:fixed}
+Suppose the patients are i.i.d., treatment is binary, death times are continuous and the correctly specified model has an affine longitudinal interaction and a fixed-dimensional cubic survival spline. Prespecify the preprocessing, supports, association, bases and knots. Assume the design, identification, visit, censoring and regularity conditions \ref{fix:design}--\ref{fix:fit} in Appendix~\ref{app:fixed}. Use exact integration and a global maximizer without directional penalties, with deterministic \(s_n=\kappa_{\lambda,n}=o(\sqrt n)\).
+
+Then \(\sqrt n(\widehat\vartheta_f-\vartheta_{f0},\widehat H-H_0)\) converges jointly in the finite coordinates and the supremum norm on \([0,L]\) to a centered Gaussian limit with continuous baseline paths. With probability tending to one, \(A_n=I_o+P\) is positive definite. In particular,
+\begin{equation}
+ \sqrt n(\widehat\vartheta_f-\vartheta_{f0})\ \Rightarrow\
+ N(0,I_{\rm eff}^{-1}),\qquad
+ n[A_n^{-1}]_{ff}\ \pto\ I_{\rm eff}^{-1}.
+ \label{eq:finite-limit}
+\end{equation}
+\end{theorem}
+
+We first invert the full matrix and then take the block corresponding to the finite parameters. Inverting the finite block alone would treat the baseline hazard as known. Since \(A_n\) uses the total log likelihood, the square root of a diagonal entry of its inverse is already a standard error. Appendix~\ref{app:fixed} proves the theorem and gives the drift for larger smoothing weights.
+
+For event times recorded in days, the continuous-time result leaves rounding and the order of same-day events, visits and censoring unresolved. In such an analysis \eqref{eq:working} is a working covariance. GEM stopping, fixed-order quadrature, estimated preprocessing, pilot knots and data-dependent model selection also require separate justification.
+
+\subsection{Function values and fixed-score contrasts}\label{sec:scores-fixed}
+
+Write \(V_{AB}\) for the block of \(V_{\work}\) with rows in block \(A\) and columns in block \(B\). Evaluating an interaction at a fixed score is a linear operation on its coefficients. In terms of the \(u\)th coordinate vector \(e_u^{(q)}\) of \(\R^q\) and its analogue \(e_v^{(p)}\), the selection vectors are
+\[
+ s_{\tau,uv}(w)=e_v^{(p)}\otimes e_u^{(q)}\otimes B_\tau(w),\qquad
+ s_{\lambda,u}(w)=e_u^{(q)}\otimes B_\lambda(w).
+\]
+The working variances of \(\widehat\tau_{uv}(w)\) and \(\widehat\lambda_u(w)\) are \(s_{\tau,uv}^\top V_{CC}s_{\tau,uv}\) and \(s_{\lambda,u}^\top V_{\xi\xi}s_{\lambda,u}\), respectively. To obtain the covariance for a prespecified treatment contrast \(x\) (an arm minus the reference, or a difference of two arm vectors), set
+\[
+ \mathbb H(x,w_1)=I_p\otimes\{x\otimes B_\tau(w_1)\}^\top,\qquad
+ h_\lambda(x,w_2)=x\otimes B_\lambda(w_2).
+\]
+For a second comparison \((x',w_1',w_2')\) use \(\mathbb H'\) and \(h_\lambda'\), with the prime here indexing that evaluation. Since \(\tau(w_1)^\top x=\mathbb H C\) and \(\lambda(w_2)^\top x=h_\lambda^\top\xi\), the covariance formulas are
+\begin{align}
+ \Cov_{\work}(\widehat\tau(w_1)^\top x,\widehat\tau(w_1')^\top x')
+      &=\mathbb H V_{CC}\mathbb H'^\top,\notag\\
+ \Cov_{\work}(\widehat\lambda(w_2)^\top x,\widehat\lambda(w_2')^\top x')
+      &=h_\lambda^\top V_{\xi\xi}h_\lambda',\notag\\
+ \Cov_{\work}(\widehat\tau(w_1)^\top x,\widehat\lambda(w_2')^\top x')
+      &=\mathbb H V_{C\xi}h_\lambda'.
+ \label{eq:main-function-cov}
+\end{align}
+Setting the two evaluations equal in the first two expressions gives the corresponding variances. The last expression gives the covariance between the two interactions. An affine longitudinal fit uses \(B_\tau(w_1)=(1,w_1)^\top\) with its matching coefficient order.
+
+At fixed scores the conditional log hazard ratio is
+\[
+ \ell_E(x,w_1,w_2,t)=\lambda(w_2)^\top x
+                                +k(t)^\top\tau(w_1)^\top x .
+\]
+Only the blocks \(E=(C,\gamma,\xi)\) enter this function directly. In that order its gradient is
+\begin{equation}
+ a_E=\begin{pmatrix}
+       \mathbb H(x,w_1)^\top k(t)\\
+       \D(t)^\top\tau(w_1)^\top x\\
+       h_\lambda(x,w_2)
+      \end{pmatrix}.
+ \label{eq:main-fixed-score-gradient}
+\end{equation}
+The middle block gives the treatment difference in each feature of the trajectory that enters the hazard. For example, the working first-order cross-covariance between the longitudinal contribution \(k(t)^\top\tau(w_1)^\top x\) and the static contribution \(\lambda(w_2)^\top x\) is
+\[
+ k(t)^\top\mathbb H V_{C\xi}h_\lambda
+       + \{\D(t)^\top\tau(w_1)^\top x\}^\top V_{\gamma\xi}h_\lambda,
+\]
+evaluated at the fit. The working variance of \(\widehat\ell_E\) is \(\widehat a_E^\top V_{EE}\widehat a_E\), where \(V_{EE}\) includes the cross-block covariances of the three coefficient groups. For a nominal error probability \(0<\varepsilon<1\), let \(s_E\) be the square root of this variance. The working pointwise interval for \(\exp(\ell_E)\) is
+\[
+ \left[\exp\{\widehat\ell_E-z_{1-\varepsilon/2}s_E\},
+       \exp\{\widehat\ell_E+z_{1-\varepsilon/2}s_E\}\right].
+\]
+For each interaction value the corresponding normal interval is the fitted value plus or minus \(z_{1-\varepsilon/2}\) times the standard error from \eqref{eq:main-function-cov}. Here \(z_{1-\varepsilon/2}\) is the standard-normal quantile.
+
+\subsection{Inference at a patient profile}\label{sec:raw-fixed}
+
+Now fix the patient's covariates \(z=(g,y)\) and evaluate the two scores using the fitted directions. The conditional log hazard ratio is
+\[
+ \ell_z(t;x)=\ell_E\{x,W_1(g),W_2(g),t\}.
+\]
+As in \eqref{eq:loghr}, each arm uses its own mean trajectory with the same individual deviation \(v\). Holding the same \(b\) in both arms would remove the longitudinal contribution. Neither comparison generally gives a marginal hazard ratio. With \(w_r=W_r(g)\), the chain rule adds two blocks to \eqref{eq:main-fixed-score-gradient}.
+\begin{equation}\label{eq:main-profile-direction-gradients}
+\begin{aligned}
+ \nabla_{r_\chi}\ell_z(t;x)
+  &=\{k(t)^\top\tau'(w_1)^\top x\}U_\chi^\top G_1(g),\\
+ \nabla_{r_\alpha}\ell_z(t;x)
+  &=\{\lambda'(w_2)^\top x\}U_\alpha^\top G_2(g).
+\end{aligned}
+\end{equation}
+All other gradient entries are zero. For a scalar target \(D(z;\vartheta)\) with full gradient \(a(z)\) at the fit, its working variance and pointwise interval are
+\begin{equation}
+ s^2(z)=a(z)^\top V_{\work}a(z),\qquad
+ \widehat D(z)\ \pm\ z_{1-\varepsilon/2}s(z).
+ \label{eq:main-delta}
+\end{equation}
+The quadratic form includes covariance between the direction and coefficient derivatives. For a hazard ratio, exponentiate the pointwise limits for the log ratio.
+
+\paragraph{Absolute survival differences.}
+For binary arms \(x=0,1\), a perturbation of a fitted direction changes both the main effect and the treatment interaction. These terms enter each arm's survival probability before the arm difference is taken. We first differentiate at a common draw of \(v\) and then account separately for changes in its covariance. Let dots denote differentials in the free coordinates and write \(W_1,W_2\) for the scores of the fixed profile. Their differentials are \(\dot W_1=G_1(g)^\top U_\chi\dot r_\chi\) and \(\dot W_2=G_2(g)^\top U_\alpha\dot r_\alpha\). The two predictors and the time loading vary as
+\begin{align}
+ \dot u_x&=\dot\mu+\mathbb H(x,W_1)\dot C+W_1\dot\phi+\dot\rho^\top y
+                +\{x\tau'(W_1)^\top+\phi\}\dot W_1,\notag\\
+ \dot d_x&=h_\lambda(x,W_2)^\top\dot\xi+W_2\dot\eta+y^\top\dot\beta
+                +\{x\lambda'(W_2)+\eta\}\dot W_2,\notag\\
+ \dot k_l&=\D(t_l^e)\dot\gamma,\qquad k_l=k(t_l^e).
+ \label{eq:main-profile-predictor-diff}
+\end{align}
+Using \(q_{xl}(v)=\zeta_l+d_x+k_l^\top(u_x+v)\), the cumulative hazard in \eqref{eq:main-prediction-jumps} is \(C_x(t,v)=\sum_{l:t_l^e\le t} e^{q_{xl}(v)}\). For perturbations holding \(\Sigma\) fixed,
+\begin{align}
+ \dot q_{xl}(v)&=\dot\zeta_l+\dot d_x+\dot k_l^\top(u_x+v)+k_l^\top\dot u_x,\notag\\
+ \left.\dot S_x(t)\right|_{\Sigma}
+ &=-\E\left[e^{-C_x(t,v)}
+             \sum_{l:t_l^e\le t}e^{q_{xl}(v)}\dot q_{xl}(v)\right].
+ \label{eq:main-surv-diff}
+\end{align}
+The expectation is over the prior \(N_p(0,\Sigma)\). In particular, \(\dot\zeta_l\) enters for each baseline jump through the same sum that defines the arm-specific cumulative hazard.
+
+A perturbation of \(\Sigma\) changes the distribution over which we average. We can compute its effect in the original covariance coordinates. The vector \(m_x^*\) and matrix \(N_x^*\) below are the gradient and Hessian of \(C_x(t,v)\) with respect to \(v\).
+
+\begin{proposition}[Gaussian covariance derivative]\label{prop:main-gaussian-diff}
+For a positive-definite \(\Sigma\), a finite jump grid, and a symmetric perturbation \(\dot\Sigma\), hold all other coordinates fixed. Put
+\[
+ m_x^*(t,v)=\sum_{l:t_l^e\le t}e^{q_{xl}(v)}k_l,\qquad
+ N_x^*(t,v)=\sum_{l:t_l^e\le t}e^{q_{xl}(v)}k_l k_l^\top .
+\]
+Then
+\begin{equation}
+ \dot S_x(t)[\dot\Sigma]=\tfrac12\E\left[e^{-C_x(t,v)}
+  \{m_x^*(t,v)^\top\dot\Sigma m_x^*(t,v)
+                       -\tr(\dot\Sigma N_x^*(t,v))\}\right].
+ \label{eq:main-covariance-diff}
+\end{equation}
+\end{proposition}
+
+The derivative with respect to the Gaussian covariance is half the expected contraction of \(\dot\Sigma\) with the Hessian in \(v\) of \(e^{-C_x(t,v)}\) \cite{Voigtlaender2021}. Here that Hessian is \(e^{-C_x}(m_x^*m_x^{*\top}-N_x^*)\). Combining \eqref{eq:main-surv-diff} and \eqref{eq:main-covariance-diff}, the contrast differentials are
+\[
+ \dot\Delta_S(t)=\dot S_1(t)-\dot S_0(t),\qquad
+ \dot D_R(T)=\sum_{j=0}^r(s_{j+1}-s_j)\dot\Delta_S(s_j),
+\]
+with the partition in \eqref{eq:main-rmst-sum}. We subtract the full gradient rows before forming \eqref{eq:main-delta}. This retains the covariance between arms, including that due to the common baseline. If an additive perturbation \(dF\) of the baseline contributes \(\int g_H\,dF\) to the differential, the fitted derivative with respect to \(\zeta_j\) is \(\widehat a_j\widehat g_H(t_j^e)\). The contrast has zero partial derivative with respect to the measurement variance, but we retain this variance in the information matrix before inversion. Appendix~\ref{app:profile-inference} gives the affine coordinate map and the componentwise derivatives.
+
+\subsection{Subgroup identification by individual thresholds}\label{sec:main-subgroups}
+
+At a baseline profile \(z\), first choose the contrast, the reporting time or horizon and a nonnegative margin in the units of that contrast. For a generic benefit contrast \(D\), define
+\begin{equation}\label{eq:three-state}
+ c_\delta\{D(z)\}=\ind\{D(z)>\delta\}-\ind\{D(z)<-\delta\}.
+\end{equation}
+The point classification replaces \(D\) by \(\widehat D\). The labels \(+1,-1,0\) denote FFX, GA and the closed middle region, respectively. Equality belongs to the middle, including a tie at zero margin. Either or both directional groups can be empty. An individual comparison conditions on this patient's recorded features. The two lifetimes of one patient under alternative plans cannot both be observed.
+
+For \(D=D_\ell(t\mid z)\) the strict cutoffs correspond to a conditional hazard ratio below \(e^{-\delta_\ell}\) for FFX or above \(e^{\delta_\ell}\) for GA. For \(D=D_R(T\mid z)\) the cutoffs are \(+\delta_R\) and \(-\delta_R\) months. A zero margin asks about direction on each scale. We use the 12-month window of the original analysis. The margin of 0.5 months is exploratory and has no established clinical justification in this setting. The classifications are reported separately even when they disagree. Proposition~\ref{prop:boundary} concerns the ability of a score to reproduce these memberships for a specified truth.
+
+For an absolute contrast, a genetic-only comparison \(D_G(g)=\int D(g,y)\,Q^*(dy)\) standardizes over a fixed clinical distribution. Averaging against \(Q(dy\mid g)\) instead uses the clinical mix associated with each genetic profile. Either requires support for all predictions being averaged and changes the target from a comparison at fixed \(y\).
+
+\paragraph{From a subgroup to a decision.}
+For \(Z\sim Q\) a mean \(\int_B D\,dQ/Q(B)\) summarizes a group \(B\) of positive mass once membership is defined. Choosing a treatment for every patient requires a utility in addition to the two subgroup definitions.
+
+When \(D(z)=D_R(T\mid z)\) and \(c\) is a cost or offset in the same units, a rule \(d(z)\in\{0,1\}\) has model-based value
+\begin{equation}
+ V_c(d)=\E_Q[R_0(T\mid Z)+d(Z)\{D(Z)-c\}].
+ \label{eq:main-rule-value}
+\end{equation}
+The best rule for this utility without other constraints is \(d^*(z)=\ind\{D(z)>c\}\). The offset can coincide with the minimum benefit \(\delta\) when the scientific interpretation warrants it. The value is a functional of the arm-specific survival curves in Section~\ref{sec:main-survival-targets}. Replacing those curves with their fitted counterparts gives an estimated value.
+
+\paragraph{Evidence for membership.}
+Two patients assigned to the same subgroup may have quite different evidence for membership. For each patient we use \eqref{eq:main-delta} for a pointwise working interval \([L(z),U(z)]\). Its position relative to the two thresholds gives four possible conclusions.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Interpretation & Condition\\
+\midrule
+Evidence favoring FFX & \(L(z)>\delta\)\\
+Evidence favoring GA & \(U(z)<-\delta\)\\
+Evidence within the margin & \(L(z)\ge-\delta,\ U(z)\le\delta\)\\
+Unresolved & All other cases\\
+\bottomrule
+\end{tabular}
+\end{center}
+An estimate in the middle can have an interval extending beyond both thresholds. In this case the evidence is unresolved. Failure to establish benefit for one regimen does not establish benefit for the other. A missing assessment gives no classification. At \(\delta=0\) only \([0,0]\) lies entirely within the margin.
+
+\paragraph{Simultaneous comparisons.}
+Two patients' predicted gains depend on the same fitted parameters. For a prespecified family \(\boldsymbol D=(D_1,\ldots,D_M)^\top\), stack the fitted full gradient rows into \(A_D\) and set
+\begin{equation}
+ C_D=A_D V_{\work} A_D^\top,\qquad s_j=\sqrt{(C_D)_{jj}}.
+ \label{eq:main-joint-profile-cov}
+\end{equation}
+Factor \(C_D=B_D B_D^\top\) on its nonzero eigenspace. Generate \(E=B_D Z^*\) with \(Z^*\) standard normal of dimension \(\rank(C_D)\). Let \(c_{1-\varepsilon}\) be the \(1-\varepsilon\) quantile of \(\max_j|E_j|/s_j\) for targets with positive standard errors \cite{Schnell2020,Schnell2021}.
+
+\begin{corollary}[Joint inference for prespecified comparisons]\label{cor:fixed-targets}
+Under Theorem~\ref{thm:fixed}, fix a finite family of interaction values, conditional log hazard ratios, survival differences and RMST differences as in Sections~\ref{sec:scores-fixed} and~\ref{sec:raw-fixed}. Specify the numerical scores or original profiles and all times and horizons in advance, with follow-up times in \([0,L]\). For the limiting covariance \(\Gamma_D\) in \eqref{eq:target-limit},
+\[
+ \sqrt n(\widehat{\boldsymbol D}-\boldsymbol D)\ \Rightarrow\
+   N_M(0,\Gamma_D),\qquad n C_D\ \pto\ \Gamma_D .
+\]
+If every diagonal entry of \(\Gamma_D\) is positive, the intervals \(\widehat D_j\pm c_{1-\varepsilon}s_j\) have simultaneous coverage tending to \(1-\varepsilon\), even when the limiting correlation matrix is singular.
+\end{corollary}
+
+For example, with a linear trajectory and a slope association alone, the conditional log hazard ratio for a patient is the same at every time. Repeating that comparison adds no uncertainty. A target with a vanishing first derivative requires separate assessment. Appendix~\ref{fix:target} gives the proof and the condition on the simulated quantile.
+
+For separate reports calibrate within each prespecified family of profiles and times or horizons. To make a joint statement stack both scales before taking the maximum, or allocate the error budget in advance with the two levels summing to at most \(\varepsilon\). One two-sided band permits either direction and all thresholds on its indexed contrasts. Searching beyond those profiles, times or models is a different analysis. For a positive margin, the whole interval must lie within the closed middle region to support a small difference. An interval that crosses a threshold without resolving a direction leaves membership uncertain. We record missing baseline data, lack of support and computational failures separately.
+
+\subsection{Simultaneous bounds on membership and prevalence}
+
+For each profile let \([L_j,U_j]\) denote the interval used in a joint report. A lower limit above a threshold supports inclusion in the benefit group, while an upper limit above that threshold leaves inclusion possible. The same joint coverage event gives bounds on the size of the group and its average predicted benefit.
+
+For \(d\ge0\), let \(A_1(d)=\{j:D_j>d\}\) and \(A_0(d)=\{j:D_j<-d\}\). The corresponding inner and outer sets are
+\begin{align*}
+ I_1(d)&=\{j:L_j>d\},  &O_1(d)&=\{j:U_j>d\},\\
+ I_0(d)&=\{j:U_j<-d\}, &O_0(d)&=\{j:L_j<-d\}.
+\end{align*}
+For finite-domain weights \(w_j\ge0\) with \(\sum_j w_j=1\), define \(p(d)=\sum_jw_j\ind\{D_j>d\}\).
+
+\begin{proposition}[Subgroup inclusion and prevalence]\label{prop:main-subgroup-inclusion}
+If the intervals satisfy \(\Pr\{L_j\le D_j\le U_j\text{ for all }j\}\ge1-\varepsilon\), then with probability at least \(1-\varepsilon\),
+\[
+ I_x(d)\subseteq A_x(d)\subseteq O_x(d)
+ \quad\text{for both arms and all }d\ge0 .
+\]
+On the same event, simultaneously for all real \(d\),
+\begin{equation}
+ \sum_jw_j\ind\{L_j>d\}\le p(d)\le\sum_jw_j\ind\{U_j>d\}.
+ \label{eq:prevalence}
+\end{equation}
+For any set \(B\) of positive total weight, including one chosen using the intervals, the same event yields
+\[
+ \frac{\sum_{j\in B}w_j L_j}{\sum_{j\in B}w_j}
+ \le \frac{\sum_{j\in B}w_j D_j}{\sum_{j\in B}w_j}
+ \le \frac{\sum_{j\in B}w_j U_j}{\sum_{j\in B}w_j}.
+\]
+\end{proposition}
+
+On the joint coverage event, \(L_j\le D_j\le U_j\) orders the indicators and their weighted sums for every threshold. Under Corollary~\ref{cor:fixed-targets} the probability of all these bounds holding together has lower limit at least \(1-\varepsilon\). The simultaneous event covers the whole prevalence curve on this fixed domain as well as descriptive means in sets selected using the intervals. It does not validate a specification chosen on the evaluation cohort. Equal weights describe the finite list. Population prevalence requires a link between that list and the target population.
+
+\subsection{Subgroup consistency and model-based regret}
+
+A treatment decision can be nearly optimal even when subgroup membership is unstable. A patient near the decision threshold may switch groups after a small change in estimated benefit, yet the two choices have nearly the same model-based value.
+
+Fix \(T\le L\), take \(D(z)=D_R(T\mid z)\), and let the target population law \(Q\) be supported on the profiles under study. For threshold \(c\), set \(A=\{D>c\}\), \(\widehat A=\{\widehat D>c\}\), \(\widehat d=\ind\{\widehat D>c\}\), and \(\epsilon=\norm{\widehat D-D}_\infty\). Evaluate the fitted rule under \(Q\) conditional on the training sample.
+
+\begin{proposition}[Membership error and regret]\label{prop:main-regret}
+For every fitted contrast,
+\begin{align}
+ Q(\widehat A\triangle A)&\le Q(|D-c|\le\epsilon),\label{eq:main-membership-error}\\
+ V_c(d^*)-V_c(\widehat d)
+ &=\E_Q[|D-c|\ind\{\widehat d\ne d^*\}]
+   \le\epsilon\,Q(0<|D-c|\le\epsilon)\le\epsilon .
+ \label{eq:main-regret}
+\end{align}
+Thus uniform consistency of \(\widehat D\) implies convergence of membership error to zero if \(Q(D=c)=0\), and regret vanishes under uniform consistency even with threshold mass. If \(Q(|D-c|\le s)\le C s^\kappa\) for small \(s>0\) and \(\kappa>0\), membership error is at most \(C\epsilon^\kappa\) for small \(\epsilon\). If \(Q(0<|D-c|\le s)\le C s^\kappa\), regret is at most \(C\epsilon^{\kappa+1}\).
+\end{proposition}
+
+Disagreement can occur only within \(\epsilon\) of the threshold. At a tie the utility loss is zero regardless of the assigned treatment. For example, if \(D\equiv c\) and \(\widehat D=c+1/n\), the strict-threshold groups disagree everywhere while regret is zero. Boundary mass can matter in discrete genetic designs. Corollary~\ref{cor:main-prediction} supplies the uniform contrast limit for the theoretical estimator on its supported domain. For \(\{\widehat D<-c\}\), the membership bound applies to \(-D\) with boundary \(-c\) on the original scale. Appendix~\ref{app:survival-targets} gives the proofs and weaker-norm bounds.
+
+\paragraph{Can historical scans improve classification?}\label{sec:reading-value}
+Hold the patients, baseline information, event record, visit times and stopping rule fixed. The reduced record M omits the readings. The joint record J includes them. Suppose the target is identified from M (Appendix~\ref{ti:id}) and the two experiments have the same attainable marginal model. At a regular truth the efficient variance cannot increase with J. Whether the variance decreases depends on how much information the readings supply about the target after we allow for estimation of the nuisance parameters. Better estimation of a prognostic intercept can leave the treatment comparison unchanged. Appendix~\ref{ti:learn} gives the projection argument and an example with an unknown treatment shift in the readings. These efficiency calculations do not apply automatically to a penalized, selected fit.
+
+A reduction in variance need not improve every measure of classification accuracy. Consider a patient close to a threshold. For a direction \(s=\pm1\) let \(u=sD-\delta_D\), where \(\delta_D\) denotes the margin on the chosen scale. Write \(\sigma_k^2\) for the variance of the centered root-\(n\) limit of the estimated contrast in experiment \(k\).
+
+At a profile just inside the group, with \(\sqrt n\,u\to h>0\), a centered normal limit with \(\sigma_k>0\) and consistent standard error give
+\begin{equation}\label{ti:point}
+ \Pr(\text{point exclusion})\longrightarrow\Phi(-h/\sigma_k),
+ \qquad
+ \Pr(\text{inner inclusion})\longrightarrow\Phi(h/\sigma_k-c_k),
+\end{equation}
+where \(c_k\) is the limiting simultaneous critical value and \(\Phi\) the standard normal distribution function. Thus even for efficient fits, the gain in standardized distance must exceed any increase in \(c_k\). In a two-profile example, root-\(n\) standard deviations fall from 1 to .3 and correlations fall from .9 to zero. At \(h=.03\), the probability of correct inner inclusion falls from .01885 to .01632. The probability of a false opposite declaration also falls. Counting only the patients in the inner set would miss the reduction in false declarations. A change in the center creates a further difference from a calculation holding the center and critical value fixed \cite{Liu2024}.
+
+At a regular transverse crossing, the leading expected point error for one directional set integrates the local standard deviation along the boundary, weighted by the profile density and the inverse rate of change across it. This calculation requires the process convergence and uniform integrability in Appendix~\ref{ti:learn}. A variance gain away from the boundary can leave this leading error unchanged. A discrete profile exactly on a boundary can remain unstable. With time-constant true and fitted contrasts and positive weights in both, the two scales have identical point classifications at zero margin, whereas positive margins generally define different boundaries.
+
+\subsection{Stability of membership across fits}
+We evaluate each fit on the same original baseline profiles, applying the transformations and directions learned in that fit. On paired training splits, holding the directions fixed gives a diagnostic comparison. Estimating them again on prespecified supports reflects uncertainty in the two locations on the fitted curves. Full reselection repeats preprocessing, screening, tuning, association selection and joint refitting within each training sample. Only the last comparison measures stability of the complete fitting procedure.
+
+For a profile with \(B_{\rm ok}>0\) successful, supported evaluations, the frequency \(B_{\rm ok}^{-1}\sum_{b:\,{\rm ok}}\ind\{D^{(b)}(z)>\delta\}\) describes assignment to FFX among those evaluations. The total attempts, failures, missing inputs and unsupported evaluations determine how representative that frequency is. We calculate analogous frequencies for GA and for the middle group. Classifications based on evidence depend also on the interval widths. Appendix~\ref{ti:repeat} gives paired disagreement rates and bounds for incomplete comparisons.
+
+\paragraph{What moved between fits?}
+At the same baseline profile in fit \(k\), consider the signed distance of the band endpoint from the threshold,
+\[
+  m_{ks}=s\widehat D_k-\delta_D-c_k\,\widehat{\rm se}_k .
+\]
+A positive distance puts the profile in that inner set. A comparison of two fits separates movement of the fitted contrast from a change in the half-width. When both contrasts are affine in time and both weights \(W\) are positive, \eqref{ti:change} separates a change in \(D_R(T)\) into contributions from the conditional contrast at the reporting time, its slope, the weighted mean time and the total weight. These comparisons require the same target population, information date and support. When the latent assumptions change, comparisons of \(D_\ell(t)\) can describe sensitivity to structure even if a common truth is not identified.
+
+A change in point membership can reflect a reversal of sign or a loss of magnitude in the same direction. A change of evidence can occur with a fixed center if the half-width changes sufficiently.
+
+Table~\ref{ti:display} illustrates both changes using the profiles in Appendix~\ref{ti:weightproof}.
+
+\paragraph{Comparing two selected lists.}
+A stable list can still miss a subgroup systematically. When a prespecified reference band covers one common vector of true effects simultaneously, we can bound the realized difference in weighted misclassification error between two complete lists on that domain, shared minus dual. Only disagreements contribute. At each profile we take the smallest and largest error differences allowed by the reference interval and then sum with the fixed weights (Appendix~\ref{app:list}). The bounds apply to the two lists actually selected, even when both use the same data. They give no coverage guarantee conditional on the selected model and do not estimate the average risk over new training samples. Without a valid common reference, working intervals support sensitivity comparisons only. Selection-adjusted inference for individual interaction coefficients is a different problem \cite{Zhao2022}.

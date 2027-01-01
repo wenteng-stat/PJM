@@ -1,0 +1,261 @@
+\section{Personalized Joint Model}\label{sec:model}
+
+\subsection{Longitudinal and survival submodels}
+
+Which genetic characteristics predict how a tumor responds to treatment? Do the same characteristics predict how survival differs between treatments? The personalized joint model (PJM) allows treatment differences in the mean tumor trajectory and in mortality at a given trajectory to depend on separate genetic scores. Since the hazard depends on the underlying trajectory, both scores contribute to the survival comparison.
+
+\paragraph{Observed data.}
+For subject \(i=1,\ldots,n\), let \(S_i\) be the time to death and \(C_i\) the censoring time, including the administrative end of follow-up at \(L\). We observe \(T_i=\min(S_i,C_i)\), the event indicator \(\Delta_i=\ind\{S_i\le C_i\}\), and \(m_i\) tumor measurements \(Z_{ij}\) at times \(t_{ij}\in[0,T_i]\), \(j=1,\ldots,m_i\). Subjects are independent. The visit times and the number of observations may vary across subjects. In COMPASS we also have measurements before enrollment. We extend the linear measurement model to these negative times and retain enrollment as the time origin for survival (Appendix~\ref{app:compass}).
+
+There are \(q+1\) treatment arms. The vector \(X_i\in\R^q\) is zero in the reference arm and equals the \(u\)th coordinate vector \(e_u\) in arm \(u=1,\ldots,q\). The vector \(Y_i\in\R^{d_Y}\) contains baseline clinical covariates and excludes the intercept. For a baseline genetic profile \(g\), let \(G_1(g)\in\R^{d_{G1}}\) and \(G_2(g)\in\R^{d_{G2}}\) collect the coded genetic features used to model tumor response and survival, respectively. The two feature sets may overlap or coincide.
+
+\paragraph{Genetic scores.}
+For an arbitrary profile \(g\), the two scores are \(W_1(g)=\chi^\top G_1(g)\) and \(W_2(g)=\alpha^\top G_2(g)\), where \(\chi\) and \(\alpha\) are unknown projection directions. Each submodel uses a scalar score so that we can estimate a smooth treatment interaction without fitting a separate surface over all genetic covariates. For subject \(i\) with profile \(g_i\), put \(G_{ri}=G_r(g_i)\) for \(r=1,2\). We write the scores for this patient as
+\begin{equation}\label{eq:scores}
+\begin{aligned}
+ W_{1i}=W_1(g_i)&=\chi^\top G_{1i}, & \chi&\in\R^{d_{G1}}, & \norm{\chi}_2&=1,\\
+ W_{2i}=W_2(g_i)&=\alpha^\top G_{2i}, & \alpha&\in\R^{d_{G2}}, & \norm{\alpha}_2&=1.
+\end{aligned}
+\end{equation}
+Even when the feature sets coincide, the same marker can have different weights in the two scores. We estimate the two directions jointly. Unit length fixes the scale of each score. For reporting, we orient each direction so that a designated nonzero coordinate is positive. Reversing the direction requires reversing the sign of its main-effect coefficient and reflecting its interaction function about score zero. With asymmetric spline knots, the equivalent representation also reflects the knots and transforms the coefficients. These conventions remove scale and sign ambiguities. Whether the data identify a direction also depends on the genetic signal and support (Section~\ref{sec:main-consistency}).
+
+\paragraph{Tumor trajectory and measurement error.}
+Choose \(p\) known time functions \(c_1,\ldots,c_p\) on \([0,L]\). Let \(c(t)=(c_1(t),\ldots,c_p(t))^\top\) and let \(b_i=(b_{i1},\ldots,b_{ip})^\top\) contain the latent coefficients for subject \(i\). The underlying tumor trajectory on the measurement scale is
+\begin{equation}\label{eq:path}
+ L_i(t)=c(t)^\top b_i=\sum_{\ell=1}^p b_{i\ell}c_\ell(t).
+\end{equation}
+We separate the conditional mean \(u_i=\E(b_i\mid X_i,g_i,Y_i)\) from the individual deviation \(v_i\). In the longitudinal model,
+\begin{equation}\label{eq:mean}
+\begin{aligned}
+ Z_{ij}&=c(t_{ij})^\top b_i+e_{ij},\\
+ b_i&=u_i+v_i,\\
+ u_i&=\mu+\rho^\top Y_i+\phi W_{1i}+\tau(W_{1i})^\top X_i .
+\end{aligned}
+\end{equation}
+Conditional on the baseline variables, \(v_i\sim N_p(0,\Sigma)\), where \(\Sigma\) is a positive-definite \(p\times p\) covariance matrix. The measurement errors \(e_{ij}\) are mutually independent \(N(0,\sigma^2)\) variables, independent of the latent coefficients and the event and censoring times given the baseline variables.
+
+The intercept \(\mu\in\R^p\), clinical coefficients \(\rho\in\R^{d_Y\times p}\), and genetic main effect \(\phi\in\R^p\) specify the reference-arm mean. The smooth matrix function \(\tau(w)=(\tau_{uv}(w))_{u=1,\ldots,q;\,v=1,\ldots,p}\) describes departures from this mean. Its \(u\)th row gives the differences in the \(p\) trajectory coefficients for arm \(u\) versus reference at score \(w\). Thus the difference in mean trajectories for arm \(x\) versus reference at time \(t\) is \(c(t)^\top\tau(w)^\top x\).
+
+One useful specification is \(\tau(w)=A+Bw\), with \(A,B\in\R^{q\times p}\). For \(c(t)=(1,t)^\top\), both the intercept difference and the slope difference are then affine in \(w\). A richer time basis changes the shape of the trajectory while retaining the affine dependence on the score. The general model allows each component of \(\tau\) to vary smoothly with \(w\).
+
+\paragraph{Features of the trajectory associated with survival.}
+Two patients with the same current tumor measurement may have tumors growing at different rates or may have experienced very different tumor burdens in the past. Current value, slope, and cumulative burden therefore describe distinct possible associations with survival. We evaluate these features on the latent trajectory to separate variation in tumor response from measurement error.
+
+All possible trajectories belong to \(\mathcal C_c=\operatorname{span}\{c_1,\ldots,c_p\}\). In a given candidate model, fix \(m\) real-linear operators
+\(\mathcal T_r:\mathcal C_c\to C[0,L]\), \(r=1,\ldots,m\), where \(C[0,L]\) denotes the continuous real-valued functions on the follow-up interval. Only the action on \(\mathcal C_c\) matters. By linearity,
+\[
+\begin{aligned}
+ (\mathcal T_rL_i)(t)
+ &=\left(\mathcal T_r\sum_{\ell=1}^p b_{i\ell}c_\ell\right)(t)\\
+ &=\sum_{\ell=1}^p b_{i\ell}(\mathcal T_r c_\ell)(t).
+\end{aligned}
+\]
+The \(r\)th column of the known matrix \(\D(t)\in\R^{p\times m}\) thus consists of the transformed basis functions \(\D_{\ell r}(t)=(\mathcal T_r c_\ell)(t)\). Stacking the \(m\) features gives
+\begin{equation}\label{eq:operator}
+ f(t,b_i)=\big((\mathcal T_1L_i)(t),\ldots,(\mathcal T_mL_i)(t)\big)^\top
+          =\D(t)^\top b_i .
+\end{equation}
+For instance, the three choices above act on a trajectory \(u\) as
+\[
+ (\mathcal T_{\rm V}u)(t)=u(t),\qquad
+ (\mathcal T_{\rm D}u)(t)=u'(t),\qquad
+ (\mathcal T_{\rm A}u)(t)=\int_0^t u(s)\,ds .
+\]
+They give the design
+\begin{equation}\label{eq:principal-operators}
+ \D(t)=\left[c(t),\ c'(t),\ \int_0^t c(s)\,ds\right].
+\end{equation}
+We can use the columns of \eqref{eq:principal-operators} separately or in combination. The slope requires \(c_\ell\in C^1[0,L]\). With \(c(t)=(1,t)^\top\), the three columns are \((1,t)^\top\), \((0,1)^\top\), and \((t,t^2/2)^\top\). In particular, the slope is constant over time. The cumulative feature measures total exposure on the longitudinal scale. Other choices include the time average \(t^{-1}\int_0^t u(s)\,ds\), extended to \(u(0)\) at zero, and a weighted history \(\int_0^t K_r(t,s)u(s)\,ds\) for a known kernel \(K_r\) whose basis images are continuous.
+
+\paragraph{Survival model.}
+Let \(\gamma=(\gamma_1,\ldots,\gamma_m)^\top\in\R^m\) be the association coefficients. The combined operator \(\mathcal T_\gamma=\sum_{r=1}^m\gamma_r\mathcal T_r\) acts through the time-dependent loading \(k(t)=\D(t)\gamma\in\R^p\), since
+\[
+ (\mathcal T_\gamma L_i)(t)=\gamma^\top f(t,b_i)=k(t)^\top b_i .
+\]
+Thus, if we include both tumor size and its rate of change in the hazard, we still integrate over only \(p\) latent coefficients. We estimate the retained association coefficients jointly. Each \(\gamma_r\) gives the conditional log hazard change per unit of feature \(r\) with the other features and the static predictor held fixed.
+
+The time-independent part of the log relative hazard depends on a second smooth interaction \(\lambda(w)=(\lambda_1(w),\ldots,\lambda_q(w))^\top\), a scalar genetic main effect \(\eta\), and clinical coefficients \(\beta\in\R^{d_Y}\). For a continuous baseline hazard \(\basehaz\) with cumulative hazard \(H(t)=\int_0^t\basehaz(s)\,ds\), the model is
+\begin{align}
+ d_i&=\beta^\top Y_i+\eta W_{2i}+\lambda(W_{2i})^\top X_i,\label{eq:static}\\
+ h(t\mid X_i,g_i,Y_i,b_i)
+ &=\basehaz(t)\exp\{d_i+(\mathcal T_\gamma L_i)(t)\}\notag\\
+ &=\basehaz(t)\exp\{d_i+k(t)^\top b_i\}.\label{eq:hazard}
+\end{align}
+Here \(\lambda_u(w)\) compares arm \(u\) with the reference at a common latent coefficient vector. To compare patients with the same baseline profile while allowing their mean tumor trajectories to differ by treatment, we must also account for the change in \(u_i\).
+
+\subsection{The total conditional log hazard ratio}
+
+Consider a binary comparison, with \(x=1\) for FFX and \(x=0\) for GA. In a multiarm model, use the row corresponding to the chosen arm. Thus \(\lambda\) is scalar and \(\tau\) has one row. At a fixed profile \((g,y)\), denote the arm-specific values in \eqref{eq:mean} and \eqref{eq:static} by \(u_x=u(x,g,y)\) and \(d_x=d(x,g,y)\). We compare \(b_x=u_x+v\) at a common \(v\). This fixes the patient's deviation from the mean trajectory in each arm and allows the two means to differ. The difference in coefficients is
+\[
+ \trdiff(g)=\tau(W_1(g))^\top=u_1-u_0=b_1-b_0 .
+\]
+At times with positive baseline hazard, the corresponding conditional log hazard ratio is
+\begin{align}
+ \ell(t,g)
+ &=\log\frac{h(t\mid 1,g,y,u_1+v)}{h(t\mid 0,g,y,u_0+v)}\notag\\
+ &=(d_1-d_0)+k(t)^\top(u_1-u_0)
+   =\lambda(W_2(g))+k(t)^\top \trdiff(g).\label{eq:loghr}
+\end{align}
+The first term in \eqref{eq:loghr} depends on the survival score. The second term applies the association operator to the difference in mean trajectories \(c(\cdot)^\top \trdiff(g)\), so it uses the longitudinal genetic score. For example, a slope operator translates the treatment difference in the rate of tumor change to the log hazard scale. If the two contributions have opposite signs, the treatment with the lower hazard at a given trajectory may have the higher hazard once we allow for the difference in tumor response. This comparison can change over time even though the static interaction is constant in time. The common clinical terms and the residual cancel. Holding \(b\) itself fixed in both arms would remove the entire trajectory contribution.
+
+Where the survival curve is positive and differentiable, the marginal hazard equals the negative derivative of its log. Equivalently, it averages the conditional hazard over the residual distribution among survivors in that arm. These survivor distributions can differ by treatment \cite{Hernan2010}, so the marginal hazard ratio generally differs from \(\exp\{\ell(t,g)\}\). The two terms in \eqref{eq:loghr} are components of a model-based contrast. Causal interpretation in observational data would require a separate justification of treatment exchangeability, consistency, and positivity. A causal mediation interpretation would require further assumptions.
+
+For the comparison of FFX with GA, \(\ell<0\) favors FFX. To let positive values denote benefit on both scales, we define
+\begin{equation}\label{eq:orientation}
+ D_\ell(t\mid z)=-\ell(t,g),\qquad z=(g,y).
+\end{equation}
+The clinical effects in this model cancel in \eqref{eq:orientation}, although they affect absolute survival. At a jump of the fitted cumulative baseline hazard \(H\), the same linear predictor compares conditional hazard increments. Where baseline risk is zero the predictor can still be evaluated, but a ratio of zero hazards has no interpretation.
+
+\paragraph{What can be learned without tumor measurements?}
+If \(\ell\) is constant over time, the limit of the ratio of the two cumulative failure probabilities as follow-up time approaches zero can identify \(\exp(\ell)\) under the small-time conditions in Appendix~\ref{ti:id}. Even then the two components can remain inseparable. With an unknown residual covariance and a current-value association, two linear-trajectory models can have identical survival curves within each arm and different conditional log hazard ratios later in follow-up. In the example in Appendix~\ref{ti:id} the difference changes which profiles meet a positive margin for GA. Both models agree on the sign. Before asking how much precision the scans add, we therefore need to establish that the same contrast is identifiable with and without them.
+
+\subsection{How many genetic directions does a treatment comparison require?}
+
+Two genetic scores enter \eqref{eq:loghr}, but a single score may suffice to describe the contrast. We ask whether one projection can represent all treatment comparisons on the population support, and whether that projection can be held fixed over time. These questions concern the contrast surface alone. The longitudinal measurements may distinguish directions that the contrast cannot separate.
+
+Use \(g\in\R^d\) for the union of the coded features, with each feature included once, and embed \(\chi\) and \(\alpha\) by zeros where needed. Let \(K\) be the support of the common genetic vector \(G\), \(g_*\in K\), \(V=\operatorname{span}(K-K)\), and \(P_S\) the orthogonal projection onto a linear subspace \(S\subseteq V\). For a time set \(\mathcal I\subseteq[0,L]\), define the effective genetic dimension to be
+\begin{equation}
+ \min\{\dim S:\ \ell(t,g)=F(t,P_S(g-g_*))
+              \text{ for some }F,\ \text{all }(t,g)\in\mathcal I\times K\}.
+ \label{eq:effective-dim}
+\end{equation}
+The definition uses an unrestricted link \(F\) and a common subspace for all \(t\). To study a single time point, take \(\mathcal I=\{t\}\). Dimension zero means the contrast is constant in \(g\). The gradient \(\nabla_V\) below is taken along \(V\), the directions in which supported profiles can differ. If two profiles have the same projection, the contrast must be constant along the line segment joining them. Convexity keeps this segment in the support. This relates the effective dimension to the span of the gradients.
+
+\begin{proposition}[Gradient characterization]\label{prop:main-gradient}
+Suppose \(K\) is compact and convex in its affine hull, with nonempty relative interior. For each time in \(\mathcal I\), suppose \(\ell(t,\cdot)\) is continuously differentiable on that relative interior and continuous on \(K\). Then the unique smallest reduction subspace is
+\[
+ S_\ell=\operatorname{span}\{\nabla_V\ell(t,g):
+                       t\in\mathcal I,\ g\in\operatorname{ri}K\}.
+\]
+Every reduction subspace contains \(S_\ell\), and the effective dimension is \(\dim S_\ell\).
+\end{proposition}
+
+Under \eqref{eq:loghr} the gradient lies in the span of \(P_V\chi\) and \(P_V\alpha\). Suppose these directions are linearly independent. At a fixed time both are needed precisely when both \(\psi_t(w)=k(t)^\top\tau(w)^\top\) and \(\lambda\) vary on their attainable intervals and at least one is nonaffine (Appendix~\ref{str:sec:geometry}). The case of two affine terms is instructive. Their sum is a single linear predictor at each time, yet its direction can rotate as the trajectory changes.
+
+In the affine longitudinal model, \(\trdiff(g)=A^\top+B^\top\chi^\top g\). Let \(a(t)=k(t)^\top A^\top\) and \(b(t)=k(t)^\top B^\top\) denote the intercept and slope after applying the association operator. Then
+\begin{align}
+ \ell(t,g)&=a(t)+b(t)\chi^\top g+\lambda(\alpha^\top g),
+\label{eq:affine-contrast}\\
+ \nabla_V\ell(t,g)&=b(t)P_V\chi+\lambda'(\alpha^\top g)P_V\alpha.\label{eq:affine-contrast-gradient}
+\end{align}
+
+If \(\lambda(w)=\kappa w+d\), \(\kappa\ne0\), two different values of \(b(t)\) yield two independent gradients. If \(\lambda\) is nonaffine, a single time with \(b(t)\ne0\) suffices. In contrast, an association with slope alone removes a difference confined to the trajectory intercept. In that case, a genuine genetic modification of tumor response can make no contribution to the hazard comparison.
+
+The support qualification is essential. On a finite genetic panel, almost any linear score separates the distinct profiles, so an unrestricted interpolating function of that score can reproduce arbitrary comparisons. For mixed supports the functions on different strata must agree wherever their score intervals overlap. Appendix~\ref{str:sec:geometry} gives the full criteria. Neither interpolation nor a count of fitted directions determines how well a restricted spline will perform.
+
+\paragraph{The dimension needed for membership.}
+Suppose that at a given time only the sign matters. On \(|y|<1/4,\ |z|<1\), using \(y,z\) here as two genetic coordinates, the function \(y+z+.4(z-.5)_+^3\) has gradients spanning two dimensions. Yet its sign is the sign of \(y+z\), since the added term is positive only where the sum is already positive. The directions that matter for classification are those normal to the threshold surfaces. This use of boundary normals has precedents in discriminative dimension reduction \cite{ZhangLiu2005}. We ask whether the same score can classify patients at several treatment thresholds. If it cannot, can we make the probability of misclassification arbitrarily small by changing the score?
+
+\begin{proposition}[A common score for threshold membership]\label{prop:boundary}
+Let \(G\) take values almost surely in an open convex set \(U\subset\R^d\), with a density locally bounded below there by positive constants. For a fixed nonempty finite family of \(C^1\) contrasts \(D_j\) and cutoffs \(c_j\), assume that \(\nabla D_j\ne0\) wherever \(D_j=c_j\) in \(U\). Write \(A_j=\{g\in U:D_j(g)>c_j\}\) and
+\[
+ \mathcal N=\operatorname{span}\{\nabla D_j(g):g\in U,\ D_j(g)=c_j,\ j=1,\ldots,m\}.
+\]
+If \(\dim\mathcal N\le1\), one linear score with a separate measurable binary rule for each comparison recovers every membership on \(U\). Otherwise, for any fixed positive \(\pi_j\) summing to one,
+\begin{equation}\label{eq:boundary}
+ \inf_{\|\omega\|=1,\,r_1,\ldots,r_m}
+ \sum_{j=1}^m\pi_j\Prob\{r_j(\omega^\top G)\ne\ind_{A_j}(G)\}>0,
+\end{equation}
+where the infimum allows all measurable binary rules.
+\end{proposition}
+
+Take \(D_j=D_\ell(t\mid z)\) at specified times, fixing the clinical profile, and include its negative for the opposite direction. In \eqref{eq:affine-contrast-gradient} two points on the same interior level set at one time suffice if \(b(t)\ne0\), the two genetic directions are linearly independent on the common coordinates, and \(\lambda'\) differs at the two points. The normals then point in different directions even though the trajectory interaction is affine in its score. Under the conditions of the proposition, even the best choice of a single linear score leaves a positive probability of misclassification, however flexible the rule based on that score.
+
+Figure~\ref{fig:crossings} illustrates the distinction. The two marked profiles have the same sum of their scaled genetic scores. When the linear terms reinforce, the two profiles favor GA. When the terms oppose, one crosses to FFX. The example shows why that particular sum can fail. Proposition~\ref{prop:boundary} addresses the stronger question of whether \emph{any} linear combination suffices.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.93\linewidth]{figures/boundaries.pdf}
+\caption{The zero boundary of the true conditional log hazard ratio at month 12 in two continuous populations (Appendix~\ref{app:boundary}). The horizontal and vertical coordinates are \(z=W_2/\sqrt3\) and \(y=W_1/\sqrt3\). The solid curve separates profiles favoring FFX from those favoring GA within the projected support. The dashed segment joins profiles A and B at \((z,y)=(-.65,.05)\) and \((0,-.60)\), both with \(y+z=-.60\). The colors indicate direction only. Population mass varies across the shaded area.}\label{fig:crossings}
+\end{figure}
+
+Appendix~\ref{app:boundary} proves the result and bounds the smallest attainable classification error with one score in these examples. At month 12 a single linear score can attain less than \(1.384\%\) population error in P, whereas every such score incurs more than \(3.942\%\) in C. These bounds concern continuous populations, a known conditional contrast and a zero threshold. They imply no corresponding bounds for restricted mean survival, finite-sample fits or COMPASS.
+
+\paragraph{What changes over time?}
+To isolate the variation in the trajectory term, compare the same two profiles at two times. This comparison is possible even on a discrete support. In \eqref{eq:affine-contrast} the difference of these differences is
+\[
+ \{\ell(t,g)-\ell(t,g_*)\}-\{\ell(t_*,g)-\ell(t_*,g_*)\}
+ =\{b(t)-b(t_*)\}\chi^\top(g-g_*).
+\]
+The entire static interaction cancels. On a grid of times and profiles this matrix has rank at most one. If \(b\) varies and the profile differences span the genetic space, it identifies the line of \(\chi\). When the temporal signal vanishes, the longitudinal data may still identify the direction. Conversely, substantial uncertainty in a weak direction can coexist with small errors in the fitted contrast. Appendices~\ref{str:sec:temporal-structure} and~\ref{str:sec:TS-stability} give the general rank restrictions, identification conditions and separate stability bounds for directions and contrasts.
+
+\subsection{Survival and restricted mean survival contrasts}\label{sec:main-survival-targets}
+
+How much longer would a patient with a given baseline profile be expected to survive under one regimen than under the other? The deviation from the mean trajectory cancels in the conditional log hazard ratio but enters each survival probability. Since we have no follow-up measurements for a new patient, we average conditional survival over the baseline distribution of this deviation, keeping \((g,y)\) fixed. Let \(T\in(0,L]\) denote the chosen restriction horizon, distinct from the observed follow-up \(T_i\). With the profile suppressed in the cumulative hazard, put
+\[
+\begin{aligned}
+ q_x(s,g,y,v)&=d_x+k(s)^\top(u_x+v),\\
+ C_x(t,v)&=\int_0^t e^{q_x(s,g,y,v)}\,dH(s).
+\end{aligned}
+\]
+The survival probability, restricted mean survival time (RMST), and their arm differences are
+\begin{align}
+ S_x(t\mid g,y)&=\E_{v\sim N(0,\Sigma)}[e^{-C_x(t,v)}],\label{eq:surv}\\
+ R_x(T\mid g,y)&=\int_0^T S_x(t\mid g,y)\,dt,\notag\\
+ \Delta_S(t\mid g,y)&=S_1(t\mid g,y)-S_0(t\mid g,y),\notag\\
+ D_R(T\mid g,y)&=R_1(T\mid g,y)-R_0(T\mid g,y)
+             =\int_0^T\Delta_S(t\mid g,y)\,dt.\label{eq:rmst}
+\end{align}
+In \eqref{eq:rmst}, positive values favor FFX. We write \(D_R(T\mid z)\) for this difference in months and suppress \(z\) on either benefit contrast when the profile is fixed. Both predictions use the same baseline law of \(v\). Conditioning instead on survival and observed scans up to a landmark changes that law and answers a later clinical question.
+
+The fitted \(H\) has jumps \(a_l\) at the distinct ordered event times \(t_l^e\), \(l=1,\ldots,J\). For this estimate, the conditional cumulative hazard is
+\begin{equation}
+ C_x(t,v)=\sum_{l:t_l^e\le t}a_l\exp\{d_x+k(t_l^e)^\top(u_x+v)\}.
+ \label{eq:main-prediction-jumps}
+\end{equation}
+Evaluate the Gaussian expectations with common prior draws or quadrature nodes for the two arms. If \(0=s_0<s_1<\cdots<s_r<T=s_{r+1}\) includes the interior jump times, the exact integration over time is
+\begin{equation}\begin{aligned}
+ R_x(T\mid g,y)&=\sum_{j=0}^r(s_{j+1}-s_j)S_x(s_j\mid g,y),\\
+ D_R(T\mid g,y)&=\sum_{j=0}^r(s_{j+1}-s_j)\Delta_S(s_j\mid g,y).\end{aligned}
+ \label{eq:main-rmst-sum}
+\end{equation}
+Survival at a jump is its right-continuous value. A jump at \(T\) affects endpoint survival and has zero weight in the RMST integral.
+
+\begin{proposition}[Survival ordering and Gaussian integration]\label{prop:main-survival-order}
+For a fixed profile and a finite baseline measure through \(T\), \(\ell(s,g)\le0\) for \(dH\)-almost all \(s\le T\) implies \(S_1(t\mid g,y)\ge S_0(t\mid g,y)\) for each \(t\le T\) and \(D_R(T\mid g,y)\ge0\). Survival ordering is strict at \(t\) if the inequality in \(\ell\) is strict on a set of positive baseline measure through \(t\). The ordering reverses under \(\ell\ge0\).
+
+The two survival curves are determined by \(H\), the mean paths \(m_x(s)=d_x+k(s)^\top u_x\), and the covariance kernel \(K(s,t)=k(s)^\top\Sigma k(t)\). The Gaussian integral through \(T\) can be taken in the span of \(\{\Sigma^{1/2}k(s):0\le s\le T\}\). On an event grid it suffices to use the loadings at positive jumps through \(T\).
+\end{proposition}
+
+To see the ordering, compare \(C_1(t,v)\) and \(C_0(t,v)\) at each common \(v\), then average the conditional survivals. To reduce the dimension of the integral, write \(v=\Sigma^{1/2}Z\) with \(Z\sim N_p(0,I_p)\). Only the projection of \(Z\) onto the stated span enters \(k(s)^\top v\). If \(\ell\) changes sign, the endpoint comparison depends on the accumulated difference
+\[
+ C_1(t,v)-C_0(t,v)
+ =\int_0^t e^{m_0(s)+k(s)^\top v}\{e^{\ell(s,g)}-1\}\,dH(s),
+\]
+and \(\Delta_S(t\mid g,y)\) is the expectation of \(e^{-C_0(t,v)}\{e^{-[C_1(t,v)-C_0(t,v)]}-1\}\). Thus, the same relative effect at a given time can contribute differently to survival for patients with different reference risks. Even in the submodel with constant hazards \(h_x=\upsilon r^x\) with \(\upsilon,r>0\), \(r\) determines the hazard ratio, whereas endpoint and RMST benefits are
+\[
+ e^{-\upsilon rT}-e^{-\upsilon T},\qquad
+ \frac{1-e^{-\upsilon rT}}{\upsilon r}-\frac{1-e^{-\upsilon T}}{\upsilon}.
+\]
+Both depend on the reference rate \(\upsilon\) and horizon \(T\). Absolute and relative benefit can therefore rank profiles differently \cite{RoystonParmar2013}. Appendix~\ref{app:survival-targets} gives further ordering results and examples.
+
+\paragraph{Which part of the hazard history matters?}
+Fix a profile and let \(H(0)=0\). Write \(D_\ell(s\mid z)=h_{\rm stat}+h_{\rm traj}(s)\), where
+\(h_{\rm stat}=-\lambda(W_2)\) and \(h_{\rm traj}(s)=-k(s)^\top\trdiff\).
+Let \(M(a,b)=\int_0^1 a^u b^{1-u}\,du\) be the logarithmic mean. Define
+\begin{equation}\label{ti:omega}
+ d\omega_T(s)=\E_v\!\left[M(e^{q_1(s)},e^{q_0(s)})
+   \int_s^T M(e^{-C_1(t,v)},e^{-C_0(t,v)})\,dt\right]dH(s),
+\end{equation}
+suppressing the common profile and deviation in the predictors. A hazard difference early in follow-up can affect many remaining months. Its weight also depends on survival in both arms.
+
+\begin{proposition}[Time represented in the restricted mean]\label{ti:bridge}
+Under the finite-baseline conditions of Proposition~\ref{prop:main-survival-order}, with bounded loadings and fixed finite predictors apart from the Gaussian deviation,
+\[
+ D_R(T\mid z)=\int D_\ell(s\mid z)\,d\omega_T(s)
+   =W h_{\rm stat}+\int h_{\rm traj}(s)\,d\omega_T(s),
+ \qquad W=\int d\omega_T .
+\]
+For a linear trajectory with a value or slope association or both, \(D_\ell(s)=a+bs\). If baseline risk has positive mass strictly before \(T\), then
+\begin{equation}\label{ti:centroid}
+ W>0,\qquad t_{\rm w}=\frac{\int s\,d\omega_T(s)}{W},\qquad
+ D_R(T\mid z)=W\{D_\ell(t_0)+b(t_{\rm w}-t_0)\}=W D_\ell(t_{\rm w}).
+\end{equation}
+Here \(D_\ell(t_{\rm w})\) evaluates the linear predictor even if there is no hazard increment exactly at \(t_{\rm w}\).
+\end{proposition}
+
+The weighting measure depends on the profile and both survival curves. A jump at the horizon has no time left to influence the restricted mean. If \(W=0\), the difference is zero and \(t_{\rm w}\) is undefined. For nonlinear time dependence the integral still holds, but evaluation at a single weighted mean time generally fails. Appendix~\ref{ti:weightproof} gives the proof and the calculation on a fitted event grid.
+
+For an affine contrast with \(W>0\), strictly opposite signs occur precisely when the contrast crosses zero strictly between the reporting time \(t_0\) and \(t_{\rm w}\). For example, let \(D_\ell(s)=.30-.04s\) with time in months. In the first row of the numerical example in Appendix~\ref{ti:weightproof}, \(t_{\rm w}=1.891\) and \(W=3.350\). FFX has an early advantage that ends at month 7.5. At month 12 the conditional log hazard ratio is \(+.18\), favoring GA, yet the restricted mean difference is \(+.752\) months, favoring FFX. The weighted mean time falls well before the crossing.
+
+With a linear trajectory and slope association alone, the relative contrast is constant. The signs then agree for \(W>0\), but exceeding \(\delta_R\) months requires \(D_\ell(t_0)>\delta_R/W\). Two patients with the same relative advantage may thus fall on opposite sides of an absolute margin. To standardize over a clinical distribution we calculate each patient's contrast before averaging. Allocating months to the two components by switching them on in both orders gives another decomposition of the same total (Appendix~\ref{ti:weightproof}). The two allocations need not coincide and neither identifies a causal pathway.

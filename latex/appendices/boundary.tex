@@ -1,0 +1,58 @@
+\subsection{When one genetic score suffices for subgroup membership}\label{app:boundary}
+
+\begin{proof}[Proof of Proposition~\ref{prop:boundary}]
+Suppose first that a unit vector \(\omega\) spans a space containing all the normals, choosing any unit vector if there are none. Fix a comparison and a nonempty fiber \(F=U\cap\{g:\omega^\top g=s\}\). Its intersection with the equality set is relatively closed in \(F\). At any point of that intersection, the derivative in direction \(\omega\) is nonzero. The implicit function theorem gives a local graph in this direction over an open ball in \(\omega^\perp\). All first derivatives of the graph vanish throughout the ball since the normal at each point is parallel to \(\omega\). The graph is constant there. Hence the intersection is also relatively open in \(F\). Convexity makes \(F\) connected. Either the entire fiber consists of ties or the continuous contrast stays strictly on one side. The image of the open positive set under this nonzero linear map is open in \(\R\). Its indicator is a measurable classifier, including the case of an empty positive set.
+
+Now take any unit \(\omega\) when the span has dimension at least two. At some equality \(g_0\) for a comparison \(j\), the projection \(v\) of its gradient onto \(\omega^\perp\) is nonzero. The directional derivative along \(v\) is \(\|v\|^2>0\). Thus \(g_\pm=g_0\pm\epsilon v\) lie in \(U\) and have opposite labels for small positive \(\epsilon\). Choose disjoint neighborhoods of these two points, each with constant label and a common positive lower bound \(m_0\) on the density. For directions \(\omega'\) near \(\omega\), the displacement
+\[
+ d(\omega')=(I-\omega'\omega'^\top)(g_+-g_-)
+\]
+remains close to \(g_+-g_-\). A single ball \(B\) about \(g_-\) and all its translates by these displacements lie in the respective neighborhoods, after shrinking the ball and the neighborhood of \(\omega\). Each point and its translate have the same score under \(\omega'\), forcing at least one error. Integration over the disjoint balls bounds the weighted error below by \(\pi_j m_0\,\mathrm{vol}(B)\) uniformly in that neighborhood and over all classifiers. A finite subcover of the unit sphere gives a strictly positive minimum of these bounds.
+\end{proof}
+
+\subsubsection{Two continuous populations with opposing patterns of interaction}\label{app:pc}
+The following calculation quantifies a limitation of a single linear score even when its classifier can be chosen with knowledge of the population. Let the coordinates \(G^{(i)}\) be independent uniforms on \([-\sqrt3,\sqrt3]\). Use local coordinates
+\[
+ x=.8G^{(1)}/\sqrt3,\quad y=x+.6G^{(2)}/\sqrt3,\quad z=x+.6G^{(3)}/\sqrt3.
+\]
+The longitudinal and survival scores are \(W_1=\sqrt3 y\) and \(W_2=\sqrt3 z\), respectively. The density is \(125/288\) on \(|x|\le.8,\ |y-x|,|z-x|\le.6\), by the constant Jacobian. Write
+\begin{align*}
+ a_t&=-.055-.004t,\qquad b_t=.21+.024t,\\
+ f(w)&=-.16-.38w+.10w^2+.08(|w|-.5)_+^3,\\
+ \ell_{\rm P}(t)&=a_t+f(\sqrt3 z)-b_t\sqrt3 y,\qquad
+ \ell_{\rm C}(t)=a_t+f(\sqrt3 z)+b_t\sqrt3 y .
+\end{align*}
+For scores of the same sign the linear terms reinforce one another in P and oppose one another in C. The target label is \(\ind\{-\ell(t)>0\}\). Let \(R_t^*\) be the infimum of the probability of misclassification over all linear genetic scores and measurable binary rules, allowing a separate score at each time. The denominator is the entire continuous population. The bounds below follow by enclosing volumes, without sampling.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Population and bound on \(R_t^*\)& Month 6 & Month 12\\
+\midrule
+P, constructive upper bound & \(<1.410\%\) & \(<1.384\%\)\\
+C, uniform lower bound & \(>3.546\%\) & \(>3.942\%\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{An upper bound for P.}
+Take the rule \(y+z>-.35\) at both times. It suffices to exhibit one such rule to obtain an upper bound. At fixed \(z\), disagreement lies between the cuts \(-.35-z\) and \(\{a_t+f(\sqrt3 z)\}/(b_t\sqrt3)\) in \(y\). Partition \([-1.4,1.4]\) into 4,000 equal slices. For each slice \([l,h]\), set \(r_-=1.7320508,\ r_+=1.7320509\), which bracket \(\sqrt3\), and \(m=r_-(l+h)/2\). Since \(|f'|\le .38+.20(2.43)+.24(1.93)^2<1.77\) on \([-2.43,2.43]\), enclose the numerator of the second cut by
+\[
+ a_t+f(m)\ \pm\ 1.77\{r_+(h-l)/2+1.4(r_+-r_-)\}.
+\]
+Take the smallest and largest of the four endpoint quotients with denominators \(b_t r_\pm\) and the two first-cut endpoints. Denote them by \(L_*,U_*\). Enlarge the feasible \(x\)-interval to \([A,B]=[-.8,.8]\cap[l-.6,h+.6]\). For \(Q(u)=(u_+)^2/2\) write
+\[
+ F(u)=Q(u+.6-A)-Q(u+.6-B)-Q(u-.6-A)+Q(u-.6-B).
+\]
+Integrating \(\ind\{|y-x|\le.6,\ y\le u\}\) over the strip \(A\le x\le B\) gives \(F(u)\). Summing \((h-l)\{F(U_*)-F(L_*)\}\) and multiplying by \(125/288\) gives upper bounds of \(1.409843\%\) and \(1.383357\%\), rounded upward.
+
+\paragraph{A lower bound for C.}
+Fix \(x\) and all remaining independent coordinates. For any linear score choose a displacement \((u,v)\) in \((y,z)\) in its kernel with \(\max(|u|,|v|)=.4\). If both points lie in the domain and have opposite labels, the two error indicators sum to at least one. Integrating over starting points and using translation invariance bounds this disagreement probability by twice the risk. This factor of two allows overlap. The argument still holds if the rule is also given \(x\) and the remaining coordinates.
+
+Either orientation of the displacement suffices. Cover the two closed edges \(u=.4\) and \(v=.4\) of the displacement square by 320 intervals of length \(1/N\), \(N=200\). Partition the \((y,z)\) square into cells of side \(1/N\). For each cell and displacement interval enclose the ranges of \(y,z,y+u,z+v\). Keep only cells with strictly opposite signs of \(\ell_{\rm C}\) throughout the initial and translated rectangles. If \(m_*,M_*\) are the smallest and largest endpoints among all four ranges, the common length in \(x\) is
+\[
+ [\min(.8,m_*+.6)-\max(-.8,M_*-.6)]_+ .
+\]
+For the sign test bracket \(\sqrt3\) by adjacent multiples of \(10^{-8}\) and use the endpoints of the resulting intervals for each linear term. Bound the even part of \(f\) at the minimum and maximum absolute arguments by monotonicity. Round the resulting bounds for \(f\) and the trajectory term outwards to multiples of \(10^{-6}\). These enclosures cover entire direction intervals, including endpoints.
+
+Sum the common lengths times cell area and minimize over the displacement intervals. In units of \(N^{-3}\) the minima are \(1{,}307{,}271\) and \(1{,}453{,}432\). Multiplication by \(125/(576N^3)\) gives the two stated lower bounds. Both bounds concern the true conditional comparison at zero margin in these continuous populations. They give no numerical bound for restricted means, rules that allow an undecided group, finite-sample fits or patients in COMPASS.

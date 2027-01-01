@@ -1,0 +1,16 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Changes in losses and fitting time under partial cancellation with the original feature coding. Each row averages 1,000 paired differences. Parentheses give paired MCSEs.}\label{tab:active}
+\centering\footnotesize\setlength{\tabcolsep}{1.2pt}\renewcommand{\arraystretch}{1.25}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Added step & $H$ iMSE & Sign (pp) & Class (pp) & Regret (mo) & CPU (s)\\
+\midrule
+Search after one start & $-.00654$\,($.00107$) & $-.945$\,($.142$) & $-1.114$\,($.171$) & $-.01065$\,($.00159$) & $.522$\,($.022$) \\
+Search after selection & $-.00032$\,($.00028$) & $-.053$\,($.032$) & $-.056$\,($.039$) & $-.00058$\,($.00038$) & $.397$\,($.007$) \\
+Path selection alone & $-.00652$\,($.00105$) & $-.930$\,($.141$) & $-1.107$\,($.170$) & $-.01047$\,($.00157$) & $1.031$\,($.025$) \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Rows 1 and 3 use the same single-start reference. In row 2 the reference is the fit after path selection and before search. Negative changes indicate lower loss. Sign refers to \(H\), class to \(D\) at \(\pm.5\) month, and pp to percentage points. Regret uses a zero threshold. CPU times cover fitting only.\par}
+\end{minipage}
+\end{center}

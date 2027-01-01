@@ -1,0 +1,49 @@
+\subsection{What survival alone can identify}\label{ti:id}
+Suppose we keep each patient's treatment, baseline information, event record and visit times, including the rule for stopping visits, but omit the tumor measurements. Denote this training record by M and the record with the measurements by J. In either case we have only baseline information for a new patient. Assume overlap and that the survival distributions on the stated window are identified. Then \(D_R\) is a functional of those distributions. Identifying a latent log hazard ratio is a different question. The importance of restrictions on mixing and covariate variation is familiar from frailty models \cite{Balan2020,McCall1996}.
+
+\paragraph{Two sufficient restrictions.}
+If \(\ell\) is constant, \(C_1(t,v)=e^\ell C_0(t,v)\). Suppose \(0<\E C_0(t,v)\) and \(\E C_0(t,v)^2=o(\E C_0(t,v))\) as \(t\downarrow0\). Bounded continuous predictors and loadings with Gaussian deviations and \(0<H(t)\to0\) suffice, since the first moment is of order \(H(t)\) and the second of order \(H(t)^2\). The inequality
+\(0\le x-1+e^{-x}\le x^2/2\) gives
+\[
+ \lim_{t\downarrow0}\frac{1-S_1(t)}{1-S_0(t)}=e^\ell .
+\]
+Thus the behavior of the failure probabilities near time zero can identify the constant contrast even if neither component is identifiable. The limit gives no regular rate of estimation and may be unavailable with grouped event times. For constant \(k\), adding a vector \(d\) to the trajectory shift and subtracting \(k^\top d\) from the static interaction preserves the event law whenever the intercepts are free.
+
+Alternatively, suppose the law of the continuous Gaussian path \(X(t)=k(t)^\top v\) is known and common. Absorb the mean into a positive continuous rate \(g_a\) for arm \(a\), so the marginal density is
+\[
+ f_a(t)=g_a(t)\E\!\left[e^{X(t)}\exp\left\{-\int_0^t g_a(s)e^{X(s)}\,ds\right\}\right].
+\]
+For two candidate rates on a compact interval the expectations are continuous and bounded away from zero. Their absolute difference is at most a constant times the integrated absolute rate difference through \(t\), by Gaussian exponential moments. Equality of densities gives the same bound for the rate difference. Gronwall's inequality gives equality, and \(\ell=\log(g_1/g_0)\). Unknown covariance requires a separate identification argument.
+
+\begin{example}[Equal survival distributions with different conditional memberships]\label{ti:counter}
+Allow unknown intercept variance and an unrestricted positive continuous baseline. A single stratum with randomized treatment and no early censoring suffices. In model \(i\in\{1,2\}\), take the current value of a linear trajectory with coefficient one. Write the hazard as
+\[
+ h_i(t)\exp\{a\ell_i(t)+X_i(t)\},\qquad
+ X_i(t)=v_{i0}+t v_{i1},\qquad \ell_i(t)=\log r+d_i t.
+\]
+Here \(r>1\), \(d_2>d_1\ge0\) are arm differences in trajectory slope, the static interaction is \(\log r\), and the independent centered normal deviations have variances \(q_i,1\) with \(q_2>q_1>0\). Fix a potential schedule stopped by death or study end. We construct baselines that make the distribution of M identical.
+\end{example}
+
+\begin{proof}
+Denote survivor expectation in model \(i\), arm \(a\), by \(E_{ia}\), and put
+\[
+ m_{ia}=E_{ia}e^{X_i(t)},\quad
+ u_{ia}=\frac{E_{ia}(v_{i1}e^{X_i(t)})}{m_{ia}},\qquad
+ w_{ia}=\frac{\Var_{ia}(e^{X_i(t)})}{m_{ia}} .
+\]
+Among survivors the density of the deviations is proportional to the product of conditional survival and the normal density. Differentiating its normalized expectation gives
+\((\log m_{ia})'=u_{ia}-h_i e^{a\ell_i}w_{ia}\).
+Let \(P_i=u_{i1}-u_{i0}\), \(B_i=e^{\ell_i}w_{i1}-w_{i0}\), \(\rho=m_{10}/m_{20}\), and solve
+\begin{equation}\label{ti:volterra}
+ h_1=\frac{d_2-d_1+P_2-P_1}{\rho B_2-B_1},\qquad h_2=\rho h_1 .
+\end{equation}
+The right side for \(h_2\) uses the new right side for \(h_1\). At zero, \(P_i=0\), \(m_{ia}=e^{q_i/2}\) and the denominator equals \(e^{q_1/2}(r-1)(e^{q_2}-e^{q_1})>0\). Both initial rates are positive.
+
+For existence take a closed uniform ball about the two constant initial rates with radius less than half the smaller rate. On \([0,l]\), \(l\le1\), the conditional survivals for two pairs of input paths differ by at most
+\(Cl\|h-\tilde h\|_\infty e^{|v_{i0}|+|v_{i1}|}\).
+All required moment multipliers have integrable products with this envelope. Their integrated values differ uniformly from the time-zero moments by \(O(l)\), using also \(|e^{t v_{i1}}-1|\le l|v_{i1}|e^{|v_{i1}|}\). All denominators thus stay away from zero for small \(l\). The map in \eqref{ti:volterra} maps the ball into itself and is Lipschitz with constant \(C'l<1\). Its fixed point consists of continuous positive hazards.
+
+The reference marginal hazards \(h_i m_{i0}\) agree. The marginal log ratios \(\ell_i+\log(m_{i1}/m_{i0})\) have identical initial values and, by construction, identical derivatives \(d_i+P_i-h_iB_i\). This also matches the treated survival law. Linear rescaling of the short interval to the reporting window rescales rates, slopes and slope variances and preserves positive definiteness. At any positive time a margin strictly between the two magnitudes gives different GA membership with identical \(D_R\) in the two models.
+\end{proof}
+
+Both models favor GA, but the size of the advantage determines whether a patient meets the positive margin. This example leaves the sign unchanged. It does not imply ambiguity for every covariate design, restriction on the directions or fixed covariance. The distributions of measurements can differ even when M agrees. Joint-model identification still requires the observation and rank conditions of Appendices~\ref{app:consistency} and~\ref{app:fixed}, or another valid argument.

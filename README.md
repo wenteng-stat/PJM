@@ -8,7 +8,7 @@
 
 <sup>&#42;</sup> **Corresponding author** &nbsp; Laurent Briollais · [laurent@lunenfeld.ca](mailto:laurent@lunenfeld.ca)
 
-[Read the manuscript and supplementary material (PDF)](PJM.pdf) · [Research code](code/README.md) · [Numerical checks](code/docs/validation.md)
+[Read the manuscript and supplementary material (PDF)](PJM.pdf) · [LaTeX source](latex/) · [Research code](code/README.md) · [Numerical checks](code/docs/validation.md)
 
 Serial scans show how a tumor responds, yet the regimen must be chosen before that response can be observed. How can scans from earlier patients help us compare treatments for a new patient whose only available information is a baseline clinical and genetic profile?
 

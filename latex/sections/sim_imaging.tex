@@ -1,0 +1,24 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Estimating treatment contrasts with and without tumor measurements in the training sample. Panel A gives paired differences in loss (joint minus survival-only). Parentheses give one MCSE.}\label{tab:sim-read}
+\centering\footnotesize\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{1.20}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{A. Matched survival models, 200 pairs per row}}\\[4pt]
+Setting & $H$ iMSE & $H_{12}$ sign (pp) & $D$ MAE (mo) & Regret (mo) & Class error (pp) \\
+\midrule
+\addlinespace[3pt]\multicolumn{6}{@{}l}{\textit{Current value and slope}}\\[1pt]
+OP & $-.0760$\,($.0054$) & $-4.17$\,($.58$) & $-.210$\,($.017$) & $-.041$\,($.006$) & $-5.54$\,($.63$) \\
+OC & $-.0707$\,($.0052$) & $-5.97$\,($.71$) & $-.202$\,($.017$) & $-.040$\,($.006$) & $-7.00$\,($.84$) \\
+DP & $-.0692$\,($.0055$) & $-4.14$\,($.65$) & $-.181$\,($.017$) & $-.037$\,($.006$) & $-5.04$\,($.73$) \\
+DC & $-.0680$\,($.0049$) & $-4.70$\,($.66$) & $-.189$\,($.016$) & $-.037$\,($.005$) & $-5.33$\,($.69$) \\
+\addlinespace[3pt]\multicolumn{6}{@{}l}{\textit{Transformed slope alone}}\\[1pt]
+OP & $-.0349$\,($.0037$) & $-1.99$\,($.28$) & $-.122$\,($.013$) & $-.022$\,($.003$) & $-3.03$\,($.43$) \\
+OC & $-.0353$\,($.0038$) & $-2.16$\,($.47$) & $-.125$\,($.013$) & $-.021$\,($.004$) & $-3.38$\,($.63$) \\
+DP & $-.0307$\,($.0034$) & $-1.69$\,($.36$) & $-.100$\,($.012$) & $-.020$\,($.004$) & $-2.46$\,($.53$) \\
+DC & $-.0306$\,($.0036$) & $-1.63$\,($.30$) & $-.105$\,($.013$) & $-.017$\,($.003$) & $-2.75$\,($.51$) \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Directions, variance components, association coefficients and basis are known. The indices share one variable in OP and OC and none in DP and DC. iMSE is the time-averaged mean squared error. MAE and regret are in months (mo). Rate differences are in percentage points (pp).\par}
+\end{minipage}
+\end{center}

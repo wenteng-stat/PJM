@@ -1,0 +1,22 @@
+\clearpage
+\subsection{Would an equivalent feature coding change the fit?}\label{sim:coding}
+
+After reviewing the results in Appendix~\ref{sim:active}, we reused all 1,000 training samples and 2,048 test profiles. We recoded the two survival features as \(Z_\pm=(G_1\pm G_3)/\sqrt{2}\), so that
+\[
+ V=.8G_1-.6G_3=(.2Z_+ +1.4Z_-)/\sqrt{2}.
+\]
+With fixed supports and no directional penalty, the transformation preserves \(F\) at corresponding parameters and all true treatment contrasts. The three starts in Algorithm~\ref{alg:outer} now point along \(G_1,-G_3,G_3\), respectively. The coarse \(10^\circ\) search grid also shifts by \(5^\circ\) in the original plane, so this comparison cannot isolate the effect of starting distance.
+
+\paragraph{Initial competition.}
+By sweep 11 the leader was closer to the truth than the nearest start (\(36.87^\circ\)) in 956 samples. Its mean distance was \(12.81^\circ\). At convergence before search, the original and new codings gave mean distances of \(12.83^\circ\) and \(13.04^\circ\), respectively.
+
+\input{appendices/coding_table}
+
+\paragraph{Search after selection.}
+Under the new coding all 13 restarts increased \(F\). All four losses decreased in nine samples and increased in the other four. The other 987 fits were unchanged. Search corrected 2.504 classifications and introduced 1.527 errors per 1,000 profiles. It added 1.23 CPU seconds per sample (MCSE .03). The effect of search on class error differed by \(-.042\) percentage points between codings (new minus original, paired MCSE .052).
+
+\paragraph{Agreement in the objective.}
+Before the search, \(F\) was higher by more than .1 under the original coding in ten samples and under the new coding in two. After search, one gap in each direction remained and no new gap exceeded .1. In a post hoc review of the ten pairs that came within the margin, we found that only the fit with the lower initial \(F\) restarted in each pair. Its four losses fell in seven samples and rose in three.
+
+\paragraph{Two trials with negative conditional gain.}
+Under the new coding, screening out saved trials with \(\Delta Q_P<-10^{-7}\) would have missed two restarts. In samples 603 and 671 the winners gained .515 and .197 in \(F\), respectively. After restarting, class error fell by 15.48 percentage points in 603 and rose by 7.28 in 671. Both samples are among the seven examples in Figure~\ref{fig:active}.

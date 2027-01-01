@@ -1,0 +1,28 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Recovery of the true genetic features along the screening path and at the selected penalty. Each entry in the first four numerical columns counts samples.}\label{tab:sim-support}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Support & Path all & Top all & Path exact & Top exact & FP & FN & All if seen \\
+\midrule
+\addlinespace[3pt]\multicolumn{8}{@{}l}{\textit{OP (200 samples)}}\\[1pt]
+Longitudinal & 200 & 194 & 148 & 116 & $.700$ & $.030$ & 97.0\% \\
+Survival & 180 & 59 & 33 & 27 & $.565$ & $.855$ & 32.8\% \\
+Both & 180 & 58 & 18 & 16 & $1.265$ & $.885$ & 32.2\% \\
+Shared union & 167 & 13 & 27 & 10 & $.225$ & $.955$ & 7.8\% \\
+\addlinespace[3pt]\multicolumn{8}{@{}l}{\textit{OC (200 samples)}}\\[1pt]
+Longitudinal & 200 & 199 & 157 & 133 & $.535$ & $.005$ & 99.5\% \\
+Survival & 183 & 63 & 46 & 35 & $.570$ & $.890$ & 34.4\% \\
+Both & 183 & 63 & 29 & 20 & $1.105$ & $.895$ & 34.4\% \\
+Shared union & 181 & 6 & 24 & 2 & $.230$ & $.980$ & 3.3\% \\
+\addlinespace[3pt]\multicolumn{8}{@{}l}{\textit{ON (200 samples)}}\\[1pt]
+Longitudinal & 200 & 195 & 113 & 91 & $.900$ & $.025$ & 97.5\% \\
+Survival & 198 & 112 & 91 & 68 & $.485$ & $.480$ & 56.6\% \\
+Both & 196 & 111 & 41 & 32 & $1.385$ & $.505$ & 56.6\% \\
+Shared union & 183 & 43 & 48 & 30 & $.310$ & $.855$ & 23.5\% \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Path denotes at least one eligible grid point and Top the selected point. All permits extra columns. In the rows labeled Both, the criterion must hold for both supports at the same grid point. FP and FN give mean extra and omitted features at the selected point, summed across the two supports for Both. The last column gives the percentage retaining all true features at the selected point among paths with at least one such candidate. ON retains prognostic effects.\par}
+\end{minipage}
+\end{center}

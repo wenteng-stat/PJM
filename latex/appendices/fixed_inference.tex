@@ -1,0 +1,645 @@
+\section{Inference with a prespecified spline basis}\label{app:fixed}
+
+A patient who dies at time \(t\) contributes an event at \(t\) and any tumor measurements taken up to \(t\). Even the last scan can change the posterior distribution of the trajectory and hence our estimate of the patient's relative risk at an earlier event time. This dependence enters both the score expansion and the inverse of the information matrix. We prove Theorem~\ref{thm:fixed} by relating the two calculations to the same population information. For Corollary~\ref{cor:fixed-targets} we also need derivatives of survival with respect to the whole baseline measure.
+
+\newcommand{\jtf}{\vartheta_f}
+\newcommand{\jtz}{\vartheta_{f0}}
+\newcommand{\jth}{\widehat\vartheta_f}
+\newcommand{\jpf}{P_f^\star}
+\newcommand{\jH}{\widehat H}
+\newcommand{\jI}{\mathcal I}
+\newcommand{\jB}{\mathcal B}
+\newcommand{\jK}{\mathcal K}
+\newcommand{\jc}{\mathfrak c}
+\newcommand{\jE}{\mathcal E}
+\newcommand{\jG}{\mathbb G_n}
+\newcommand{\jEff}{I_{\rm eff}}
+\newcommand{\jSe}{S_{\rm eff}}
+\newcommand{\jpair}[2]{\langle #1,#2\rangle_0}
+\newcommand{\jOp}{\mathrm{op}}
+\newcommand{\jTV}{\mathrm{TV}}
+
+\subsection{Model and assumptions}\label{fix:assumptions}
+
+Write \(V=(G_1,G_2,X,Y)\) for the baseline variables, with \(X=0,1\), and \(O\) for one record \(D_i\) in Section~\ref{sec:estimation}. We observe \(T=\min(S,C_{\!c})\), \(\Delta=\ind\{S\le C_{\!c}\}\), and the measurements \(Z\) at the observed visits. Here \(S\) is death time and \(C_{\!c}\) is censoring time. In the affine order of Table~\ref{sub:tab:inf-coordinates}, \(\tau_0=A^\top,\tau_1=B^\top\) are column vectors. For \(W_1=\chi^\top G_1\), \(W_2=\alpha^\top G_2\), put
+\begin{align}
+ u&=\mu+\rho^\top Y+\phi W_1+X(\tau_0+\tau_1 W_1),&
+ d&=\beta^\top Y+\eta W_2+X B_\lambda(W_2)^\top\xi,\notag\\
+ q(t,b)&=d+b^\top\D(t)\gamma,&
+ r_t(b)&=\exp\{q(t,b)\}.
+ \label{eq:fix-model}
+\end{align}
+As in \eqref{eq:complete-factors}, \(b\mid V\sim N_p(u,\Sigma)\) and the conditional hazard is \(h(t)r_t(b)\), with \(dH=h\,dt\) under the sampling law. Subscript 0 denotes truth, in particular \(\tau_{0,0},\tau_{1,0}\) for the two affine coefficients. Write \(P_0\) for expectation under the true law, \(\Pn\) for the sample average and \(\jG=\sqrt n(\Pn-P_0)\).
+
+The following assumptions apply to this appendix. Full rank of a random row means positive definiteness of its population second moment in the indicated arm.
+
+\begin{enumerate}[label=\textbf{J\arabic*.},ref=J\arabic*,leftmargin=2.8em]
+\item\label{fix:design} Patients are i.i.d., the covariates are bounded, both arms have positive probability and all dimensions except the number of jumps are fixed. In arm 0 the rows
+\((1,G_1^\top,Y^\top)\) and \((1,G_2^\top,Y^\top)\) have full rank. In arm 1 the same holds for \((1,G_1^\top)\) and \(B_\lambda(W_{2,0})^\top\). The two feature sets may overlap. Remark~\ref{rem:other-arm} gives an alternative longitudinal condition.
+
+\item\label{fix:visits} Given \(V\), assume joint independence of the schedule--censoring pair and the vector of latent coefficients, death time and potential errors. More specifically, the potential schedule consists of a bounded number of visits in \([0,L]\) and is independent of the latent coefficients, death, censoring and errors. All visits through \(T\), inclusive, are recorded. The potential errors are independent \(N(0,\sigma^2)\) variables independent of \((b,S,C_{\!c})\) given \(V\). Also given \(V\), censoring is independent of \(b,S\) and the errors, has a density on \([0,L)\) and mass at \(L\) at least \(\pi_C>0\), with no later follow-up. The trajectory basis \(c\) is continuous. For some \(0\le t_e<L\), the design \(\design_e\) with rows \(c(s)^\top\) at potential visits through \(t_e\) has rank \(p\) with positive probability given almost every \(V\). If \(\sigma^2\) is unknown, the full potential design \(\design\) has more rows than its rank with positive probability.
+
+\item\label{fix:link} The known matrix \(\D\) is continuous and
+\(\int_{t_e}^L\D(t)^\top\D(t)\,dt\succ0\).
+The fixed operators of Appendix~\ref{cons:app:operators} apply whenever their transformed columns satisfy these conditions. With \(c(t)=(1,t)^\top\), the value and slope columns satisfy the test separately or together. We allow \(\gamma_0=0\).
+
+\item\label{fix:compact} The finite parameters lie in a compact set, with the eigenvalues of \(\Sigma\) and the measurement variance bounded away from zero. Each direction lies on a closed unit hemisphere with its specified anchor strictly positive at truth. Truth is interior in the free coordinates. The true baseline hazard \(h_0\) is continuous, bounded and bounded away from zero on \([0,L]\). The fitted jumps are unrestricted and positive.
+
+\item\label{fix:cubic} The model is correctly specified. Use a fixed full cubic B-spline basis with simple interior knots in \eqref{eq:fix-model}. Enclose the scores or continue the end polynomials as in Appendix~\ref{est:sec:preprocessing}. The second derivatives are Lipschitz on the compact score range.
+
+\item\label{fix:signal} A free longitudinal direction requires \((\phi_0,\tau_{1,0})\ne(0,0)\). For a free survival direction assume \(\eta_0\ne0\), or, when \(\eta_0=0\), impose both of the following tests in arm 1. Equality \(f(a^\top G_2)=\lambda_0(W_{2,0})\) almost surely for an admissible spline and anchored unit direction must imply \(a=\alpha_0\). In addition the row
+\begin{equation}
+ \big(B_\lambda(W_{2,0})^\top,\ 
+   \lambda'_0(W_{2,0})G_2^\top U_{\alpha_0}\big)
+ \label{eq:fix-localrank}
+\end{equation}
+must have full rank, where \(U_{\alpha_0}\) spans the true tangent space. A one-column direction is fixed by its sign and requires no signal test.
+
+\item\label{fix:fit} Fix all transformations, supports, association terms, bases and knots in advance. Set both directional weights to zero. Use exact integration and any measurable global maximizer of the jump criterion with deterministic \(s_n=\kappa_{\lambda,n}\ge0\). Take \(s_n=o(n)\) for consistency and curvature. For a distributional limit take \(s_n/\sqrt n\to\kappa<\infty\), with \(\kappa=0\) in the main text.
+\end{enumerate}
+
+Compact coefficient sets here replace the function balls of Appendix~\ref{app:consistency}. For full rank of the treated spline design we need at least as many distinct scores among treated patients as basis functions. Even then, some basis functions may vanish at every observed score. A penalty can make a coefficient block invertible even when the data do not identify all its entries.
+
+\paragraph{Coordinates and penalty.}
+Group the intercepts and slopes in \(C\) separately and move \(\zeta\) past both direction tangents in \eqref{eq:main-coordinates}. The resulting order is \((\jtf,\zeta)\), with
+\[
+ \jtf=(\mu,\tau_0,\tau_1,\phi,\vecop(\rho),\vech(\Sigma),
+               d_\sigma,\eta,\beta,\gamma,\xi,r_\chi,r_\alpha)
+\]
+written in blocks. Omit \(d_\sigma\) if known. Use the same permutation for scores, gradients and both axes of the information. For either true direction \(a_0\), center \eqref{eq:main-tangent-charts} at \(a_0\) with frame \(U_0\). Near \(a_0\), use the aligned frame
+\[
+ P_a U_0(U_0^\top P_a U_0)^{-1/2},\qquad P_a=I-aa^\top .
+\]
+A different orthonormal frame requires the same rotation of the corresponding coordinates in every calculation. The aligned chart transition has derivative tending to identity and bounded second derivative. Its extra Hessian term multiplies the tangent score and vanishes at stationarity. For the numerical solutions below this term divided by \(n\) tends to zero in probability. Optimization itself uses the hemispheres, so the local charts are needed only near truth.
+
+Let \(\jpf\) embed \(R_\lambda\) in the finite \(\xi\) block with zeros elsewhere. In this order \(P=s_n\diag(\jpf,0)\). At distinct event times \(t_j=t_j^e\), write \(d_j=n_j\) for the death counts and \(dH=\sum_j a_j\delta_{t_j}\). With \(w=(\jtf,H)\) and \(H=0\) if there are no events, define
+\begin{align}
+ F_H(t,b)&=\int_{[0,t]}r_s(b)\,dH(s),\qquad
+ K_w(O)=\int f^B(b)f^L(b)\exp\{\Delta q(T,b)-F_H(T,b)\}\,db,\notag\\
+ \ell_n^P(w)&=\sum_j d_j\log a_j+\sum_i\log K_w(O_i)
+                       -\tfrac12 s_n\xi^\top R_\lambda\xi .
+ \label{eq:fix-obj}
+\end{align}
+Thus the coefficient of the roughness integral on the average scale of \eqref{cons:eq:criterion} is \(s_n/(2n)\). For a continuous baseline the observed density instead contains \(h(T)^\Delta K_w(O)\) times the parameter-free factors in \eqref{cons:eq:density}. Death ties have probability zero under this law.
+
+\subsection{Observed scores and posterior moments}\label{fix:scores}
+
+Use \(\E_*,\Cov_*\) for posterior moments under the integrand of \(K_w\). A dot denotes differentiation along a finite coordinate vector \(x\), holding \(b\) fixed. With \(M=\Sigma^{-1}\), \(e_b=b-u\), observed design \(\design_T\) and \(m\) measurements, the complete finite score \(U\) from Appendix~\ref{app:information} satisfies
+\begin{align}
+ x^\top U={}&\dot u^\top M e_b+\tfrac12\{e_b^\top M\dot\Sigma M e_b-\tr(M\dot\Sigma)\}
+     +\tfrac12\dot d_\sigma\{\norm{Z-\design_T b}^2/\sigma^2-m\}\notag\\
+ &+\Delta\dot q(T,b)-\int_{[0,T]}\dot q(s,b)r_s(b)\,dH(s).
+ \label{eq:fix-complete}
+\end{align}
+Here \(\dot u,\dot d,\dot k\) follow \eqref{eq:main-profile-predictor-diff} for the observed arm, and \(\dot q(s,b)=\dot d+b^\top\dot k(s)\). Write
+\[
+ S_f=\E_*U,\qquad R_t=\ind\{T\ge t\}r_t(b),\qquad r_O(t;w)=\E_* R_t.
+\]
+Suppress \(w\) at truth. With \(r(t)=P_0r_O(t)\), conditional failure probabilities and iterated expectation give
+\begin{equation}
+ dN(t)=P_0\{\Delta\delta_T(dt)\}=r(t)\,dH_0(t),\qquad
+ r(t)=\E_0[\ind\{T\ge t\}r_t(b)].
+ \label{eq:fix-event}
+\end{equation}
+The posterior risk at \(t\) uses the patient's full record, including observations made later. Identity~\eqref{eq:fix-event} requires no predictability of this risk.
+
+For bounded continuous \(a\), perturb \(dH_0\) to \((1+\epsilon a)dH_0\). The joint score is
+\begin{equation}
+ S[x,a]=x^\top S_f+S_H[a],\qquad
+ S_H[a]=\Delta a(T)-\int a(s)r_O(s)\,dH_0(s).
+ \label{eq:fix-score}
+\end{equation}
+Time integrals without limits are over \([0,L]\). We work on \(\jE=\R^{\dim\jtf}\oplus L^2(dH_0)\), with product inner product \(\jpair{\cdot}{\cdot}\).
+
+\paragraph{Bounds for differentiation.}
+The argument for Lemma~\ref{cons:lem:bounds} uses bounded designs and Gaussian parameters, bounded time loadings and a fixed mass bound \(H(L)\le b_0\). These properties hold here under \ref{fix:design}--\ref{fix:cubic}. In particular, for constants allowed to depend on \(b_0\) and \(c>0\),
+\begin{equation}
+ |\log K_w|\le C(1+\norm Z^2),\qquad
+ \E_* e^{c\norm b}\le C_c\exp(C_c\norm Z).
+ \label{eq:fix-envelope}
+\end{equation}
+For the first bound restrict the lower integral to \(\norm b\le1\) and drop \(e^{-F_H}\) for the upper bound. For the second, the negative log posterior has Hessian
+\[
+ M+\sigma^{-2}\design_T^\top\design_T+
+       \int_{[0,T]} r_s(b)k(s)k(s)^\top\,dH(s)\succeq c_* I .
+\]
+Its mode has norm at most \(c_*^{-1}\) times the norm of the gradient at zero, hence at most \(C(1+\norm Z)\). Along each ray from the mode, subtracting \(c_*\) times squared distance divided by two leaves a nondecreasing potential. Averaging over rays gives a decreasing radial density ratio relative to a centered Gaussian with covariance \(c_*^{-1}I\). The radius is therefore stochastically dominated by that Gaussian radius. This proves \eqref{eq:fix-envelope} also for the restricted affine model.
+
+Posterior moments of fixed products of complete scores, their first derivatives and risks are bounded by \(M_O=C\exp(C\norm Z)\), enlarging \(C\) as needed. The norm \(\norm Z\) cannot exceed that of the full vector of potential measurements. Given the design and schedule, this vector is Gaussian with uniformly bounded mean and covariance. Thus \(M_O\) has all finite moments. By \eqref{eq:fix-event} and Cauchy--Schwarz both parts of \(S_H[a]\) are continuous into \(L^2(P_0)\) in the \(L^2(dH_0)\) norm. This extends \eqref{eq:fix-score} by density without requiring a positive linear path for every unbounded \(a\).
+
+For smooth finite paths and bounded continuous baseline paths, the complete density and its first two derivatives are dominated by a Gaussian envelope in \(b\) and the full potential measurements times an exponential linear in their norms. Indeed, the visit bound and the covariance bounds control the joint Gaussian eigenvalues, \(e^{-F_H}\le1\), and differentiating the risk introduces only exponential and polynomial factors. Integrate death time against Lebesgue measure through \(L\) plus a separate outcome for survival beyond \(L\). The observation map is parameter free. These bounds justify differentiating probabilities twice and using the information identity for the observed law. The covariate, schedule and censoring factors enter multiplicatively as in \eqref{cons:eq:density}. Mixed log derivatives with bounded centered tilts of those factors vanish, so their scores are orthogonal to \eqref{eq:fix-score}. Our score projection concerns this path model.
+
+\subsection{Identification and injectivity of the score}\label{fix:id}
+
+To identify the parameters we show that two different parameter values cannot give the same observed law. For the information bound we also have to exclude a nonzero perturbation that leaves the law unchanged to first order. We establish the two properties separately, allowing the arm-specific rank conditions in \ref{fix:design}.
+
+\paragraph{What the observed history determines.}
+On \(T=L\) the entire potential schedule is observed. This event has positive probability given almost every \(V\) and schedule. Project the measurements onto the orthogonal complement of the columns of \(\design\). If its dimension is \(j>0\), the squared residual norm has law \(\sigma^2\chi_j^2\) even after survival selection. Its Laplace transform at one is \((1+2\sigma^2)^{-j/2}\). Thus the residual condition in \ref{fix:visits} identifies an unknown \(\sigma^2\).
+
+For \(t\ge t_e\), on \(\{T\ge t\}\) the early visits are observed. Put
+\[
+ g_t(b)=\varphi_{u,\Sigma}(b)e^{-F_H(t,b)},\qquad
+ W_e=(\design_e^\top\design_e)^{-1}
+\]
+on any full-rank early pattern, with \(\varphi\) the normal density. Let \(Q_V^e\) be the early pattern law given \(V\). For a pattern \(\mathcal R_e\) and early measurements \(Z^e\), the Fourier transform of \(W_e\design_e^\top Z^e\) jointly with this pattern and \(\{T\ge t\}\), conditional on \(V\), is
+\begin{equation}
+ Q_V^e(d\mathcal R_e)\Pr(C_{\!c}\ge t\mid V)
+   e^{-\sigma^2\omega^\top W_e\omega/2}
+             \int e^{\mathrm i\omega^\top b}g_t(b)\,db .
+ \label{eq:fix-history}
+\end{equation}
+We retain the probability of observing these histories in the transform. The factorization follows from independence in \ref{fix:visits}. One can test the transform against arbitrary bounded functions of \(V,\mathcal R_e\). A countable dense set of frequencies and times including \(L\) gives a common full-measure set. Continuity and Fourier uniqueness then recover \(g_t(b)\) for every \(b\) and \(t\ge t_e\) at almost every \(V\). This uses positive conditional probability of full early rank and needs no moment of \(W_e\).
+
+\paragraph{Equality of observed laws.}
+Keep the observation mechanisms fixed and compare a positive continuous candidate hazard with the truth. Since \(-\partial_t\log g_t(b)=h(t)r_t(b)\), equality on the late interval gives
+\[
+ \log\{h(t)/h_0(t)\}+d-d_0+b^\top\D(t)(\gamma-\gamma_0)=0.
+\]
+Comparing the coefficients of \(b\) and applying \ref{fix:link} identifies \(\gamma\). The control rank for \((1,G_2^\top,Y^\top)\) identifies the late baseline, \(\beta\) and \(\eta\alpha\). Substitution in both arms gives \(d=d_0\).
+
+At \(L\) the Gaussian log density ratio equals a difference of Laplace transforms of compactly supported measures, obtained by mapping \(e^d\,dH\) and its true counterpart through \(k\). Lemma~\ref{cons:lem:laplace} applies because \(k\) is continuous on a compact interval. The polynomial log ratio must be constant, identifying \(u,\Sigma\) by its linear and quadratic coefficients. For the earlier baseline use the marginal survival \(\int g_t(b)\,db\), observable at every \(t\) after dividing the probability of \(T\ge t\) by the positive censoring survival. At fixed admissible \(V\), its time derivative is \(-h(t)Q_H(t)\), where \(Q_H(t)=\int r_t(b)g_t(b)\,db\) has a positive minimum. The inequality \(|e^{-x}-e^{-y}|\le |x-y|\) for nonnegative \(x,y\) and Gaussian moments give
+\[
+ |Q_H(t)-Q_{H_0}(t)|\le C\int_0^t |h-h_0|(s)\,ds .
+\]
+Equality of the survival derivatives gives the same bound for \(|h-h_0|(t)\), so Gronwall's inequality identifies \(h\) throughout.
+
+From the control mean we recover \(\mu,\rho,\phi\chi^\top\). Subtracting these terms from the treated mean identifies \(\tau_0,\tau_1\chi^\top\) by treated rank. A nonzero row of either product determines the line of \(\chi\), and the anchor fixes the sign. The same argument identifies \(\alpha\) from \(\eta\alpha\) when \(\eta_0\ne0\). Otherwise the control identity forces \(\eta=0\) and the global test in \ref{fix:signal} identifies a free \(\alpha\). One-column directions are already fixed. Treated spline rank then identifies \(\xi\).
+
+\paragraph{A zero observed score.}
+Suppose \(S[x,a]=0\) almost surely. The derivative of every bounded observed test is zero. Approximate \(a\) by bounded continuous directions in \(L^2(dH_0)\), hence also in \(L^1(dH_0)\). The score continuity and Gaussian bounds above pass the integrated derivatives to the limit. For the variance test, subtract the true conditional Laplace transform before testing on \(T=L\) and the specified residual dimension. This removes the derivative of the selection probability. The nonzero derivative of the transform gives \(\dot{\sigma^2}=0\). Differentiating \eqref{eq:fix-history} now gives \(\dot g_t=0\) on the late interval by the same countable tests. Even before eliminating the variance derivative, its noise factor is bounded since \(u'e^{-\sigma^2 u'/2}\) is bounded for \(u'\ge0\).
+
+At truth the resulting identity is
+\begin{equation}
+ \dot{\log\varphi}_{u,\Sigma}(b)=
+  \int_{[0,t]}r_s(b)\{a(s)+\dot d+b^\top\D(s)\dot\gamma\}\,dH_0(s),
+ \qquad t_e\le t\le L .
+ \label{eq:fix-null}
+\end{equation}
+Differentiate in \(t\) almost everywhere. The expression in braces vanishes for all \(b\) by a countable dense set and continuity, with common time and covariate null sets handled by Fubini. The late Gram and control rank give
+\(\dot\gamma=0,\ \dot\beta=0,\ \dot\eta\alpha_0+\eta_0\dot\alpha=0\) and \(a=0\) on the late interval almost everywhere. Thus \(\dot d=0\) in both arms. At \(L\) only the integral of \(r_s(b)a(s)\) remains in \eqref{eq:fix-null}. This is the Laplace transform of a compactly supported finite signed measure. Lemma~\ref{cons:lem:laplace} forces the Gaussian log derivative to be constant, and \eqref{eq:fix-complete} gives \(\dot\Sigma=0,\dot u=0\).
+
+Differentiating the marginal survival identity first along the path and then in time gives \(a(t)Q_{H_0}(t)+\dot Q(t)=0\) almost everywhere, with
+\[
+ \dot Q(t)=-\int r_t(b)g_t(b)
+                   \int_{[0,t]}r_s(b)a(s)\,dH_0(s)\,db .
+\]
+It follows that \(|a(t)|\le C\int_{[0,t]}|a|\,dH_0\), which gives \(a=0\) almost everywhere. The longitudinal ranks applied to \(\dot u=0\) give zero derivatives of the intercepts and clinical coefficients and
+\(\dot f\chi_0^\top+f_0\dot\chi^\top=0\) for \(f=\phi,\tau_1\). Right multiplication by \(\chi_0\) gives \(\dot f=0\) by tangency. The signal gives \(\dot\chi=0\) whenever needed. Similarly \(\dot\eta=0\) and, if \(\eta_0\ne0\), \(\dot\alpha=0\). The remaining treated equation uses spline rank alone for a fixed direction and \eqref{eq:fix-localrank} for a free direction with zero main effect. It gives \(\dot\xi=0\) and any remaining direction derivative is zero. Hence \(x=0\).
+
+\begin{remark}[Learning the longitudinal direction from either arm]\label{rem:other-arm}
+Write \(u_x=b_x^0+\rho^\top Y+f_x\chi^\top G_1\), where \(b_x^0=\mu+x\tau_0\) and \(f_x=\phi+x\tau_1\). For either arm \(x\), the two longitudinal ranks and the longitudinal signal condition can be replaced by full rank of \((1,G_1^\top,Y^\top)\) in arm \(x\), \(f_{x,0}\ne0\) if the direction is free, and full rank of \((1,W_{1,0})\) in arm \(1-x\).
+
+Indeed, the previous recovery of \(u\) used only the survival ranks. In arm \(x\) we recover \(b_x^0,\rho,f_x\chi^\top\), and hence the anchored direction and \(f_x\). Subtract the common clinical term in the other arm and use its two-column rank to recover the remaining intercept and slope. Differencing recovers \(\tau_0,\tau_1\). Locally, the first rank gives \(\dot b_x^0=0,\dot\rho=0\) and \(\dot f_x\chi_0^\top+f_{x,0}\dot\chi^\top=0\). Tangency and the signal give \(\dot f_x=\dot\chi=0\). The second rank then gives \(\dot b_{1-x}^0=\dot f_{1-x}=0\). This argument uses the same \(\rho,\chi\) in both arms. It does not imply treatment overlap or change the assumptions of Appendix~\ref{app:consistency}.
+\end{remark}
+
+\subsection{Consistency in the fixed spline space}\label{fix:consistent}
+
+Define \(r_n(t;w)=\Pn r_O(t;w)\), \(\bar r(t;w)=P_0 r_O(t;w)\) and \(dN_n=\Pn\{\Delta\delta_T\}\). Throughout this subsection \(s_n=o(n)\). The mass and comparison arguments of Appendix~\ref{app:consistency} apply with the true spline in every fitting space. We give the details that allow different feature sets and the arm-specific design conditions.
+
+\paragraph{Existence and baseline mass.}
+At a death the factor \(a_j r_{t_j}e^{-a_jr_{t_j}}\) is bounded by \(e^{-1}\) and tends to zero as \(a_j\) tends to zero or infinity, uniformly over compact finite parameters at each fixed \(b\). The remaining survival factors are bounded by one. Gaussian domination thus confines the jumps in a nonempty likelihood superlevel set to a compact subinterval of \((0,\infty)\) for the given sample. Continuity yields existence. At a maximum the jump equations for the integrated criterion are
+\begin{equation}
+ n\widehat a_j r_n(t_j;\widehat w)=d_j .
+ \label{eq:fix-jump}
+\end{equation}
+
+For \(s=H(L)>1\), compare \(H\) with \(H/s\) at the same finite parameters as in Lemma~\ref{cons:lem:baseline}. Absorb \(f^B f^L e^{\Delta q(T,b)}\) into a constant times a normal law with bounded covariance and mean bounded by \(C(1+\norm Z)\). Put \(F=F_{H/s}(T,b)\). Jensen's inequality bounds the log expectation of \(e^{-F}\) below by \(-M_O\). At \(T=L\), \(F\ge e^{-C(1+\norm b)}\), so \(e^{-sF}\le C_\nu(sF)^{-\nu}\) for any \(\nu>0\) gives
+\[
+ \frac{\ell_n^P(\jtf,H)-\ell_n^P(\jtf,H/s)}n
+ \le\{\Pn\Delta-\nu\Pn\ind(T=L)\}\log s+\Pn M_O .
+\]
+Choose \(\nu>2/P_0(T=L)\), possible by \ref{fix:visits} and positive conditional survival. The strong law bounds \(\jH(L)\) by a fixed constant eventually almost surely.
+
+\paragraph{Uniform laws.}
+On this mass bound use the compact product of the finite parameter space and nonnegative measures in the weak topology. For any fixed limit \(w\), a random \(T<L\) almost surely avoids the at most countably many atoms of \(dH\). At \(T=L\) the integral uses the whole interval. Thus the stopped integrals converge almost surely at this fixed limit, and Gaussian domination yields the same continuity for \(\log K_w\) and posterior moments. For the external time in \(r_O\), \(\ind\{T\ge t\}\) is almost surely continuous at each fixed \(t\), including from the left at \(L\). The same holds with two external times.
+
+By \eqref{eq:fix-envelope} the expected local oscillation about each point tends to zero. Cover the compact index set by finitely many neighborhoods with mean oscillation less than \(\epsilon\). Strong laws for the centers and oscillations bound the limiting uniform error by \(2\epsilon\). Take \(\epsilon\downarrow0\). For measurability, approximate parameters on countable dense sets, move measure atoms or mesh masses to the left on rational grids with rational weights and approach cutoffs from below, retaining endpoints. These choices preserve inclusive integrals in the limit. This proves the uniform laws of Lemma~\ref{cons:lem:gc} here and continuity of the population averages. In particular \(\bar r(t;w)\) is uniformly positive by compactness and the positive contribution from \(T=L\).
+
+\paragraph{Identification of the limit.}
+The comparison measure \(dH^\circ=dN_n/r\) converges weakly almost surely to \(dH_0\) by \eqref{eq:fix-event} and the strong law. Its cumulative converges uniformly by monotonicity and continuity of \(H_0\). Along any convergent subsequence of the fits with limit \(w_*\), the uniform laws and \eqref{eq:fix-jump} give
+\[
+ dH_*=\frac{r}{\bar r(\cdot;w_*)}\,dH_0 .
+\]
+In particular the limit has a positive continuous density \(h_*\). Compare \(\widehat w\) with \((\jtz,H^\circ)\) in \eqref{eq:fix-obj}. At each event the log jump ratio is \(\log\{r(t_j)/r_n(t_j;\widehat w)\}\). Uniform convergence of the risks and weak convergence of \(dN_n\) give the limit of its average. The true penalty divided by \(n\) vanishes. Dropping the nonnegative fitted penalty yields
+\[
+ 0\le P_0\{\Delta\log(h_*/h_0)(T)+\log(K_{w_*}/K_{w_0})\}
+       =-\KL(P_0,P_{w_*})\le0 .
+\]
+The density comparison is made only after establishing continuity of the limiting hazard. Section~\ref{fix:id} now gives uniqueness, including all spline coefficients. Thus \(\jth\to\jtz\) and \(\norm{\jH-H_0}_\infty\to0\) almost surely.
+
+\subsection{Population information and projection of the baseline score}\label{fix:pop}
+
+At a general \(w\), differentiation of the posterior expectation gives the following coefficients, with scores written as columns,
+\begin{align}
+ \jB_O&=-\partial_{\jtf} S_f=\E_*[-\partial_{\jtf} U]-\Cov_*(U,U),\notag\\
+ \jc_O(t)&=\nabla_{\jtf} r_O(t)
+       =\E_*[R_t\nabla_{\jtf} q(t,b)]+\Cov_*(U,R_t),\notag\\
+ \jK_O(t,s)&=\Cov_*(R_t,R_s).
+ \label{eq:fix-coefs}
+\end{align}
+An additive change \(dF\) of the baseline measure contributes \(-\int R_s\,dF(s)\) to the log derivative of the integrand. In particular
+\begin{equation}
+ \partial_H S_f[dF]=-\int\jc_O(s)\,dF(s),\qquad
+ \partial_H r_O(t)[dF]=-\int\jK_O(t,s)\,dF(s).
+ \label{eq:fix-add}
+\end{equation}
+We differentiate along segments of nonnegative measures, taking one-sided derivatives at the endpoints. The resulting linear expressions extend to signed measures. Exponentiating an arbitrary negative jump inside the Gaussian integral need not give a finite value.
+
+Let \(\jB,\jc,\jK\) be the expectations in \eqref{eq:fix-coefs} at truth. Write
+\[
+ C_H a=\int\jc(s)a(s)\,dH_0(s),\qquad
+ D_H a=r a-\int\jK(\cdot,s)a(s)\,dH_0(s),\qquad
+ \jI=\begin{pmatrix}\jB&C_H\\ C_H^*&D_H\end{pmatrix}.
+\]
+For \(y=(x,a),y'=(x',a')\in\jE\), we have
+\begin{equation}
+ P_0\{S[y]S[y']\}=\jpair{y}{\jI y'}.
+ \label{eq:fix-isometry}
+\end{equation}
+For bounded continuous directions use the information identity on the baseline path \((1+\epsilon a+\epsilon'a')dH_0\). The event log density contributes \(P_0\Delta a(T)a'(T)=\int raa'\,dH_0\). The remaining blocks follow from \eqref{eq:fix-coefs} and \eqref{eq:fix-add}. Continuity extends the identity to \(\jE\).
+
+\paragraph{A uniform lower bound.}
+The coefficients are continuous by the oscillation argument of Section~\ref{fix:consistent}, and \(r_*=\min_t r(t)>0\). Let \(M_r\) denote multiplication by \(r\). The difference \(\jI-\diag(I,M_r)\) is compact, since the cross blocks have finite rank and the bounded kernel on a finite measure square is Hilbert--Schmidt. If unit vectors \(y_j\) had \(\jpair{y_j}{\jI y_j}\to0\), positivity would imply
+\(\norm{\jI y_j}^2\le\norm{\jI}_{\jOp}\jpair{y_j}{\jI y_j}\to0\).
+Pass to a subsequence on which the compact part converges and apply the bounded inverse of \(\diag(I,M_r)\). The vectors would converge to a unit vector with zero score, contrary to Section~\ref{fix:id}. Thus
+\begin{equation}
+ \jpair{y}{\jI y}\ge c_0\norm y_{\jE}^2
+ \quad\text{for every }y\in\jE,\qquad c_0>0 .
+ \label{eq:fix-lower}
+\end{equation}
+Restriction gives the same bound for \(D_H\). Both self-adjoint operators are onto since their ranges are closed by the bound and their orthogonal complements are the zero kernels. Both inverses are bounded.
+
+\paragraph{Projection.}
+For finite \(x\), let \(a_x=D_H^{-1}C_H^*x\). The equation \(D_Ha_x=\jc^\top x\) gives a continuous representative by division by \(r\). By \eqref{eq:fix-isometry} and \eqref{eq:fix-lower} the baseline score space is closed and \(x^\top S_f-S_H[a_x]\) is orthogonal to it. Consequently
+\begin{equation}
+ x^\top\jSe=x^\top S_f-S_H[a_x],\qquad
+ \jEff=P_0(\jSe\jSe^\top)=\jB-C_HD_H^{-1}C_H^*\succ0 .
+ \label{eq:fix-efficient}
+\end{equation}
+Indeed \eqref{eq:fix-lower} applied to \((x,-a_x)\) bounds the variance below by \(c_0\norm x^2\). Solving the two block equations gives \(\jI^{-1}(z,0)=(u,-a_u)\), \(u=\jEff^{-1}z\).
+
+\subsection{The joint score expansion}\label{fix:expansion}
+
+We now take \(s_n=O(\sqrt n)\). The fitted baseline assigns all its mass to the observed death times. The true continuous baseline assigns zero mass to this same set. To compare the two measures, we separate variation in the number and locations of the events from variation in the weights fitted at those locations. Put
+\[
+ de=dH^\circ-dH_0,\qquad
+ a_n(t)=\frac{r(t)}{r_n(t;\widehat w)}-1,\qquad
+ v_n=\jth-\jtz .
+\]
+The function \(a_n\), distinct from an individual jump size, is uniformly \(o_p(1)\). Equations~\eqref{eq:fix-event} and \eqref{eq:fix-jump} give
+\begin{equation}
+ d\jH=(1+a_n)dH^\circ,\qquad
+ \sqrt n\int f\,de=\jG\{\Delta f(T)/r(T)\}
+ \label{eq:fix-eventref}
+\end{equation}
+for each fixed bounded Borel \(f\). We use \(\norm{de}_{\jTV}=O_p(1)\), with no convergence to zero in total variation.
+
+\paragraph{Empirical processes and random cutoffs.}
+Consider the empirical processes at truth in the product uniform norm,
+\begin{equation}
+ \left(\jG S_f,\ \jG r_O,\ \jG\jc_O,\ \jG\jK_O,\
+  \sqrt n\,e([0,\cdot]),\ \sqrt n\int\jc\,de,\
+  \sqrt n\int\jK(\cdot,s)\,de(s)\right).
+ \label{eq:fix-process}
+\end{equation}
+Their joint limit is centered Gaussian with continuous time paths. To verify tightness, write each time-indexed posterior coefficient in the first four entries as a sum of terms of the form
+\[
+ \ind\{T\ge \max_j t_j\}
+ f_O\{\D(t_1),\ldots,\D(t_l)\},\qquad l=1,2 .
+\]
+With the posterior held fixed, both the function and its Lipschitz bound in the matrix entries are dominated by \(M_O\). A derivative in an external loading introduces only polynomial factors in \(b\). Use cubes of diameter \(\epsilon\) for the loadings and partition the cutoff range into \(O(\epsilon^{-2})\) intervals \([l_1,u_1]\) with
+\(P_0[M_O^2\ind\{l_1\le T<u_1\}]\le\epsilon^2\).
+The weighted time law has no atoms below \(L\), and a terminal observation never crosses a cutoff. Within a cell take a representative plus and minus
+\(CM_O(\epsilon+\ind\{l_1\le T<u_1\})\).
+The \(L^2(P_0)\) bracketing numbers at width \(C\epsilon\) are polynomial in \(1/\epsilon\). For the cumulative process use the nonatomic event law in \eqref{eq:fix-eventref}. For the last entry use
+\[
+ \sup_s|\jK(t,s)-\jK(t',s)|\le
+ C\norm{\D(t)-\D(t')}+
+ C P_0[M_O\ind\{\min(t,t')\le T<\max(t,t')\}]
+\]
+and the bounded multiplier \(\Delta/r(T)\). The time maps are \(L^2(P_0)\)-continuous. No derivative in time is needed.
+
+We also need a bound uniform in the stopping time and in the latent coefficient. For sufficiently large \(A_*>0\),
+\begin{equation}
+ \max_{k=0,1,2}\ \sup_{\jtf,V,b,\tau} e^{-A_*\norm b}
+ \left\|\int_{[0,\tau]}\partial_{\jtf}^k
+             e^{q(t,b;V,\jtf)}\,de(t)\right\|=O_p(n^{-1/2}).
+ \label{eq:fix-stopped}
+\end{equation}
+Use a small closed chart neighborhood, \(\tau\in[0,L]\) and the bounded design set enlarged by any finite collection of prespecified profiles. Within each treatment arm the normalized integrands are bounded by \(C e^{-\norm b}\) and uniformly Lipschitz in \((\jtf,V,b)\), using \ref{fix:cubic}. Outside \(\norm b\le\log(C/\epsilon)\) one bracket of width \(2\epsilon\) suffices per component. Inside, a Euclidean \(\epsilon\)-net has polynomial size in \(1/\epsilon\). Combining it with the event cutoffs and multiplier above gives the same polynomial bracketing bound. Taking the supremum first allows substitution of the observed \(V_i,T_i\).
+
+For completeness, take a common fourth-moment envelope \(M_*\) for these finitely many classes and clip bracket endpoints to the envelope. Truncation on \(M_*>n^{1/4}\) costs at most
+\(\sqrt n(\Pn+P_0)[M_*\ind\{M_*>n^{1/4}\}]=o_p(1)\).
+At level \(k\) choose among at most \(C2^{dk}\) brackets of \(L^2(P_0)\) width \(2^{-k}\), with \(d\) fixed. For the truncated functions consider the bracket widths, differences of lower endpoints at successive levels for the same function, and differences of level-\(k\) lower endpoints within \(3\cdot2^{-k}\) in \(L^2(P_0)\). There are at most \(C'2^{2dk}\) such functions \(D\), with \(L^2\) norm at most \(3\cdot2^{-k}\) and supremum at most \(2n^{1/4}\). Bernstein's inequality and a union bound give, outside probability \(Ce^{-k}\),
+\[
+ \max_D|\jG D|\le C_1(2^{-k}\sqrt k+n^{-1/4}k).
+\]
+Telescope the lower endpoints from \(j\) to \(k_n=\lceil\log_2 n\rceil\). At the last level the centered remainder is bounded by the absolute centered width plus \(2\sqrt n\,2^{-k_n}\). For functions within \(2^{-j}\) in \(L^2(P_0)\) the level-\(j\) endpoints are within \(3\cdot2^{-j}\). Hence the truncated oscillation outside probability \(Ce^{-j}\) is at most
+\[
+ C_2\{2^{-j}\sqrt j+n^{-1/4}k_n^2+\sqrt n\,2^{-k_n}\}.
+\]
+Let \(n\), then \(j\), tend to infinity. The finite-dimensional central limit theorem on finite nets and this equicontinuity give \eqref{eq:fix-process} and the bounded supremum needed for \eqref{eq:fix-stopped}. Indeed, on the countable union of nets the Gaussian limits inherit the oscillation bounds by increasing finite subsets. The summable exceptional probabilities give a uniformly continuous extension, and finite-net approximation errors vanish in probability.
+
+\paragraph{Integrals based on the same sample.}
+Use a superscript \(0\) on empirical averages evaluated at truth, for example \(\jc_n^0=\Pn\jc_O(\cdot;w_0)\). Then
+\begin{equation}
+ \left\|\int(\jc_n^0-\jc)\,de\right\|
+ +\sup_t\left|\int(\jK_n^0-\jK)(t,s)\,de(s)\right|=o_p(n^{-1/2}).
+ \label{eq:fix-cross}
+\end{equation}
+By \eqref{eq:fix-process}, with arbitrarily high limiting probability the integrands multiplied by \(\sqrt n\) lie within any specified uniform distance of a deterministic finite set of continuous functions. To see this, cover a compact set of large limit probability by finitely many open balls. All sections in \(s\) of the finitely many two-variable centers form a compact family. Weak convergence and finite nets give vanishing integrals against \(de\) uniformly on this family. Bounded total variation in probability controls the approximation error. This argument allows the empirical coefficients and event measure to use exactly the same patients.
+
+\paragraph{Remainders in the two estimating equations.}
+Put
+\[
+ dF=d\jH-dH_0=de+a_n\,dH^\circ,\qquad
+ \delta_n=\norm{v_n}+\norm{a_n}_\infty+n^{-1/2}.
+\]
+Use the segment \(w_x=w_0+x(\widehat w-w_0)\), \(0\le x\le1\), in the finite chart and nonnegative measures. By \eqref{eq:fix-stopped} and bounded mass, stopped integrals of \(p_x(s,b)=\exp q(s,b;V_i,\jtf(x))\) and its first two finite derivatives against \(dF\) are bounded by \(O_p(\delta_n)e^{A_*\norm b}\). The same random multiplier bounds these terms for every patient, point on the segment and cutoff.
+
+Write \(D_x\) for the segment derivative of the log integrand in \eqref{eq:fix-obj}. The first and second derivatives of its cumulative hazard, stopped at \(T_i\), are
+\[
+ \int\dot p_x\,dH_x+\int p_x\,dF,\qquad
+ \int\ddot p_x\,dH_x+2\int\dot p_x\,dF,\qquad
+ \dot p_x=(\nabla_{\jtf}p_x)^\top v_n .
+\]
+Including the Gaussian and event factors gives
+\(|D_x|\le O_p(\delta_n)M_i(b)\), \(|\dot D_x|\le O_p(\delta_n^2)M_i(b)\), where \(M_i(b)=M_{O_i}e^{C\norm b}\). For \(G_x=U(w_x)\) or \(R_t(w_x)\),
+\[
+ |G_x|\le O_p(1)M_i(b),\quad
+ |\dot G_x|\le O_p(\delta_n)M_i(b),\quad
+ |\dot G_x-\dot G_y|\le O_p(\delta_n^2)|x-y|M_i(b).
+\]
+For the last inequality the integral in the derivative of the finite score is
+\[
+ -\int(\partial_{\jtf}^2p_x)v_n\,dH_x-\int\nabla_{\jtf}p_x\,dF .
+\]
+In the first term the integrand change uses Lipschitz second derivatives and the measure change is \((x-y)dF\). In the second term integrate \((\partial_{\jtf}^2p_z)v_n\) from \(y\) to \(x\) and apply \eqref{eq:fix-stopped} inside that integral. In both terms the change contributes a second factor of \(\delta_n\), even when the score crosses a knot.
+
+For posterior expectation \(\E_x\) along the segment,
+\[
+ \frac{d}{dx}\E_x G_x=\E_x\dot G_x+\Cov_x(G_x,D_x).
+\]
+Changing the integrands in this derivative at a fixed posterior costs \(O_p(\delta_n^2)|x-y|M_{O_i}\) by \eqref{eq:fix-envelope}. Changing the posterior for a fixed integrand \(f\) contributes \(\int_y^x\Cov_z(f,D_z)\,dz\), gaining a factor \(\delta_n|x-y|\). Every product in the derivative already carries one \(\delta_n\). Since \(\Pn M_O=O_p(1)\), both empirical Taylor remainders are \(O_p(\delta_n^2)\) uniformly in external time.
+
+The finite score equation is \(\Pn S_f(\widehat w)=s_n\jpf\jth/n\), and \((1+a_n)r_n(\cdot;\widehat w)=r\) on the whole interval. Equations~\eqref{eq:fix-coefs}--\eqref{eq:fix-add} give
+\begin{align*}
+ \jB_n^0v_n+\int\jc_n^0\,dF
+  &=n^{-1/2}\jG S_f-(s_n/n)\jpf\jth+O_p(\delta_n^2),\\
+ (\jc_n^0)^\top v_n+r a_n-\int\jK_n^0(\cdot,s)\,dF(s)
+  &=-n^{-1/2}\jG r_O+O_p(\delta_n^2).
+\end{align*}
+In the second row the change in empirical risk from \(r\) is uniformly \(O_p(\delta_n)\), giving a quadratic error when multiplied by \(a_n\). Coefficient errors on \(v_n\) and \(a_n dH^\circ\) are \(o_p(\delta_n)\) by the uniform laws. Errors against \(de\) obey \eqref{eq:fix-cross}.
+
+For a finite nonnegative measure \(dm\), define
+\[
+ L_m(v,h)=\left(\jB v+\int\jc h\,dm,\quad
+      \jc^\top v+rh-\int\jK(\cdot,s)h(s)\,dm(s)\right).
+\]
+Thus \(L_{H_0}=\jI\). Combining the two equations yields
+\begin{align}
+ L_{H^\circ}(v_n,a_n)
+  &=n^{-1/2}\{Y_n-(s_n/\sqrt n)(\jpf\jtz,0)\}+o_p(\delta_n),\notag\\
+ Y_n&=\begin{pmatrix}
+       \jG S_f-\sqrt n\int\jc\,de\\
+       -\jG r_O+\sqrt n\int\jK(\cdot,s)\,de(s)
+       \end{pmatrix}.
+ \label{eq:fix-linear}
+\end{align}
+
+\paragraph{Inverting the linear equations.}
+Use the sum of Euclidean and uniform norms on finite vectors and bounded Borel functions. For right side \((z,g_H)\) solve \(\jI(u,h)=(z,g_H)\) in \(\jE\) and choose the representative
+\begin{equation}
+ h(t)=\frac{g_H(t)-\jc(t)^\top u+\int\jK(t,s)h(s)\,dH_0(s)}{r(t)} .
+ \label{eq:fix-rep}
+\end{equation}
+The Hilbert space bound controls the numerator by \(C(\norm z+\norm{g_H}_\infty)\). A change on a null set does not affect the integral, so this is the unique pointwise solution. The inverse is bounded in the stated norm and preserves continuity.
+
+For \(dm_j\Rightarrow dH_0\), \(L_{m_j}\) is eventually uniformly bounded below in that norm. Otherwise unit pairs \((v_j,h_j)\) with \(L_{m_j}(v_j,h_j)\to0\) would satisfy, after extraction of \(v_j\to v\),
+\[
+ h_j(t)=\frac{-\jc(t)^\top v_j+\int\jK(t,s)h_j(s)\,dm_j(s)}{r(t)}+o(1)
+\]
+uniformly. The fractions are bounded and equicontinuous by continuity on compact domains and bounded mass. Extract a uniformly convergent subsequence with limit \(h\). Weak convergence then gives \(\jI(v,h)=0\) pointwise with unit norm, contradicting \eqref{eq:fix-rep}. This sequential argument gives a common positive lower bound in a weak neighborhood of \(dH_0\).
+
+Consequently \eqref{eq:fix-linear} implies \(\delta_n\le O_p(n^{-1/2})+o_p(1)\delta_n\), so \(\delta_n=O_p(n^{-1/2})\). Let
+\(Z_n=\jI^{-1}\{Y_n-(s_n/\sqrt n)(\jpf\jtz,0)\}\).
+It is asymptotically tight with continuous subsequential limits. Apply the finite-net argument of \eqref{eq:fix-cross} to its baseline component multiplied by \(\jc\) or by sections of \(\jK\). This gives \((L_{H^\circ}-\jI)Z_n=o_p(1)\) uniformly. Subtract \(L_{H^\circ}Z_n\) from the scaled equation and use the lower bound once more to obtain
+\begin{align}
+ \sqrt n(v_n,a_n)&=Z_n+o_p(1),\notag\\
+ \sqrt n(\jH-H_0)(t)&=\sqrt n\,e([0,t])+
+                       \int_{[0,t]} Z_{n,H}\,dH_0+o_p(1).
+ \label{eq:fix-joint}
+\end{align}
+The second line is uniform in \(t\). For each continuous function its stopped integrals against \(de\) tend uniformly to zero by weak convergence and nonatomicity of \(dH_0\), first for nonnegative functions by monotonicity and then by subtraction. Finite nets give the assertion for \(Z_{n,H}\). Equations~\eqref{eq:fix-process} and \eqref{eq:fix-joint} give the joint Gaussian limit with continuous baseline paths whenever \(s_n/\sqrt n\to\kappa<\infty\).
+
+\paragraph{Linear functionals and penalty drift.}
+Let \(g=(g_f,g_H)\) with a specified bounded Borel representative \(g_H\) continuous \(dH_0\)-almost everywhere. Products of \(g_H\) with continuous functions still have null discontinuity sets, so weak convergence and the same finite-net argument apply. Set \((u,h)=\jI^{-1}g\) using \eqref{eq:fix-rep}. Self-adjointness and \eqref{eq:fix-joint} yield
+\begin{align}
+ \sqrt n\left(g_f^\top v_n+\int g_H\,dF\right)
+ &=\jpair{(u,h)}{Y_n}+\sqrt n\int g_H\,de
+                  -\frac{s_n}{\sqrt n}u^\top\jpf\jtz+o_p(1)\notag\\
+ &=\jG\left(u^\top S_f-\int h r_O\,dH_0\right)
+      +\sqrt n\int rh\,de-\frac{s_n}{\sqrt n}u^\top\jpf\jtz+o_p(1)\notag\\
+ &=\jG S[\jI^{-1}g]-\frac{s_n}{\sqrt n}
+         \jpair{\jI^{-1}g}{(\jpf\jtz,0)}+o_p(1).
+ \label{eq:fix-row}
+\end{align}
+The middle equality uses symmetry of \(\jK\) and \eqref{eq:fix-rep}, and the last uses \eqref{eq:fix-eventref}. The limiting covariance for two rows is \(\jpair{g}{\jI^{-1}g'}\) by \eqref{eq:fix-isometry}. With \(g_H=0\), \eqref{eq:fix-efficient} gives
+\begin{equation}
+ \sqrt n(\jth-\jtz)=
+ \jEff^{-1}\{\jG\jSe-(s_n/\sqrt n)\jpf\jtz\}+o_p(1).
+ \label{eq:fix-finite}
+\end{equation}
+The limiting mean is \(-\kappa\jEff^{-1}\jpf\jtz\). For \(\kappa=0\) this proves the distributional assertion of Theorem~\ref{thm:fixed}.
+
+\subsection{Inverse information on the observed event grid}\label{fix:inverse}
+
+We prove the curvature assertions using only consistency and the population bound \eqref{eq:fix-lower}, with \(s_n=o(n)\). The argument also applies to a consistent evaluation point with positive jumps. All matrices below use the coordinate order of Section~\ref{fix:assumptions}. We differentiate the criterion at the recorded times without conditioning the sampling law on the realized grid.
+
+\paragraph{Three information blocks.}
+Let \(\widehat{\jB},\widehat{\jc},\widehat{\jK},\widehat r\) be the empirical means of the coefficients in \eqref{eq:fix-coefs} and \(r_O\) at the evaluation point, adding \(s_n\jpf/n\) to \(\widehat{\jB}\). In matrix products evaluate time arguments at the grid, with \(\widehat{\jc}(t_j)\) as columns. Put \(D_a=\diag(\widehat a_j)\). In the notation of Appendix~\ref{app:information}, \(q_{ij}=\zeta_j+q_i(t_j,b_i)\). The complete log-jump score for patient \(i\) at \(t_j\) is \(\Delta_i\ind(T_i=t_j)-\widehat a_j R_{i,t_j}\). Its covariance with \(U_i\) is \(-\widehat a_j\Cov_*(U_i,R_{i,t_j})\). Subtracting this missing information gives the plus sign in \(\jc_O\). By \eqref{est:eq:louis}, the total log-jump score \(U_\zeta\) and the blocks of \(A_n\) satisfy
+\begin{equation}
+\begin{aligned}
+ U_{\zeta,j}&=d_j-n\widehat a_j\widehat r(t_j),\qquad
+ A_{ff}=n\widehat{\jB},\qquad A_{f\zeta}=n\widehat{\jc} D_a,\\
+ A_{\zeta\zeta}&=\diag(d_j-U_{\zeta,j})-nD_a\widehat{\jK}D_a .
+\end{aligned}
+ \label{eq:fix-diag}
+\end{equation}
+Only a stationary baseline permits replacing the first diagonal by \(\diag(d_j)\). If \(A^{(a)}\) is the negative Hessian in raw jump coordinates and \(J_a=\diag(I,D_a)\), the chain rule gives \(A_n=J_a^\top A^{(a)}J_a-\diag(0_f,U_\zeta)\), with zeros in the finite block. These identities allow tied deaths in the criterion. They do not supply a sampling model for coarsened times.
+
+\paragraph{Convergence of the coefficients.}
+For finite coordinate consistency and weak convergence of the fitted measure in probability,
+\begin{equation}
+ \norm{\widehat{\jB}-\jB}+\norm{\widehat{\jc}-\jc}_\infty+
+ \norm{\widehat{\jK}-\jK}_\infty+\norm{\widehat r-r}_\infty=o_p(1).
+ \label{eq:fix-unif}
+\end{equation}
+For each record, the cutoff \(T\) has zero mass under \(dH_0\). The integrands of the posterior moments and their first two finite derivatives converge at each \(b\), uniformly in the external time arguments after factoring out the risk indicators. The Gaussian bound justifies integration and the limiting denominator is positive. For a scalar coefficient \(F_O(w)\) the supremum of \(\norm{F_O(w)-F_O(w_0)}_\infty\) over a shrinking chart and weak-measure neighborhood tends to zero, with envelope \eqref{eq:fix-envelope}. Bound the change at the random fit by the empirical mean of this supremum on a fixed neighborhood, then shrink the neighborhood. The uniform law at truth follows from the one- and two-time oscillation argument of Section~\ref{fix:consistent}. Finally \(s_n\jpf/n\to0\). This argument requires consistency alone, with no specified rate.
+
+\paragraph{The weighted information.}
+Equip \(\jE_n=\R^{\dim\jtf}\oplus L^2(d\jH)\) with its product inner product \(\langle\cdot,\cdot\rangle_n\), represented on grid values by \(W_n=\diag(I,\widehat a_1,\ldots,\widehat a_J)\). Let \(\jI_n\) act as \(L_{\jH}\) with all four coefficients replaced by the fitted ones. Directly from \eqref{eq:fix-diag},
+\begin{equation}
+ W_n\jI_n=A_n/n,\qquad
+ W_n^{1/2}\jI_n W_n^{-1/2}=W_n^{-1/2} A_n W_n^{-1/2}/n .
+ \label{eq:fix-weight}
+\end{equation}
+This identity holds away from stationarity as well. It makes \(\jI_n\) self-adjoint in the weighted inner product.
+
+\paragraph{Mapping the fitted grid to a fixed space.}
+On the event of positive mass let \(m_0=H_0(L)\), \(\omega_n=\jH(L)/m_0\), \(F_0=H_0/m_0\) and \(F_n=\jH/\jH(L)\). For \(t>0\) put
+\[
+ \pi_n(t)=\inf\{s:F_n(s)\ge F_0(t)\}
+\]
+and map zero to the first grid point. Since \(F_0\) is continuous and strictly increasing, \(\pi_n\) sends \(dF_0\) to \(dF_n\). The inequalities \(F_n(\pi_n(t)-)\le F_0(t)\le F_n(\pi_n(t))\) give
+\(\norm{F_0\circ\pi_n-F_0}_\infty\le\norm{F_n-F_0}_\infty\).
+Uniform cumulative consistency and the lower bound on \(h_0\) imply \(\norm{\pi_n-\mathrm{id}}_\infty=o_p(1)\). No lower bound on the individual fitted masses is needed.
+
+The isometry
+\[
+ U_n(v,h)=(v,\sqrt{\omega_n}\,h\circ\pi_n),\qquad
+ \omega_n\int |h\circ\pi_n|^2\,dH_0=\sum_j\widehat a_j |h(t_j)|^2
+\]
+maps \(\jE_n\) onto the finite coordinates and functions constant on each quantile cell. On all of \(\jE\), define \(\overline{\jI}_n\) by the formula for \(L_{H_0}\) with \(dH_0\) unchanged and the four coefficients \(\jB,\jc,r,\jK\) replaced, respectively, by
+\[
+ \widehat{\jB},\quad\sqrt{\omega_n}\,\widehat{\jc}\circ\pi_n,\quad
+ \widehat r\circ\pi_n,\quad
+ \omega_n\widehat{\jK}\{\pi_n(\cdot),\pi_n(\cdot)\}.
+\]
+Substitution gives \(\overline{\jI}_n U_n=U_n\jI_n\). Each integration with two factors \(\sqrt{\omega_n}\) uses the pushforward identity above. On the orthogonal complement the finite coordinates and every cell mean vanish. The extension therefore acts there by multiplication by \(\widehat r\circ\pi_n\). Setting the extension to zero on this complement would discard the risk multiplier.
+
+By \eqref{eq:fix-unif}, uniform continuity and \(\omega_n\pto1\), the maximum uniform error \(e_n\) of the four extended coefficients is \(o_p(1)\). Cauchy--Schwarz in the cross blocks and the integral kernel gives
+\[
+ \norm{\overline{\jI}_n-\jI}_{\jOp}\le
+ (2+2\sqrt{m_0}+m_0)e_n=o_p(1),\qquad
+ \norm{\overline{\jI}_n^{-1}-\jI^{-1}}_{\jOp}=o_p(1).
+\]
+For the inverse, on the event that the first error is below \(c_0/2\) use \eqref{eq:fix-lower} and the inverse difference identity. Restriction by the isometry yields, with probability tending to one,
+\begin{equation}
+ y^\top A_n y/n\ \ge\ (c_0/2)y^\top W_n y
+ \quad (y\in\jE_n),\qquad
+ \overline{\jI}_n^{-1}U_n=U_n\jI_n^{-1}.
+ \label{eq:fix-gridlower}
+\end{equation}
+In particular \(A_n\succ0\). The uniform lower bound concerns the weighted matrix in \eqref{eq:fix-weight}. Ordinary eigenvalues of \(A_n/n\) may tend to zero as the jumps shrink.
+
+\paragraph{Inverse forms and profiling.}
+For a row \(g\) as in \eqref{eq:fix-row}, define \(R_n g=(g_f,(g_H(t_j))_j)\) and \(g_n^\flat=W_nR_n g\). The latter is the log-jump gradient because \(da_j=a_j\,d\zeta_j\). By dominated convergence on almost surely converging subsequences, \(U_n R_ng\pto g\) in \(\jE\). This uses the specified representative and its continuity almost everywhere. Consequently
+\begin{align}
+ n(g_n^\flat)^\top A_n^{-1}(g'_n)^\flat
+ &=\langle R_ng,\jI_n^{-1}R_ng'\rangle_n\notag\\
+ &=\jpair{U_nR_ng}{\overline{\jI}_n^{-1}U_nR_ng'}
+       \ \pto\ \jpair{g}{\jI^{-1}g'} .
+ \label{eq:fix-crossinv}
+\end{align}
+For fitted gradients the same limit holds if each satisfies
+\begin{equation}
+ \norm{W_n^{-1/2}(\widehat g_n^\flat-g_n^\flat)}^2
+  =\norm{\widehat g_f-g_f}^2+
+           \sum_j\widehat a_j|\widehat g_H(t_j)-g_H(t_j)|^2=o_p(1).
+ \label{eq:fix-dual}
+\end{equation}
+Indeed this is exactly the squared change in the embedded vector, and the inverse norms are bounded in probability.
+
+Apply \eqref{eq:fix-crossinv} to pairs of finite coordinate vectors. The finite inverse formula following \eqref{eq:fix-efficient} and block inversion give
+\begin{equation}
+ n[A_n^{-1}]_{ff}\ \pto\ \jEff^{-1},\qquad
+ \frac1n\{A_{ff}-A_{f\zeta}A_{\zeta\zeta}^{-1}A_{\zeta f}\}
+       \ \pto\ \jEff .
+ \label{eq:fix-schur}
+\end{equation}
+At an interior stationary baseline with \(A_{\zeta\zeta}\succ0\), the implicit function theorem gives a locally maximizing branch with derivative \(-A_{\zeta\zeta}^{-1}A_{\zeta f}\). Differentiating the profile score along it gives the Schur complement in braces as the local negative Hessian. Together with \eqref{eq:fix-finite}, these limits complete the proof of Theorem~\ref{thm:fixed}.
+
+\subsection{Treatment differences and simultaneous intervals}\label{fix:target}
+
+Fix the profiles, numerical scores and follow-up times under comparison. Use the stated spline domain or its smooth continuation in a neighborhood of each evaluation. Let \(g=(g_f,g_H)\) denote the derivative of a scalar target, so its first-order change is
+\(g_f^\top\dot{\jtf}+\int g_H\,dF\)
+for finite and additive baseline changes. This section proves Corollary~\ref{cor:fixed-targets}.
+
+\paragraph{Numerical scores and patient profiles.}
+At a fixed profile put \(w_j=W_j(g_{\rm pat})\), \(j=1,2\), where \(g_{\rm pat}\) denotes the patient's original genetic variables. In the affine coordinate order,
+\begin{align*}
+ \dot\ell(t)={}&B_\lambda(w_2)^\top\dot\xi+\lambda'(w_2)\dot w_2
+  +\dot\gamma^\top\D(t)^\top(\tau_0+w_1\tau_1)\\
+ &+ k(t)^\top(\dot\tau_0+w_1\dot\tau_1+\tau_1\dot w_1).
+\end{align*}
+At given numerical scores \(\dot w_1=\dot w_2=0\). At a given patient profile they are \(G_1^\top U_\chi\dot r_\chi\) and \(G_2^\top U_\alpha\dot r_\alpha\). This recovers \eqref{eq:main-fixed-score-gradient} and \eqref{eq:main-profile-direction-gradients} after the common permutation. These differences compare trajectories at a common individual deviation. The log ratio and the interaction values have zero baseline derivative. Ordinary finite-dimensional Taylor expansion gives the required linearization.
+
+\paragraph{Survival probabilities and restricted means.}
+For arm \(x\), take \(v\sim N_p(0,\Sigma)\) at baseline and define
+\[
+ b_x=u_x+v,\quad p_x(s,v)=e^{d_x+k(s)^\top b_x},\quad
+ C_x(t,v)=\int_{[0,t]}p_x(s,v)\,dH(s).
+\]
+Let \(m_x^*,N_x^*\) be the integrals of \(p_x k\) and \(p_x kk^\top\) over the same range. The derivative row of \(S_x(t)\) has components
+\begin{align}
+ g_{x,f}(t)^\top\dot{\jtf}
+ &=-\E_\Sigma\left[e^{-C_x(t,v)}
+  \int_{[0,t]}p_x(s,v)\{\dot d_x+\dot k(s)^\top b_x+k(s)^\top\dot u_x\}\,dH(s)\right]\notag\\
+ &\quad+\tfrac12\E_\Sigma\left[e^{-C_x(t,v)}
+  \{m_x^{*\top}\dot\Sigma m_x^*-\tr(\dot\Sigma N_x^*)\}\right],\notag\\
+ g_{x,H}(t,s)&=-\ind\{s\le t\}\E_\Sigma[e^{-C_x(t,v)}p_x(s,v)] .
+ \label{eq:fix-surv}
+\end{align}
+The first term and the last line differentiate at fixed \(v\). The proof of Proposition~\ref{sub:prop:inf-stein} applies to any finite nonnegative baseline here. Indeed, \(\partial_\Sigma\varphi_{0,\Sigma}[\dot\Sigma]=\tr(\dot\Sigma\,\nabla_v^2\varphi_{0,\Sigma})/2\), and two integrations by parts use
+\(\nabla_v^2 e^{-C_x}=e^{-C_x}(m_x^*m_x^{*\top}-N_x^*)\).
+The integrand derivatives grow at most exponentially in \(\norm v\) at bounded mass. Density derivatives are bounded by a polynomial times a Gaussian with uniformly decaying tails. These bounds justify both integrations by parts and the interchanges below. Off-diagonal covariance coordinates change both symmetric entries. The direct \(d_\sigma\) derivative is zero.
+
+For \(\Delta_S(t)\) subtract the two complete rows in \eqref{eq:fix-surv}. For \(D_R(T)\) integrate that difference over \(0\le t\le T\). At the fitted measure multiply each additive entry by its jump as in \eqref{eq:fix-dual}. The right-continuous step functions give the same interval-length sums as \eqref{eq:main-rmst-sum} for the values and gradients. A jump exactly at the restriction horizon has zero weight in the restricted mean.
+
+\paragraph{Fitted gradients.}
+For each fixed \(v\), fitted risks and their finite derivatives converge uniformly in time after alignment. At truth, products of these functions with the loadings are continuous. The stopped-integral argument for Theorem~\ref{str:thm:survival-consistency} applies here using Section~\ref{fix:consistent}. Approximate the integrands by interval step functions, use uniform cumulative convergence and bounded mass, and then shrink the mesh. Replacing the finite parameters introduces a uniformly vanishing error. Along any subsequence with almost sure parameter and cumulative convergence, Gaussian domination as above gives uniform convergence of the finite rows and of the expectation in the last line of \eqref{eq:fix-surv} jointly in \(t,s\). Subsequence extraction gives the result in probability for a consistent fit.
+
+The true expectation before the cutoff is continuous by nonatomicity of \(dH_0\). At fixed \(t\) the last line has at most one discontinuity in \(s\). Its time integral is continuous in \(s\) by dominated convergence, since only \(t=s\) can be exceptional. Thus each row admits the representative required in \eqref{eq:fix-crossinv}. Uniform convergence before multiplication by the jumps and bounded mass give \eqref{eq:fix-dual}. This step requires only \(s_n=o(n)\).
+
+\paragraph{Linearization of the targets.}
+For \(s_n=O(\sqrt n)\) write the survival integral instead in \(b\) with density \(\varphi_{u_x,\Sigma}\) and risk \(p(s,b)=\exp\{d_x+k(s)^\top b\}\). With \(dF=d\jH-dH_0\), \eqref{eq:fix-stopped} and the rate for \(a_n\) give, for \(l=0,1\),
+\[
+ \sup_{t,\jtf}\left\|\int_{[0,t]}\partial_{\jtf}^{\,l}p(s,b)\,dF(s)\right\|
+       \le O_p(n^{-1/2})e^{A_*\norm b}
+\]
+locally, with the random bound common to all \(b\). Along the segment from truth to fit the first and second cumulative hazard derivatives are
+\[
+ \int\dot p\,dH+\int p\,dF,\qquad
+ \int\ddot p\,dH+2\int\dot p\,dF
+\]
+up to \(t\). Their orders are \(O_p(n^{-1/2})\) and \(O_p(n^{-1})\) times an exponential in \(\norm b\), since \(\norm{v_n}=O_p(n^{-1/2})\). The Gaussian density derivatives have the corresponding orders times a polynomial and a Gaussian envelope. Nonnegativity of the segment baseline bounds the survival exponential by one. Thus the integrated Taylor remainder is \(O_p(n^{-1})\) uniformly in \(t\). The first differential agrees with \eqref{eq:fix-surv} by the change of variable. Arm subtraction and time integration preserve the order, and bounded mass and Gaussian domination justify Fubini for the first differential.
+
+For the specified rows \(g_j\) at truth, \eqref{eq:fix-row} and \eqref{eq:fix-crossinv} therefore imply
+\begin{align}
+ \sqrt n(\widehat{\boldsymbol D}-\boldsymbol D)&\Rightarrow
+ N_M(b_D,\Gamma_D),\qquad n C_D\pto\Gamma_D,\notag\\
+ (b_D)_j&=-\kappa\jpair{\jI^{-1}g_j}{(\jpf\jtz,0)},\qquad
+ (\Gamma_D)_{jl}=\jpair{g_j}{\jI^{-1}g_l}.
+ \label{eq:target-limit}
+\end{align}
+All arm, time and parameter cross terms are included. The covariance here is that of the limiting law. A nonzero drift leaves this covariance unchanged but shifts the centers of the intervals.
+
+\paragraph{Positive variances and the maximum quantile.}
+The full spline basis reproduces the constant one, including under polynomial continuation. Adding a constant to the survival interaction changes the log ratio at unit rate and changes \(\Delta_S(t)\) at rate
+\(-\E_\Sigma[e^{-C_1(t,v)}C_1(t,v)]<0\) at truth for \(t>0\). Integrating gives a strictly negative derivative for \(D_R(T)\) at \(T>0\). These rows have positive variance by positivity of \(\jI^{-1}\). Other linear combinations may be degenerate.
+
+When \(b_D=0\) and every marginal limiting variance is positive, the studentized errors converge jointly to \(Z_D\sim N_M(0,R_D)\), where \(R_D\) is the correlation matrix of \(\Gamma_D\). The fitted correlation converges in probability to \(R_D\). The maximum \(\norm{Z_D}_\infty\) has no atoms because each coordinate is continuous. Its distribution function is strictly increasing on \([0,\infty)\). Even for singular \(R_D\), every open annulus for this norm contains a relative open ball of positive Gaussian probability in the nonzero supporting subspace.
+
+Along almost surely converging subsequences of the fitted correlations, the corresponding conditional Gaussian laws converge weakly. At two positive points bracketing the limiting quantile their distribution functions therefore bracket \(1-\varepsilon\) with probability tending to one. For conditionally independent draws given the fit, empirical frequencies at these points differ by \(o_p(1)\) by the binomial variance bound if the number of draws tends to infinity. Shrinking the bracket proves consistency of either quantile. Continuity of the limiting distribution now gives the asserted simultaneous coverage. This proves Corollary~\ref{cor:fixed-targets}.
+
+\subsection{Sufficient accuracy of a numerical fit}\label{fix:numerics}
+
+Let \(\widetilde w\) have positive jumps on the recorded grid, consistent finite parameters on the same sign branches in aligned frames, and a weakly consistent baseline measure, all in probability. At this point let \(U^P,A\) be the \emph{exact} total penalized score and negative Hessian, and let \(\widetilde A\) be the symmetric matrix used for inversion. Set \(\widetilde W=\diag(I,\widetilde a_1,\ldots,\widetilde a_J)\). For \(s_n=O(\sqrt n)\) sufficient bounds are
+\begin{equation}
+ \norm{U^P_f}+\sum_j|U_{\zeta,j}|=o_p(\sqrt n),\qquad
+ n^{-1}\norm{\widetilde W^{-1/2}(\widetilde A-A)
+                \widetilde W^{-1/2}}_{\jOp}=o_p(1).
+ \label{eq:fix-num}
+\end{equation}
+For numerical predictions also require errors \(o_p(n^{-1/2})\) in each value and
+\(\norm{\widetilde W^{-1/2}\delta g^\flat}=o_p(1)\) in each gradient, relative to exact evaluation at \(\widetilde w\).
+
+Indeed, with \(\widetilde r=r_n(\cdot;\widetilde w)\), the log-jump scores give
+\[
+ d\widetilde H=\frac{r}{\widetilde r}\,dH^\circ+dE,\qquad
+ dE=-\sum_j\frac{U_{\zeta,j}}{n\widetilde r(t_j)}\,\delta_{t_j}.
+\]
+Uniform risk consistency and \(r_*>0\) imply \(\norm{dE}_{\jTV}=o_p(n^{-1/2})\). This is a bound on the score residual measure only. Its contribution to each stopped integral is bounded by that order times \(C e^{A_*\norm b}\). The finite score residual divided by \(n\) is also negligible in \eqref{eq:fix-linear}. Thus the expansions in Sections~\ref{fix:expansion} and~\ref{fix:target} are unchanged. The second condition in \eqref{eq:fix-num} gives an \(o_p(1)\) perturbation of the weighted operator in \eqref{eq:fix-weight}. The lower bound and the inverse difference identity give the same order for its inverse perturbation. For curvature alone consistency and this second bound suffice with \(s_n=o(n)\). Replacing \(d_j-U_{\zeta,j}\) by \(d_j\) away from stationarity would require the additional bound \(\max_j |U_{\zeta,j}|/(n\widetilde a_j)=o_p(1)\) for this argument.
+
+A small change between successive iterates gives no bound on the difference between the quadrature score and the exact score. Likewise, the shared jump for tied deaths in \eqref{eq:main-jump-update} specifies how to evaluate the criterion. For rounded observations one would also need a law for the timing of death, censoring and visits within a recording interval. These issues limit the use of the continuous-time result for the working covariance described in Section~\ref{sec:main-information}.

@@ -1,0 +1,98 @@
+\section{Simulation Studies}\label{sec:simulation}
+
+If the two genetic scores are correlated, how much would we lose by using a common score? To examine this question, we kept the joint distribution of the scores fixed and varied how the two treatment interactions contributed to the conditional log hazard ratio.
+
+\subsection{Contrasts with known truth}\label{sim:mechanisms}
+We generated 14 genetic features \(G_1,\ldots,G_{14}\) and a clinical variable \(Y\) independently from the uniform distribution on \([-\sqrt{3},\sqrt{3}]\). We randomized \(X\) equally between 0 and 1. In the two main settings the scores \(U=.8G_1+.6G_2\) and \(V=.8G_1+.6G_3\) have correlation .64. The latent trajectory \(b_0+tb_1\) and hazard follow
+\begin{align}
+ \begin{pmatrix}b_0\\b_1\end{pmatrix}
+ &=\begin{pmatrix}0\\.035\end{pmatrix}
+ +\begin{pmatrix}.15\\.01\end{pmatrix}Y+XA+
+ \left\{\begin{pmatrix}.35\\.035\end{pmatrix}+(X-\tfrac12)B\right\}U+v,
+ \label{sim:trajectory}\\
+ h(t)&=.10\exp\{.20Y+.40V+Xf(V)+.4b_0+(1.5+.4t)b_1\}.
+ \label{sim:hazard}
+\end{align}
+We generated the mean-zero Gaussian vector \(v\) independently of the baseline variables and treatment, with variances .49 and .0144 and covariance \(-.0168\). We added independent normal measurement errors with standard deviation .45 at months 0, 2, 4, 6, 9, 12, 15, 18 and 24, observing visits through death or censoring. Independent exponential censoring at rate .006 per month and administrative censoring at month 24 limited follow-up. Only training patients contributed measurements, including those at month zero.
+
+We set \(A=(-.10,-.01)^\top\) and \(f(w)=-.16-.38w+.10w^2+.08(|w|-c)_+^3\), with \(c=.5\). For reinforcing interactions (OP) we took \(B=(-.30,-.06)^\top\). For partial cancellation (OC) we reversed both signs. In this section \(H_t\) denotes the total conditional log hazard ratio \(\ell(t,g)\) in \eqref{eq:loghr} for treatment 1 relative to 0 at a common \(v\). Thus
+\begin{equation}\label{sim:contrast}
+ H_t=f(V)-.055-.004t\mp(.21+.024t)U .
+\end{equation}
+The minus sign gives OP and the plus sign gives OC. When the scores have the same sign, their linear contributions reinforce one another in OP and oppose one another in OC, as in the two populations in Figure~\ref{fig:crossings}. For the comparisons with disjoint markers (DP and DC) we set \(V=.8G_4+.6G_3\). Appendix~\ref{sim:single} also examines \(V=G_1\).
+
+\paragraph{Evaluation.}\label{sim:targets}
+We compared methods within the same training sample. We used common random draws across settings and generated new event and visit histories when the hazard changed. Except in Sections~\ref{sim:interval} and~\ref{sim:search}, we used 200 samples of 245 patients per setting. We also examined screening in nested samples of 500 and tuning in the first 40 samples. We evaluated predictions on 2,048 independent baseline profiles, using a common panel except for a fresh panel of the same size in Section~\ref{sim:search}. Monte Carlo standard errors (MCSEs) for differences use within-sample contrasts across training samples, conditional on the panel.
+
+Unless specified otherwise, the joint fits used a current-value and slope association, an affine trajectory interaction and a six-function cubic spline for the static interaction, with boundary knots at \(\pm3.5\), interior knots at \(\pm.75\) and total roughness weight one. We used seven Gauss--Hermite nodes per latent coordinate. The working knots differ from the breakpoints of \(f\) in OP and OC. Appendix~\ref{app:simdesign} describes estimation and numerical checks.
+
+\clearpage
+\subsection{Estimating a contrast at a patient's profile}\label{sim:interval}
+For \(H_t\) we measured mean squared error averaged over the first 12 months and sign error at month 12. Negative \(H_t\) favors treatment 1. We write \(D=D_R(12\mid z)\) for the 12-month RMST difference in \eqref{eq:rmst}, with positive values favoring treatment 1. We measured absolute error in \(D\) and regret. Choosing treatment 1 when \(\widehat D\geq 0\) and 0 otherwise costs \(|D|\) for a wrong choice and zero for a correct one. Separately, we applied \eqref{eq:three-state} with exploratory individual margins of \(\pm.5\) month. Estimates strictly above .5 favor treatment 1, those below \(-.5\) favor 0, and the rest are undecided.
+
+At the fixed scores \((.2,.2)\) in OP, \(H_6=-.3818\). The same is true for profile \(a\), with \(Y=0\) and \(g_a=(1,-1,-1,0,\ldots,0)\). The two estimation problems differ because the scores of this patient move with the estimated directions. In each of 500 samples we fitted the model with the correct supports and spline basis, first to 245 patients and then to all 500. Both directions were unknown. We used the information in \eqref{eq:working} with the correct interior knots \(\pm.5\).
+
+\input{sections/sim_estimates}
+
+For the month-six log hazard ratio at this patient's profile, we kept the point estimate unchanged and omitted the direction derivatives from its standard error. Coverage fell from 96.4\% at both sizes to 93.8\% and 91.4\%. The paired losses were 2.6 and 5.0 percentage points (MCSEs 0.71 and 0.98). Coverage of the two survival loadings was only 85.0--85.2\% at \(n=245\) and 89.0--89.4\% at \(n=500\). Simultaneous coverage for three RMST differences increased from 92.6\% to 94.8\%. These intervals address a prespecified model. Their performance after screening remains unknown.
+
+\clearpage
+\subsection{When does a second direction improve classification?}\label{sim:directions}
+In OP and OC we supplied both models with \(G_1,G_2,G_3\). We replaced the genetic main-effect indices by three unrestricted coefficients in each of the intercept, slope and hazard regressions. Thus, in the restricted fit we required only the treatment interactions to share a direction. Both fits had the same nine unrestricted genetic main effects. We report loss under separate directions minus loss under a shared direction, so a negative difference favors the dual model.
+
+Under partial cancellation, allowing two directions reduced integrated mean squared error from .210 to .157 and month-12 sign errors from 35.21\% to 22.64\%. Under reinforcement the latter fell from 13.59\% to 11.25\%. Even with two directions, the error rate under cancellation was about twice that under reinforcement. For the prespecified comparison we subtracted the change in sign error in OP from the change in OC. The difference was \(-10.22\) percentage points (MCSE .71). We formed this contrast within each of 199 complete sets of four fits. The shared fit in OC failed once. Letting its error rate range from zero to one gives \([-10.59,-10.09]\) points over all 200 samples. Four shared fits had higher \(F\) than their dual counterparts by more than .1 (Appendix~\ref{sim:paired}).
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\captionsetup{hypcap=false}\includegraphics[width=.98\linewidth]{figures/simulation.pdf}
+\captionof{figure}{Separate versus shared directions. A--C show paired differences in loss (dual minus shared), with rate differences in percentage points (pp). D shows how the half-month RMST classifications changed from the shared to the dual fit, as percentages of all profiles. Whiskers give one MCSE. Parentheses count complete pairs out of 200. OP and OC use reinforcing and partially cancelling interactions. T has one true direction. ON has a constant log hazard ratio. The screened fits start with 14 features.}\label{fig:sim-dir}
+\end{minipage}
+\end{center}
+
+When a common direction was correct (T), we set \(U=V=.8G_1+(.6/\sqrt{2})(G_2+G_3)\) with the OP interactions and \(c=.75\). We used the standard index models on the same three columns, including their main-effect restrictions. Within T, the second direction increased sign errors from 7.63\% to 9.16\% and integrated error by .0334 (MCSE .0037).
+
+\clearpage
+\subsection{Treatment comparisons after variable screening}\label{sim:blind}
+We gave both models all 14 features and used the indices for genetic main effects as well as treatment interactions. Each model selected its own variables by PS-BIC in \eqref{eq:psbic} and refitted without directional penalties. We fixed the association, spline basis and smoothing weight. Both procedures gave predictions in all 200 samples per setting.
+
+\paragraph{Sign and magnitude.}
+In OC the month-12 sign error rate fell from 35.09\% with a shared direction to 26.45\% with two directions (Figure~\ref{fig:sim-dir}). The paired difference was \(-8.64\) percentage points (MCSE .75), compared with \(-1.01\) (.41) in OP. The difference between these changes, OC minus OP, was \(-7.62\) points (.75).
+
+Despite the reduction in sign errors, the time-averaged mean squared error in OC changed little, from .205 for the shared model to .209 for the dual model. In a post hoc decomposition over the first 12 months, the contribution from opposite signs, weighted by the magnitudes of the true and fitted contrasts, fell by .0237, while squared error in the absolute size of the contrast rose by .0282 (Appendix~\ref{sim:anatomy}).
+
+\paragraph{Changes in RMST classification.}
+At the half-month margin in OC the dual fit corrected 27.63\% of all classifications and introduced errors in 13.79\%. A further 10.12\% changed from one wrong class to another. Overall error fell from 63.01\% to 49.16\% (paired change before rounding \(-13.84\) points, MCSE 1.00). The fraction of all profiles with a true benefit missed by an undecided prediction fell from 31.20\% to 16.89\%, and direct reversals fell from 12.84\% to 9.41\%. The dual fit more often favored a treatment when the true difference lay within the margin. These errors rose from 18.96\% to 22.86\% of all profiles (change 3.90 points, MCSE .59).
+
+\paragraph{How often did screening recover both supports?}
+In OC, 183 of 200 dual screening paths contained all relevant variables for both indices at a common penalty pair. The selected pair retained them in 63 samples and recovered both supports exactly in 20. Supplying the true supports at the working knots reduced sign errors by 7.54 points (MCSE .46), a comparison that also changes initialization.
+
+In OP, increasing the sample size from 245 to 500 raised the number of paths with an exact candidate from 18 to 117 out of 200. The number of exact selections rose from 16 to 101 (change 42.50 points, MCSE 3.97). In 90 of the 92 newly correct selections the smaller sample had lacked an exact candidate. We stopped at screening and did not evaluate prediction in the larger samples (Appendix~\ref{sim:nested}). In the first 40 samples of OP and OC at \(n=245\), we held the selected dual supports fixed. Choosing among 18 specifications by GIC gave no consistent improvement in test accuracy (Appendix~\ref{sim:tuned}).
+
+\paragraph{A constant relative contrast.}
+In ON we kept the prognostic effects but set \(A=B=0\) and \(f=-.18\). The true \(H_t\) always favored 1. Yet both signs appeared at month 12 in 180 of 200 dual fits and 165 shared fits. Integrated error rose from .0871 to .1078 (difference .0207, MCSE .0067). True \(D\) ranged from .195 to .601 months, with 1,355 profiles favoring 1 and 693 undecided at the half-month margin. None favored 0. The dual and shared fits nevertheless favored that treatment for 9.89\% and 8.86\% of profiles, respectively. Always choosing 1 incurred zero regret.
+
+\clearpage
+\subsection{The contribution of tumor measurements during training}\label{sim:readings}
+Can scans from earlier patients improve treatment comparisons for a new patient assessed at baseline? We compared joint estimation (J) with survival-only estimation (S) on the same survival and censoring records (Section~\ref{sec:reading-value}). We supplied both methods with the true directions, variance components, association coefficients and basis functions, leaving the log-linear baseline hazard and regression coefficients to be estimated. S estimated identifiable combinations of coefficients by marginal likelihood. The measurements allowed J to estimate the components separately.
+
+In OP and OC, \(G_1\) contributes to both indices. To ask whether the scans still helped without a shared marker, we kept \(U=.8G_1+.6G_2\) and replaced \(V\) by \(.8G_4+.6G_3\). We call these settings DP and DC, retaining the interaction coefficients of OP and OC, respectively. The scores are now independent. The trajectory still enters the hazard through its current value and slope.
+
+We repeated all four comparisons with a slope association alone. We kept the intercept and replaced the slope by \(b_1^*=(.4b_0+3.9b_1)/5.9\). The association \(5.9b_1^*\) gives the original \(H_6\) at all times. We regenerated measurements, survival times and \(D\).
+
+\input{sections/sim_imaging}
+
+With current value and slope in OC, access to training scans reduced sign errors from 23.46\% to 17.49\%. J left more profiles undecided than S (30.94\% versus 28.28\%) while making fewer classification errors (32.11\% versus 39.11\%).
+
+With disjoint markers, the sign error rate fell by 4.14 points in DP and 4.70 in DC (Table~\ref{tab:sim-read}A). Mean absolute error in \(D\) fell by .181 and .189 months. The gains were smaller under the transformed slope association. Changing \(V\) also changes the distributions of the true contrasts and follow-up. Within each setting the comparison isolates the information in the scans under the stated restrictions (Appendix~\ref{sim:js}). Differences in gains across settings cannot be attributed solely to marker overlap.
+
+\clearpage
+\paragraph{Practical comparisons.}
+We also compared the screened models with three procedures tuned by fivefold cross-validation. These procedures estimate \(D\) by direct ridge regression (\(M_{\rm CV}\)), ridge Cox regression (\(C_{\rm CV}\)) or a version of the first regression whose penalty uses a direction estimated from the training scans (\(B_{\rm long}\)). All three use only baseline variables for new patients. They do not target the latent conditional log hazard ratio.
+
+Under cancellation, mean regret was .214 months for the screened dual fit and .368 for the screened shared fit (Table~\ref{tab:sim-read}B). Using scans to guide the ridge penalty reduced mean absolute error relative to direct regression by .053 months but increased regret by .0135 months (MCSE .0024). Under reinforcement it reduced regret by .114 months (MCSE .005). These comparisons allow both estimation and regularization to differ across methods.
+
+\input{sections/practical_table}
+
+\clearpage
+\input{sections/active_search}

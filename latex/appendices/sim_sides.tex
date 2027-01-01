@@ -1,0 +1,28 @@
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{hypcap=false}\captionof{table}{Classification by treatment at the exploratory half-month margin. The side indicates which treatment the individual RMST difference favors.}\label{tab:sim-sides}
+\centering\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Fit & Valid & Side & Predicted & Empty & PPV fits & PPV & Sensitivity & Disagree \\
+\midrule
+\addlinespace[3pt]\multicolumn{9}{@{}l}{\textit{OP after screening}}\\[1pt]
+Dual & 200 & 0 & $33.63$ & 1 & 199 & $74.99$ & $77.76$ & $35.54$\,($.93$) \\
+ &  & 1 & $47.38$ & 0 & 200 & $87.74$ & $80.03$ &  \\
+Shared & 200 & 0 & $34.06$ & 3 & 197 & $72.94$ & $75.15$ & $29.43$\,($1.13$) \\
+ &  & 1 & $45.22$ & 1 & 199 & $88.49$ & $76.86$ &  \\
+\addlinespace[3pt]\multicolumn{9}{@{}l}{\textit{OC after screening}}\\[1pt]
+Dual & 200 & 0 & $26.62$ & 3 & 197 & $39.83$ & $50.20$ & $56.30$\,($.57$) \\
+ &  & 1 & $43.81$ & 1 & 199 & $65.93$ & $63.22$ &  \\
+Shared & 200 & 0 & $16.44$ & 42 & 158 & $24.82$ & $18.08$ & $60.25$\,($.87$) \\
+ &  & 1 & $35.77$ & 28 & 172 & $43.27$ & $37.73$ &  \\
+\addlinespace[3pt]\multicolumn{9}{@{}l}{\textit{ON after screening}}\\[1pt]
+Dual & 200 & 0 & $9.89$ & 61 & 139 & $.00$ & --- & $57.35$\,($.79$) \\
+ &  & 1 & $48.60$ & 3 & 197 & $69.44$ & $51.84$ &  \\
+Shared & 200 & 0 & $8.86$ & 78 & 122 & $.00$ & --- & $56.93$\,($.87$) \\
+ &  & 1 & $48.43$ & 12 & 188 & $67.05$ & $51.33$ &  \\
+\bottomrule
+\end{tabular*}
+\par\smallskip{\raggedright\footnotesize Predicted is the percentage assigned to a side. PPV averages positive predictive value only over nonempty predictions. Sensitivity requires a nonempty truth group. Disagree is the percentage of profiles classified differently by models fitted to two distinct training samples, with delete-one jackknife SE in parentheses. Empty and PPV fits count samples.\par}
+\end{minipage}
+\end{center}
